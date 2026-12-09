@@ -1,16 +1,16 @@
 # LUẬT VIẾT — chuyện ma dân gian, 30 giây tới 30 phút (học sẵn: chủ đề / tiêu đề từ các kênh kinh dị 2D Việt nhiều view nhất · cách kể dài từ kênh kể chuyện ma Việt nhiều view nhất, 1 triệu view / tập)
 
 ## Thể loại
-- Kể ngôi **"tôi"**, giọng miền Nam đời thường ("vô", "ổng", "bả", "nha", "tụi tôi"). Chuyện đời thường có **một điều lạ**.
+- Kể **ngôi thứ ba**: người kể đứng ngoài, gọi nhân vật bằng tên ("Nhân", "ông Lâm") hoặc "cậu, ông ấy, bà ấy, cô ấy". Giọng **miền Bắc** đời thường ("thế", "ấy", "nhé", "đấy", "bọn họ"). Chuyện đời thường có **một điều lạ**.
 - Cái sợ đến từ **một luật / lời dặn bị phạm** hoặc **một vật chứng** (dép lẻ, mảnh nhựa, dấu tay ướt, vũng nước, cọng lục bình, tờ giấy). Không phải từ máu me.
 - Video ngắn: kết **để ngỏ** ở vật chứng, không giải thích ma là ai. Video dài: **giải mã đủ** (người xem đã theo lâu), nhưng câu cuối vẫn lửng.
 
 ## Video ≤ 2 phút: khuôn 6-7 câu (≈ 30 giây, 70-90 chữ) — 1 chương
-1. **Câu móc**: ai · ở đâu · lúc nào · đã có điều lạ ngay câu đầu ("Ba tôi chèo đò bốn mươi năm, trước khi mất ổng dặn đúng một điều.").
+1. **Câu móc**: ai · ở đâu · lúc nào · đã có điều lạ ngay câu đầu ("Ông Lâm chèo đò bốn mươi năm, trước khi mất ông dặn cháu đúng một điều.").
 2. **Gieo luật / lời dặn** — thường là thoại của người lớn: `[thoại: bà] …`. Câu này sẽ được "trả" ở cuối.
 3. **Bối cảnh đêm đó**: giờ cụ thể ("gần một giờ sáng"), một chi tiết nghe được (tiếng gọi, tiếng dép).
 4. **Điềm lạ một câu**: vật vô tri làm trái lẽ (khói nhang nằm ngang, đò chìm xuống một gang tay, đèn tự tắt).
-5. `[lặng 3]` rồi **câu đáng sợ nhất** — ngắn, ≤ 8 chữ, hoặc là câu ma nói rất bình thường ("Chú cho con xuống bến cũ nha.").
+5. `[lặng 3]` rồi **câu đáng sợ nhất** — ngắn, ≤ 8 chữ, hoặc là câu ma nói rất bình thường ("Chú cho con xuống bến cũ nhé.").
 6. **Kết ở vật chứng**, lửng: "…chỉ còn một vũng nước, và một cọng lục bình còn tươi."
 
 ## Chọn chủ đề (khâu 1) — loại chuyện được xem nhiều, kèm lý do để nói với người dùng
@@ -39,9 +39,9 @@ Giọng kể chậm có lặng ≈ **140 chữ / phút** → chương 4 phút �
 | **~85 %** | **Cú lật 2** (phản diện lộ — có thể nhân vật nghe lén được); chỗ căng nhất có thể chuyển sợ → **thương** (vong xin cứu) |
 | **Kết ≤ 5 %** | Giải mã đủ (ma tự kể / vật chứng), kẻ ác trả giá hoặc để ngỏ, **lời dặn cụ thể**, **vòng về chi tiết mở đầu**, 1 câu bài học đời ngắn; câu cuối lửng |
 
-**Giọng kể như người thật ngồi kể (giọng miền Nam):**
-- Gọi nhân vật "ổng, bả, cổ, thằng chả"; từ đệm "nghe, nha, đó, à, trơn"; nói thẳng với người xem ("mấy bạn biết không?", "sao kỳ vậy ta?") ~1 câu hỏi mỗi phút.
-- Câu dài nối liền rồi **chốt câu cụt** ("Nín khe." "Đúng thiệt."). Cứ 3-4 phút một chỗ thả lỏng 20-40 giây (một câu đùa nhẹ, hoặc giải thích một luật tâm linh / tục lệ dân gian) rồi "quay lại lúc đó…".
+**Giọng kể như người thật ngồi kể (giọng miền Bắc, ngôi thứ ba):**
+- Gọi nhân vật bằng tên hoặc "ông ấy, bà ấy, cô ấy, cậu ta, hắn"; từ đệm "nhé, đấy, cơ, mà, thế"; nói thẳng với người xem ("các bạn biết không?", "lạ không?") ~1 câu hỏi mỗi phút. Người kể không xưng "tôi" (trừ trong thoại hoặc khúc nhân vật tự kể).
+- Câu dài nối liền rồi **chốt câu cụt** ("Im bặt." "Đúng thật."). Cứ 3-4 phút một chỗ thả lỏng 20-40 giây (một câu đùa nhẹ, hoặc giải thích một luật tâm linh / tục lệ dân gian) rồi "quay lại lúc đó…".
 - **Kể lồng giọng**: người kể chính dẫn, rồi cho nhân vật **tự kể** một khúc dài (xưng "con… chú", "tôi") — mở và đóng khúc đó bằng 1 câu khung của người kể. Ma nói câu ngắn, lặp, một nỗi oán cụ thể.
 - Mỗi cảnh sợ có **≥ 2 giác quan ngoài mắt** (mùi, lạnh, ướt, tiếng) + **so sánh đồ đời thường** ("lạnh như chà cục nước đá dọc sống lưng").
 - Mỗi lần sợ kèm **một cái giá ngoài đời** (mất việc, bị chửi, không ai tin) → nhân vật càng cô độc.

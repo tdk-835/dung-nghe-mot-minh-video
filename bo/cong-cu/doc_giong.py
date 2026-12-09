@@ -14,6 +14,7 @@ CHG = sys.argv[1]; KB = os.path.join(CHG, "loi.md")
 if not os.path.exists(KB): sys.exit(f"Chưa có {KB}")
 RA = os.path.join(CHG, "giong"); os.makedirs(RA, exist_ok=True)
 KEY = khoa.can("GENMAX", "đọc giọng")   # chỉ dùng GenMax
+FF = duong.ffmpeg(); FP = duong.ffprobe()
 
 
 class BaoTri(Exception): pass
@@ -32,7 +33,7 @@ GIONG = {   # vai: (mã giọng thư viện, tốc, tên) — giọng tiếng An
 
 def chon(ai):
     a = ai.lower()
-    for k, ks in [("bà", ["bà", "mẹ", "má", "dì", "cô ba"]), ("ông", ["ông", "bố", "ba ", "cha", "thầy", "chú"]), ("nữ", ["cô", "chị", "em gái", "nữ", "ma nữ", "vợ"]),
+    for k, ks in [("bà", ["bạn hàng", "bà đồng", "bà", "mẹ", "má", "dì", "cô ba"]), ("ông", ["ông", "bố", "ba ", "cha", "thầy", "chú"]), ("nữ", ["cô", "chị", "em gái", "nữ", "ma nữ", "vợ"]),
                   ("trẻ con", ["bé", "trẻ", "cháu", "con nít", "thằng"])]:
         if any(w in a for w in ks): return k
     return "nam"
@@ -80,7 +81,7 @@ def cho(jid, out, han):
     return False
 
 
-dong, lang = [], 0.0
+dong, lang, TEN = [], 0.0, []   # TEN: tên nhân vật đúng như trong [thoại: …], để hiện nhãn phụ đề
 for l in open(KB, encoding="utf-8").read().splitlines():
     t = l.strip()
     if not t or t.startswith("#") or t.startswith(">"): continue
@@ -89,7 +90,7 @@ for l in open(KB, encoding="utf-8").read().splitlines():
     m = re.match(r"^\[thoại:\s*([^\]]+)\]\s*(.+)$", t)
     ai, txt = (chon(m.group(1)), m.group(2)) if m else ("người kể", t)
     if re.search(r"\d", txt): sys.exit(f"Câu còn chữ số, viết bằng chữ giúp: {txt}")
-    dong.append((ai, txt, min(lang, 5.0))); lang = 0.0
+    dong.append((ai, txt, min(lang, 5.0))); TEN.append(m.group(1).strip() if m else ""); lang = 0.0
 SR, GAP = 48000, 0.45
 parts, moc, t0 = [], [], 0.3
 
@@ -124,7 +125,7 @@ for i, (ai, txt, lg) in enumerate(dong):
     d = float(subprocess.run([FP, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", wv], capture_output=True, text=True).stdout)
     if lg > 0 and i > 0:
         parts.append(im(lg, f"_lang-{i + 1:02d}.wav")); t0 += lg
-    moc.append({"i": i, "ai": ai, "giong": ten, "text": txt, "bat_dau": round(t0, 2), "ket_thuc": round(t0 + d, 2), "lang_truoc": lg})
+    moc.append({"i": i, "ai": ai, "ten": TEN[i], "giong": ten, "text": txt, "bat_dau": round(t0, 2), "ket_thuc": round(t0 + d, 2), "lang_truoc": lg})
     parts += [wv, im(GAP, "_nghi.wav")]; t0 += d + GAP
     print(f"  câu {i + 1} · {ten} · {d:.1f} s{f' · lặng {lg:g} s trước' if lg else ''} · {txt[:60]}")
 lst = os.path.join(RA, "_ghep.txt"); open(lst, "w", encoding="utf-8").write("".join(f"file '{os.path.abspath(p)}'\n" for p in parts))
