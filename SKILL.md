@@ -25,7 +25,7 @@ Skill gồm một bộ làm video kinh dị 2D (thư mục `bo/`) đã chỉnh r
 
 ## Tiền, key, đăng tải — hỏi trước
 - **Credit**: hỏi anh trước mỗi lần tiêu credit, nói rõ tốn bao nhiêu (`python cong-cu/uoc.py <phút>`). Các lệnh tiêu credit: đọc giọng GenMax (`doc_giong.py`), tiếng động ElevenLabs (`tieng_dong.py`), và mọi công cụ AI vẽ / làm video.
-- **API key**: công cụ đọc key ở `bo/cau-hinh/API-KEY.txt` (dòng `GENMAX=` và `ELEVENLABS=`). Để anh tự dán key vào tệp này. **Không bao giờ in, đọc to, chép hay commit** key, kể cả tệp `genmax_key.txt` trong thư mục kênh. Muốn kiểm key thì chạy `python cong-cu/kiem_key.py`: lệnh này chỉ báo key dùng được hay không.
+- **API key**: công cụ đọc key ở `bo/cau-hinh/API-KEY.txt` (dòng `GENMAX=` và `ELEVENLABS=`). GenMax hiện đọc thẳng từ `genmax_key.txt` của kênh qua dòng `GENMAX_TEP=<đường tệp>`, nên đừng chép key sang chỗ khác. Để anh tự dán key vào tệp này. **Không bao giờ in, đọc to, chép hay commit** key, kể cả tệp `genmax_key.txt` trong thư mục kênh. Muốn kiểm key thì chạy `python cong-cu/kiem_key.py`: lệnh này chỉ báo key dùng được hay không.
 - **GitHub / đăng YouTube**: hỏi anh trước khi push, tạo release hay đăng bất cứ thứ gì. `gh auth login` để anh tự làm. Không bao giờ đưa `cau-hinh/API-KEY.txt` hay `genmax_key.txt` lên.
 
 ## Sửa / thêm nhân vật
