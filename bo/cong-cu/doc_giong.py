@@ -1,0 +1,150 @@
+# -*- coding: utf-8 -*-
+"""Đọc giọng từng câu của kịch bản qua GenMax (API key trong cau-hinh/API-KEY.txt — không in key).
+Giọng tiếng Anh có sẵn đọc tiếng Việt, kể cả vai nhân vật. Người kể: Clyde (trầm, khàn), tốc 0,9.
+  python cong-cu/doc_giong.py <thư mục chương>      (vd ket-qua/do-khuya/chuong-02 — đọc <chương>/loi.md)
+Lời chương: mỗi dòng 1 câu = 1 cảnh. "[thoại: bà] Cháu ơi…" = nhân vật nói. "[lặng 3]" = im lời 3 giây trước câu sau (đặt 1 lần, ngay trước câu đáng sợ nhất).
+Bỏ qua dòng trống, dòng bắt đầu bằng # hoặc >. VIẾT SỐ BẰNG CHỮ.
+→ <chương>/giong/giong.mp3 + moc.json [{i, ai, giong, text, bat_dau, ket_thuc, lang_truoc}] (cảnh i chạy theo mốc này). Câu đã đọc rồi (cau-XX.mp3 còn đó) thì không đọc lại."""
+import json, os, re, subprocess, sys, time, urllib.request, urllib.error
+sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import khoa, duong
+if len(sys.argv) < 2 or not os.path.isdir(sys.argv[1]): sys.exit("dùng: python cong-cu/doc_giong.py <thư mục chương>")
+CHG = sys.argv[1]; KB = os.path.join(CHG, "loi.md")
+if not os.path.exists(KB): sys.exit(f"Chưa có {KB}")
+RA = os.path.join(CHG, "giong"); os.makedirs(RA, exist_ok=True)
+KEY, EL_KEY = khoa.lay("GENMAX"), khoa.lay("ELEVENLABS")
+EL = not KEY   # không có key GenMax / GenMax bảo trì → đọc thẳng bằng ElevenLabs (cùng giọng)
+
+
+class BaoTri(Exception): pass
+
+
+def doc_el(text, vid, toc, out):
+    """đọc 1 câu thẳng qua ElevenLabs (trả tệp ngay, không xếp hàng)"""
+    if not EL_KEY: sys.exit("GenMax đang bảo trì và chưa có API key ElevenLabs — chờ GenMax hoặc gõ: thêm API key")
+    st = 0.45 if vid == GIONG["người kể"][0] else 0.35
+    for mo, stb in [("eleven_v4", st), ("eleven_v3", 0.5)]:
+        body = {"text": text, "model_id": mo, "language_code": "vi", "voice_settings": {"stability": stb, "similarity_boost": 0.8, "speed": toc}}
+        r = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128", data=json.dumps(body).encode(), method="POST",
+                                   headers={"xi-api-key": EL_KEY, "Content-Type": "application/json", "User-Agent": "video-kinh-di/2.0"})
+        try: open(out, "wb").write(urllib.request.urlopen(r, timeout=120).read()); return
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 402, 403): sys.exit(f"ElevenLabs không đọc được (mã {e.code}) — hết credit hoặc API key chưa mở quyền đọc giọng")
+    sys.exit("ElevenLabs không đọc được câu này — thử lại sau")
+FF, FP = duong.ffmpeg(), duong.ffprobe()
+BASE = "https://api.genmax.io"
+GIONG = {   # vai: (mã giọng thư viện, tốc, tên) — giọng tiếng Anh có sẵn đọc tiếng Việt
+    "người kể": ("2EiwWnXFnvU5JabPnv8n", 0.9, "Clyde"),
+    "bà": ("wGcFBfKz5yUQqhqr0mVy", 0.9, "Maria"),
+    "ông": ("pqHfZKP75CvOlQylNhV4", 0.92, "Bill"),
+    "nữ": ("cgSgspJ2msm6clMCkdW9", 0.95, "Jessica"),
+    "nam": ("iP95p4xoKVk53GoZ742B", 0.95, "Chris"),
+    "trẻ con": ("TX3LPaxmHKxFdv7VOQHJ", 1.0, "Liam"),
+}
+
+
+def chon(ai):
+    a = ai.lower()
+    for k, ks in [("bà", ["bà", "mẹ", "má", "dì", "cô ba"]), ("ông", ["ông", "bố", "ba ", "cha", "thầy", "chú"]), ("nữ", ["cô", "chị", "em gái", "nữ", "ma nữ", "vợ"]),
+                  ("trẻ con", ["bé", "trẻ", "cháu", "con nít", "thằng"])]:
+        if any(w in a for w in ks): return k
+    return "nam"
+
+
+def req(method, path, body=None):
+    r = urllib.request.Request(BASE + path, data=json.dumps(body).encode() if body else None, method=method,
+                               headers={"xi-api-key": KEY, "Content-Type": "application/json", "User-Agent": "video-kinh-di/2.0"})
+    with urllib.request.urlopen(r, timeout=120) as resp: return json.loads(resp.read() or b"{}")
+
+
+LUOT = os.path.join(RA, "_luot.json")   # mã lượt đã gửi theo câu → chạy lại thì hỏi tiếp, KHÔNG gửi trùng (gửi trùng = mất credit 2 lần)
+
+
+def gui(text, vid, toc):
+    st = 0.45 if vid == GIONG["người kể"][0] else 0.35
+    body = {"text": text, "model_id": "eleven_v4", "provider": "elevenlabs", "language_code": "vi", "voice_settings": {"stability": st, "similarity_boost": 0.8, "speed": toc}}
+    for k in range(5):   # gửi bị từ chối (401 / 429 / 5xx) = lượt CHƯA được tạo → gửi lại an toàn
+        try: js = req("POST", f"/v1/text-to-speech/{vid}", body); break
+        except urllib.error.HTTPError as e:
+            if e.code == 503 and b"maintenance" in (e.read() or b""): raise BaoTri()
+            if e.code in (400, 402, 403, 422): sys.exit(f"GenMax không nhận câu này (mã {e.code}) — hết credit hoặc câu có ký tự lạ: {text[:60]}")
+            if k == 4: sys.exit(f"GenMax đang bận / lỗi (mã {e.code}) — chờ vài phút rồi chạy lại")
+            time.sleep(15)
+    jid = js.get("id") or js.get("history_id") or js.get("job_id") or (js.get("data") or {}).get("id")
+    if not jid: sys.exit(f"GenMax không nhận câu này: {str(js)[:160]}")
+    return jid
+
+
+def cho(jid, out, han):
+    """hỏi tới khi xong rồi tải về out · True = xong · False = quá hạn (lượt vẫn giữ, chạy lại hỏi tiếp)"""
+    loi = 0
+    while time.time() < han:
+        try: h = req("GET", f"/v1/history/{jid}"); loi = 0
+        except urllib.error.HTTPError as e:   # GenMax đôi khi báo 401 / 5xx tạm lúc đang đọc → hỏi lại
+            loi += 1
+            if loi > 30: sys.exit(f"GenMax không trả kết quả (mã {e.code}) — chạy lại sau ít phút (câu đã gửi được giữ, không tốn lại)")
+            time.sleep(6); continue
+        h = h.get("data", h)
+        if h.get("status") == "completed":
+            rq = urllib.request.Request((h.get("result") or {}).get("audio_url"), headers={"User-Agent": "video-kinh-di/2.0"})
+            open(out, "wb").write(urllib.request.urlopen(rq, timeout=120).read()); return True
+        if h.get("status") in ("failed", "error"): return None
+        time.sleep(4)
+    return False
+
+
+dong, lang = [], 0.0
+for l in open(KB, encoding="utf-8").read().splitlines():
+    t = l.strip()
+    if not t or t.startswith("#") or t.startswith(">"): continue
+    m0 = re.match(r"^\[lặng\s+([\d.,]+)\]\s*$", t)
+    if m0: lang += float(m0.group(1).replace(",", ".")); continue
+    m = re.match(r"^\[thoại:\s*([^\]]+)\]\s*(.+)$", t)
+    ai, txt = (chon(m.group(1)), m.group(2)) if m else ("người kể", t)
+    if re.search(r"\d", txt): sys.exit(f"Câu còn chữ số, viết bằng chữ giúp: {txt}")
+    dong.append((ai, txt, min(lang, 5.0))); lang = 0.0
+SR, GAP = 48000, 0.45
+parts, moc, t0 = [], [], 0.3
+
+
+def im(giay, ten):
+    f = os.path.join(RA, ten)
+    subprocess.run([FF, "-v", "error", "-y", "-f", "lavfi", "-i", f"anullsrc=r={SR}:cl=mono", "-t", f"{giay:.2f}", f], check=True); return f
+
+
+L = json.load(open(LUOT, encoding="utf-8")) if os.path.exists(LUOT) else {}
+for i, (ai, txt, lg) in enumerate(dong):   # 1) gửi hết các câu chưa có (mỗi câu 1 lần)
+    mp3 = os.path.join(RA, f"cau-{i + 1:02d}.mp3"); k = f"{i + 1}|{txt}"
+    if not os.path.exists(mp3) and k not in L:
+        if not KEY and not EL_KEY: sys.exit("Chưa có API key để đọc giọng. Gõ: thêm API key")
+        vid, toc, ten = GIONG[ai]
+        if not EL:
+            try: L[k] = gui(txt, vid, toc); json.dump(L, open(LUOT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            except BaoTri: EL = True; print("  GenMax đang bảo trì → đọc bằng ElevenLabs (cùng giọng)")
+        if EL: doc_el(txt, vid, toc, mp3)
+han = time.time() + 15 * 60
+for i, (ai, txt, lg) in enumerate(dong):   # 2) chờ từng câu
+    mp3 = os.path.join(RA, f"cau-{i + 1:02d}.mp3"); k = f"{i + 1}|{txt}"
+    if os.path.exists(mp3): continue
+    r = cho(L[k], mp3, han)
+    if r is None:   # GenMax báo hỏng câu này → bỏ mã, lần chạy sau gửi lại câu đó
+        L.pop(k); json.dump(L, open(LUOT, "w", encoding="utf-8"), ensure_ascii=False, indent=1); sys.exit(f"GenMax báo lỗi câu {i + 1} — chạy lại để gửi lại riêng câu đó")
+    if r is False: sys.exit("GenMax đang chậm — chờ vài phút rồi chạy lại (các câu đã gửi được giữ, không tốn lại)")
+parts.append(im(0.3, "_dau.wav"))
+for i, (ai, txt, lg) in enumerate(dong):
+    vid, toc, ten = GIONG[ai]
+    mp3 = os.path.join(RA, f"cau-{i + 1:02d}.mp3")
+    wv = mp3[:-4] + ".wav"
+    subprocess.run([FF, "-v", "error", "-y", "-i", mp3, "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse",
+                    "-ar", str(SR), "-ac", "1", wv], check=True)
+    d = float(subprocess.run([FP, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", wv], capture_output=True, text=True).stdout)
+    if lg > 0 and i > 0:
+        parts.append(im(lg, f"_lang-{i + 1:02d}.wav")); t0 += lg
+    moc.append({"i": i, "ai": ai, "giong": ten, "text": txt, "bat_dau": round(t0, 2), "ket_thuc": round(t0 + d, 2), "lang_truoc": lg})
+    parts += [wv, im(GAP, "_nghi.wav")]; t0 += d + GAP
+    print(f"  câu {i + 1} · {ten} · {d:.1f} s{f' · lặng {lg:g} s trước' if lg else ''} · {txt[:60]}")
+lst = os.path.join(RA, "_ghep.txt"); open(lst, "w", encoding="utf-8").write("".join(f"file '{os.path.abspath(p)}'\n" for p in parts))
+subprocess.run([FF, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-af", "apad=pad_dur=1.5,loudnorm=I=-16:TP=-1.5", "-ar", str(SR), "-b:a", "192k", os.path.join(RA, "giong.mp3")], check=True)
+json.dump(moc, open(os.path.join(RA, "moc.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print(f"→ {os.path.basename(os.path.normpath(CHG))}/giong/giong.mp3 · {t0 + 1.5:.1f} giây · {len(moc)} câu · moc.json")

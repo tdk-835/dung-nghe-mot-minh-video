@@ -1,0 +1,95 @@
+// Dựng theo CHƯƠNG. Dự án = ket-qua/<tên>/ (bo-canh.js dùng chung · chuong-01/ … · tieng.json · thumb.js).
+//   node cong-cu/dung/xuat.js --xem   <thư mục chương>   → <chương>/to-xem.jpg (khung cuối mỗi cảnh)
+//   node cong-cu/dung/xuat.js --chuong <thư mục chương>   → <chương>/hinh.mp4 (hình 1920×1080 30 khung/giây, chưa có tiếng)
+//   node cong-cu/dung/xuat.js --ghep  <thư mục dự án>     → <dự án>/video.mp4 (nối các chương + giọng + nhạc liền + tiếng đêm + tiếng động, −14 LUFS)
+//   node cong-cu/dung/xuat.js --thumb <thư mục dự án>     → <dự án>/thumb-1.jpg, thumb-2.jpg (1280×720) + thumb-dien-thoai.jpg
+// Cảnh i của chương bắt đầu ở đầu câu i (trừ khoảng [lặng] trước câu đó) và chạy tới đầu cảnh sau.
+const fs = require('fs'), path = require('path'), { execFileSync, spawnSync } = require('child_process'), { pathToFileURL } = require('url');
+const GOC = path.resolve(__dirname, '..', '..');
+const { chromium } = require(path.join(GOC, 'node_modules', 'playwright'));
+const A = process.argv.slice(2), CHE = ['--xem', '--chuong', '--ghep', '--thumb'].find(x => A.includes(x)), DIR = CHE ? path.resolve(A[A.indexOf(CHE) + 1] || '') : null, FPS = 30;
+if (!CHE || !DIR || !fs.existsSync(DIR)) { console.error('dùng: --xem|--chuong <thư mục chương>  ·  --ghep|--thumb <thư mục dự án>'); process.exit(2); }
+function tim(ten) {
+  try { const p = JSON.parse(fs.readFileSync(path.join(GOC, 'cau-hinh', 'may.json'), 'utf8').replace(/^﻿/, ''))[ten]; if (p && fs.existsSync(p)) return p; } catch (e) { }
+  const l = path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WinGet', 'Links', ten + '.exe'); return fs.existsSync(l) ? l : ten;
+}
+const FF = tim('ffmpeg'), FP = tim('ffprobe'), ff = (a) => execFileSync(FF, ['-v', 'error', '-y', ...a]);
+const dai = (f) => +execFileSync(FP, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim();
+const docJ = (f, md) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return md; } };
+const chuongCua = (du) => fs.readdirSync(du).filter(d => /^chuong-\d+$/.test(d)).sort().map(d => path.join(du, d));
+const mocCua = (ch) => { const moc = docJ(path.join(ch, 'giong', 'moc.json'), null), g = path.join(ch, 'giong', 'giong.mp3'); if (!moc || !fs.existsSync(g)) throw new Error(`${path.basename(ch)} chưa có giọng — chạy cong-cu/doc_giong.py ${path.basename(ch)}`);
+  const d = dai(g), bd = moc.map((m, i) => (i === 0 ? 0 : Math.max(0, m.bat_dau - (m.lang_truoc || 0) - 0.1))), kt = moc.map((m, i) => (i + 1 < moc.length ? bd[i + 1] : d)); return { moc, d, bd, kt, g }; };
+
+async function mo(duAn, canh) {   // mở trang khung, nạp bộ cảnh dùng chung + tệp cảnh của chương / thumbnail
+  const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }), loi = [];
+  pg.on('pageerror', e => loi.push(e.message));
+  await pg.goto(pathToFileURL(path.join(__dirname, 'khung.html')).href); await pg.waitForFunction(() => window.san, null, { timeout: 30000 });
+  let nvKenh = null; for (let d = path.resolve(duAn), k = 0; k < 6; k++, d = path.dirname(d)) { const f = path.join(d, 'kenh', 'nhan-vat.js'); if (fs.existsSync(f)) { nvKenh = f; break; } }   // bảng nhân vật cấp kênh (dùng lại mọi tập)
+  for (const f of [nvKenh, path.join(duAn, 'bo-canh.js'), canh]) if (f && fs.existsSync(f)) await pg.addScriptTag({ content: fs.readFileSync(f, 'utf8') + `\n//# sourceURL=${path.basename(f)}` });
+  if (loi.length) throw new Error('tệp cảnh lỗi: ' + loi.join(' | '));
+  return { br, pg, loi };
+}
+const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base64'));
+
+(async () => {
+  if (CHE === '--thumb') {
+    const { br, pg, loi } = await mo(DIR, path.join(DIR, 'thumb.js'));
+    const n = await pg.evaluate(() => (window.THUMB || []).length); if (!n) throw new Error('thumb.js chưa khai window.THUMB');
+    const ra = [];
+    for (let k = 0; k < n; k++) { const t = path.join(DIR, `_t${k}.jpg`), f = path.join(DIR, `thumb-${k + 1}.jpg`); ghi(await pg.evaluate(k => window.veThumb(k), k), t); ff(['-i', t, '-vf', 'scale=1280:720:flags=lanczos', '-q:v', '2', f]); fs.rmSync(t); ra.push(f); }
+    await br.close(); if (loi.length) throw new Error(loi.join(' | '));
+    const vao = []; ra.forEach(f => vao.push('-i', f)); const nho = ra.map((f, k) => `[${k}]scale=168:95:flags=lanczos,pad=180:107:6:6:color=#111111[t${k}]`).join(';'), dt = path.join(DIR, 'thumb-dien-thoai.jpg');
+    ff(ra.length > 1 ? [...vao, '-filter_complex', `${nho};${ra.map((f, k) => `[t${k}]`).join('')}hstack=inputs=${ra.length}`, dt] : [...vao, '-filter_complex', nho, '-map', '[t0]', dt]);
+    console.log(`→ ${ra.map(f => path.basename(f)).join(' · ')} · thumb-dien-thoai.jpg (cỡ điện thoại)`); return;
+  }
+  if (CHE === '--xem' || CHE === '--chuong') {
+    const duAn = path.dirname(DIR), M = mocCua(DIR), { br, pg, loi } = await mo(duAn, path.join(DIR, 'canh.js'));
+    { const raw = execFileSync(FF, ['-v', 'error', '-i', M.g, '-ac', '1', '-ar', '6000', '-f', 's16le', '-']), n = raw.length >> 1, am = [];   // độ to giọng theo khung → nhép môi
+      for (let f = 0; f * 200 < n; f++) { let s2 = 0, c = 0; for (let q = f * 200; q < Math.min(n, f * 200 + 200); q++) { const v = raw.readInt16LE(q * 2) / 32768; s2 += v * v; c++; } am.push(Math.min(1, Math.sqrt(s2 / Math.max(1, c)) * 9)); }
+      const mx = Math.max(0.05, ...am); await pg.evaluate((a) => { window.DN_AM = a; }, am.map(v => v / mx > 0.18 ? 1 : 0)); }
+    const so = await pg.evaluate(() => (window.CANH || []).length); if (so !== M.moc.length) console.log(`⚠ canh.js có ${so} cảnh, giọng có ${M.moc.length} câu — cảnh thiếu sẽ đen`);
+    const khung = (i, t, u) => { const m = M.moc[i], p = t >= m.bat_dau - M.bd[i] - 0.1 ? { text: m.text, ai: m.ai === 'người kể' ? '' : m.ai, thoai: m.ai !== 'người kể' } : null;
+      return pg.evaluate(([i, t, u, p, mm, tg]) => { window.DN_TG = tg; const c = (window.CANH || [])[i]; if (c) c._m = mm; return window.veKhung(i, t, u, p); }, [i, t, u, p, { loiTu: m.bat_dau - M.bd[i], dai: M.kt[i] - M.bd[i], lang: m.lang_truoc || 0 }, M.bd[i] + t]); };
+    if (CHE === '--xem') {
+      const tam = path.join(DIR, '_xem'); fs.rmSync(tam, { recursive: true, force: true }); fs.mkdirSync(tam);
+      for (let i = 0; i < M.moc.length; i++) { ghi(await khung(i, (M.kt[i] - M.bd[i]) * 0.96, 0.96), path.join(tam, `x${String(i + 1).padStart(3, '0')}.jpg`)); if (loi.length) throw new Error(loi.join(' | ')); }
+      await br.close(); const n = M.moc.length, cot = n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5, hang = Math.ceil(n / cot);
+      ff(['-i', path.join(tam, 'x%03d.jpg'), '-vf', `scale=${cot >= 5 ? 384 : 640}:-2,tile=${cot}x${hang}:padding=8`, '-frames:v', '1', path.join(DIR, 'to-xem.jpg')]); fs.rmSync(tam, { recursive: true, force: true });
+      console.log(`→ ${path.basename(DIR)}/to-xem.jpg (khung cuối ${n} cảnh)`); return;
+    }
+    const FR = path.join(DIR, '_khung'); fs.rmSync(FR, { recursive: true, force: true }); fs.mkdirSync(FR);
+    const N = Math.ceil(M.d * FPS); let i = 0; const t0 = Date.now();
+    for (let f = 0; f < N; f++) { const s = f / FPS; while (i + 1 < M.moc.length && s >= M.kt[i]) i++; const t = s - M.bd[i], u = Math.min(1, t / Math.max(0.1, M.kt[i] - M.bd[i]));
+      ghi(await khung(i, t, u), path.join(FR, `f${String(f).padStart(5, '0')}.jpg`)); if (loi.length) throw new Error(loi.join(' | ')); if (f % 300 === 0) process.stdout.write(`  khung ${f}/${N}\r`); }
+    await br.close();
+    ff(['-framerate', String(FPS), '-i', path.join(FR, 'f%05d.jpg'), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-t', M.d.toFixed(2), path.join(DIR, 'hinh.mp4')]);
+    fs.rmSync(FR, { recursive: true, force: true }); console.log(`→ ${path.basename(DIR)}/hinh.mp4 · ${M.d.toFixed(1)} giây · ${M.moc.length} cảnh · vẽ ${((Date.now() - t0) / 1000).toFixed(0)} giây`); return;
+  }
+  // --ghep: nối chương + trộn tiếng cả bài
+  const CH = chuongCua(DIR); if (!CH.length) throw new Error('chưa có chuong-01 …');
+  const MC = CH.map(mocCua), lech = []; let tong = 0; for (const m of MC) { lech.push(tong); tong += m.d; }
+  for (const c of CH) if (!fs.existsSync(path.join(c, 'hinh.mp4'))) throw new Error(`${path.basename(c)} chưa dựng hình — chạy --chuong ${path.basename(c)}`);
+  const ds = path.join(DIR, '_ds.txt'); fs.writeFileSync(ds, CH.map(c => `file '${path.join(c, 'hinh.mp4').replace(/\\/g, '/')}'`).join('\n'));
+  const hinh = path.join(DIR, '_hinh.mp4'); ff(['-f', 'concat', '-safe', '0', '-i', ds, '-c', 'copy', hinh]);
+  const dg = path.join(DIR, '_giong.txt'); fs.writeFileSync(dg, MC.map(m => `file '${m.g.replace(/\\/g, '/')}'`).join('\n'));
+  const giong = path.join(DIR, '_giong.wav'); ff(['-f', 'concat', '-safe', '0', '-i', dg, '-ar', '48000', '-ac', '1', giong]);
+  const nhacTen = (docJ(path.join(DIR, 'nhac.json'), {}).bai) || 'ke', nhac = path.join(GOC, 'nhac', nhacTen === 'cang' ? 'cang.mp3' : 'ke.mp3'), nen = path.join(GOC, 'tai-nguyen', 'nen-dem.mp3');
+  const tieng = docJ(path.join(DIR, 'tieng.json'), []), luc = (x) => { const c = Math.max(1, Math.min(CH.length, x.chuong | 0 || 1)) - 1, M = MC[c], k = Math.max(1, Math.min(M.moc.length, x.canh | 0)) - 1; return lech[c] + M.bd[k] + (+x.giay || 0); };
+  const hu = tieng.filter(x => x.hu).map(luc), D = tong.toFixed(2), FO = Math.max(0, tong - 3).toFixed(2);
+  const vol = hu.length ? hu.map(h => `if(between(t,${(h - 0.3).toFixed(2)},${h.toFixed(2)}),0,if(between(t,${h.toFixed(2)},${(h + 4).toFixed(2)}),0.4,1))`).reduce((a, b) => `${a}*${b}`) : '1';
+  const vao = ['-i', giong, '-stream_loop', '-1', '-i', nhac, '-stream_loop', '-1', '-i', nen];
+  let loc = `[0:a]volume=1.0[v];[1:a]atrim=0:${D},afade=t=in:d=2,afade=t=out:st=${FO}:d=3,volume=0.16,volume='${vol}':eval=frame[m];[2:a]atrim=0:${D},volume=0.07[n]`, tron = '[v][m][n]', k = 3;
+  for (const x of tieng) { const f = path.join(DIR, 'tieng', x.ten + '.mp3'); if (!fs.existsSync(f)) { console.log(`⚠ thiếu tiếng ${x.ten} — chạy cong-cu/tieng_dong.py`); continue; }
+    const ms = Math.max(0, Math.round(luc(x) * 1000)); vao.push('-i', f); loc += `;[${k}:a]adelay=${ms}|${ms},volume=${(+x.am || 0.5).toFixed(2)}[t${k}]`; tron += `[t${k}]`; k++; }
+  const tw = path.join(DIR, '_tron.wav');
+  ff([...vao, '-filter_complex', `${loc};${tron}amix=inputs=${k}:normalize=0:duration=first,alimiter=limit=0.6:attack=4:release=60:level=false[a]`, '-map', '[a]', '-t', D, '-ar', '48000', tw]);
+  const r = (spawnSync(FF, ['-hide_banner', '-i', tw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr || '');
+  let L = {}; try { L = JSON.parse(r.slice(r.lastIndexOf('{'), r.lastIndexOf('}') + 1)); } catch (e) { }
+  const ln = L.input_i ? `volume=${(-14 - parseFloat(L.input_i)).toFixed(2)}dB,alimiter=limit=0.84:attack=3:release=50:level=false` : 'loudnorm=I=-14:TP=-1.5';
+  ff(['-i', hinh, '-i', tw, '-af', ln, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', D, '-movflags', '+faststart', path.join(DIR, 'video.mp4')]);
+  for (const f of [ds, dg, hinh, giong, tw]) fs.rmSync(f, { force: true });
+  const gio = (s) => { s = Math.floor(s); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  fs.writeFileSync(path.join(DIR, 'moc-chuong.txt'), lech.map((t, i) => `${gio(t)} Chương ${i + 1}`).join('\n') + '\n');   // mốc chương YouTube: dòng đầu 0:00 (đặt tên chương khi viết dang-youtube.md)
+  const p = Math.floor(tong / 60), g = Math.round(tong % 60);
+  console.log(`→ ${path.basename(DIR)}/video.mp4 · ${p} phút ${g} giây · ${CH.length} chương · ${tieng.length} tiếng động`);
+})().catch(e => { console.error('⛔', e.message); process.exit(1); });

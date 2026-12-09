@@ -1,0 +1,7 @@
+{
+  "name": "video-kinh-di-2d",
+  "private": true,
+  "dependencies": {
+    "playwright": "1.65.1"
+  }
+}

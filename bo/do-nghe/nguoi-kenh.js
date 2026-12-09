@@ -1,0 +1,531 @@
+"use strict";
+// NHÂN VẬT 2D CỦA KÊNH — dáng người thật (không đầu tròn), phẳng, nét mảnh đều, bóng cứng 2 tông, da tái, viền sáng lạnh ở tóc.
+// nguoi(t, x, y, s, o) — (x, y) = giữa 2 bàn chân. s = 1 → người lớn cao 330 px · 1,8–2,4 toàn thân vừa khung · cận: s 5–8 (chân tràn khung)
+// Dùng qua dàn diễn viên: nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so', goc: '3q' }))  — xem API.md "Dàn diễn viên".
+// o.goc 'thang' | '3q' | 'nghieng' | 'lung' · o.mat binh|so|kinhHai|buon|nghi|gian|cuoi|nham · o.noi 0..1 · o.nhin [-1..1, -1..1]
+// o.tay buong|chapTay|om|cheMieng|cheMat|chi|gio|cam|tui|lacChuong · o.dang dung|di (+phase)|quy · o.bong trai|phai|tren|duoi · o.flip
+// o.vat(x, y) vật ở tay phải màn hình · o.vatTrai(x, y) vật ở tay trái · o.nghieng rad (nghiêng đầu)
+
+const NV2 = { vien: '#1b1519', toi: 'rgba(14,10,24,0.38)', rim: 'rgba(178,202,236,0.85)', quang: 'rgba(80,58,74,0.45)' };
+const NV2_DA = { sang: '#d8c0a8', tai: '#c9b19d', vang: '#cbb08f', ngam: '#a8876a', gia: '#c0a590' };
+const NV2_TUOI = {   // h: chiều cao · dau: phóng to đầu (trẻ con đầu to) · vai, eo: bề ngang
+  be: { h: 0.56, dau: 1.5, vai: 0.8, eo: 0.92 }, thieu: { h: 0.86, dau: 1.18, vai: 0.9, eo: 0.94 },
+  tre: { h: 1.0, dau: 1.1, vai: 1, eo: 1 }, trung: { h: 0.99, dau: 1.1, vai: 1.03, eo: 1.14 }, gia: { h: 0.93, dau: 1.08, vai: 0.97, eo: 1.08 },
+};
+const _L2 = (b) => ({ trai: [-1, -0.3], phai: [1, -0.3], tren: [0.15, -1], duoi: [0.1, 1] })[b] || [0.6, -0.55];
+function _toi2(hex, k) { const n = parseInt(hex.slice(1), 16); return `rgb(${Math.round(((n >> 16) & 255) * k)},${Math.round(((n >> 8) & 255) * k)},${Math.round((n & 255) * k)})`; }
+function _liem2(p, L, d) { const n = Math.hypot(L[0], L[1]), q = new Path2D(); q.rect(-1e4, -1e4, 2e4, 2e4); q.addPath(p, new DOMMatrix().translate(L[0] / n * d, L[1] / n * d)); return q; }
+// tô: màu nền + bóng ôm khối phía khuất đèn + (rim) vệt sáng lạnh mảnh + nét viền
+function _to2(p, mau, L, o = {}) {
+  ctx.fillStyle = mau; ctx.fill(p);
+  ctx.save(); ctx.clip(p); ctx.fillStyle = o.toi || NV2.toi; ctx.fill(_liem2(p, L, o.sau ?? 5), 'evenodd');
+  if (o.van) o.van();
+  if (o.rim) { ctx.fillStyle = NV2.rim; ctx.fill(_liem2(p, [-L[0], -L[1]], 1.6), 'evenodd'); }
+  ctx.restore();
+  ctx.lineWidth = o.lw || 1.45; ctx.strokeStyle = NV2.vien; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(p);
+}
+// ống chi (tay áo, ống quần, cẳng tay): qua các điểm P với nửa bề rộng W, 2 đầu tròn
+function _chi2(P, W) {
+  const n = P.length, A = [], B = [];
+  for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+    A.push([P[i][0] + nx * W[i], P[i][1] + ny * W[i]]); B.push([P[i][0] - nx * W[i], P[i][1] - ny * W[i]]); }
+  const p = new Path2D(); p.moveTo(...A[0]);
+  for (let i = 1; i < n; i++) { if (i < n - 1) p.quadraticCurveTo(A[i][0], A[i][1], (A[i][0] + A[i + 1][0]) / 2, (A[i][1] + A[i + 1][1]) / 2); else p.lineTo(...A[i]); }
+  const e = P[n - 1], aE = Math.atan2(A[n - 1][1] - e[1], A[n - 1][0] - e[0]); p.arc(e[0], e[1], W[n - 1], aE, aE + Math.PI, true);
+  for (let i = n - 2; i >= 0; i--) { if (i > 0) p.quadraticCurveTo(B[i][0], B[i][1], (B[i][0] + B[i - 1][0]) / 2, (B[i][1] + B[i - 1][1]) / 2); else p.lineTo(...B[0]); }
+  const s = P[0], aS = Math.atan2(B[0][1] - s[1], B[0][0] - s[0]); p.arc(s[0], s[1], W[0], aS, aS + Math.PI, true); p.closePath(); return p;
+}
+function _ik2(sx, sy, tx, ty, L1, L2, ra) {   // khớp khuỷu: ra = hướng khuỷu bẻ ra (dấu x)
+  let dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy); const dm = L1 + L2 - 0.3;
+  if (d > dm) { tx = sx + dx / d * dm; ty = sy + dy / d * dm; dx = tx - sx; dy = ty - sy; d = dm; }
+  d = Math.max(d, Math.abs(L1 - L2) + 1); const a = Math.atan2(dy, dx), b = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
+  const e1 = [sx + L1 * Math.cos(a + b), sy + L1 * Math.sin(a + b)], e2 = [sx + L1 * Math.cos(a - b), sy + L1 * Math.sin(a - b)];
+  return [(e1[0] - sx) * ra > (e2[0] - sx) * ra ? e1 : e2, [tx, ty]];
+}
+function _ik3(S, T, L1, L2, pole) {   // IK 3D: khuỷu nằm trong mặt phẳng (vai, cổ tay, hướng pole) → chiếu ra 2D đúng mọi góc nhìn
+  let d = T.map((v, j) => v - S[j]), n = Math.hypot(...d); const dm = L1 + L2 - 0.3, dn = Math.abs(L1 - L2) + 2;
+  if (n < 1e-6) { d = [0, 1, 0]; n = 1; }
+  const u = d.map(v => v / n), nn = Math.max(dn, Math.min(dm, n)), W = S.map((v, j) => v + u[j] * nn);
+  const a = (L1 * L1 - L2 * L2 + nn * nn) / (2 * nn), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const pd = pole[0] * u[0] + pole[1] * u[1] + pole[2] * u[2]; let pp = pole.map((v, j) => v - pd * u[j]), pm = Math.hypot(...pp);
+  if (pm < 1e-4) { pp = [0, 0, -1]; pm = 1; }
+  return [S.map((v, j) => v + u[j] * a + pp[j] / pm * h), W];
+}
+const _net = (w = 1.2, c = NV2.vien) => { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.lineCap = 'round'; };
+
+// ---------------------------------------------------------------- TƯ THẾ (khung 3D: x ngang người · y đứng, âm = lên · z ra trước mặt)
+// mỗi tư thế: hy = độ cao hông · lean = gập thân ra trước (rad) · tay = dáng tay mặc định · chan(i, sx, hx, ph) → { goi, co } (3D)
+// CHU KỲ BƯỚC: bàn chân đi theo quỹ đạo (chạm gót → tì cả bàn → nhón gót → nhấc, đung đưa ra trước), gối tính bằng IK 3D (gối luôn hướng trước)
+function _buocChan(u, c) {   // u: 0..1, u=0 lúc gót vừa chạm đất phía trước → { z, h (độ nhấc cổ chân), p (mũi chân chúc xuống, rad) }
+  const { st, S, nhac } = c;
+  if (u < st) { const k = u / st, gotNhac = Math.max(0, (k - 0.62) / 0.38);   // trụ: chân lùi đều dưới thân
+    return { z: S - 2 * S * k, h: 7 * gotNhac * gotNhac, p: k < 0.12 ? -0.28 * (1 - k / 0.12) : 0.75 * gotNhac * gotNhac }; }
+  // đung đưa: đường cong Hermite nối liền vận tốc với pha trụ (không khựng lúc nhấc/đặt chân), độ cao về 0 êm
+  const k = (u - st) / (1 - st), m = -2 * S / st * (1 - st), k2 = k * k, k3 = k2 * k;
+  const z = (2 * k3 - 3 * k2 + 1) * -S + (k3 - 2 * k2 + k) * m + (-2 * k3 + 3 * k2) * S + (k3 - k2) * m;
+  const pEnd = -0.28, p = 0.75 + (pEnd - 0.75) * (0.5 - 0.5 * Math.cos(Math.PI * k));
+  return { z, h: 7 * (1 - k) * (1 - k) * (1 - k) + nhac * Math.pow(Math.sin(Math.PI * Math.pow(k, 0.8)), 1.3), p };
+}
+function _chanBuoc(i, hx, ph, hy, c) {
+  const u = (((ph + i * Math.PI) / (2 * Math.PI)) % 1 + 1) % 1, b = _buocChan(u, c);
+  const co = [hx * 0.92, -10 - b.h, b.z], ban = [hx * 0.9, Math.min(-5, co[1] + 4 + 17 * Math.sin(b.p)), b.z + 17 * Math.cos(b.p)];
+  const [goi] = _ik3([hx, hy, 0], co, 76, 74, [0, -0.15, 1]);
+  return { goi, co, ban };
+}
+const NV2_DANG = {
+  dung:      { hy: -160, chan: (i, sx, hx) => ({ goi: [hx * 1.02, -84, 0], co: [hx * 0.9, -10, 0] }) },
+  di:        { hy: (ph) => -157 + 2.2 * Math.cos(2 * ph), lean: 0.05, tay: 'diTay', chan: (i, sx, hx, ph) => _chanBuoc(i, hx, ph, -157 + 2.2 * Math.cos(2 * ph), { st: 0.6, S: 21, nhac: 13 }) },
+  chay:      { hy: (ph) => -150 + 3.5 * Math.cos(2 * ph + 0.6), lean: 0.2, tay: 'chay', chan: (i, sx, hx, ph) => _chanBuoc(i, hx, ph, -150 + 3.5 * Math.cos(2 * ph + 0.6), { st: 0.4, S: 33, nhac: 42 }) },
+  ngoiGhe:   { hy: -98, tay: 'dauGoi', chan: (i, sx, hx) => ({ goi: [hx * 1.15, -104, 74], co: [hx * 1.05, -10, 78] }) },
+  ngoiBet:   { hy: -20, tay: 'chongTay', chan: (i, sx, hx) => ({ goi: [hx * 1.35, -28, 66], co: [hx * 1.5, -10, 128] }) },
+  ngoiXom:   { hy: -27, lean: 0.3, coCui: 0.3, tay: 'omGoi', chan: (i, sx, hx) => ({ goi: [hx * 0.85, -100, 52], co: [hx * 0.85, -10, 58] }) },
+  // QUỲ — đùi dài 76, cẳng 74, gối chạm sàn (y≈-10). Mu bàn chân úp xuống sàn, ngón chĩa ra SAU.
+  quy:       { hy: -42, khom: 0.06, tay: 'dauGoi', chan: (i, sx, hx) => ({ goi: [hx * 1.12, -10, 68], co: [hx * 0.9, -11, 0], ban: [hx * 0.7, -6, -17] }) },      // quỳ ngồi lên gót
+  quyThang:  { hy: -84, chan: (i, sx, hx) => ({ goi: [hx * 1.05, -10, 8], co: [hx + sx * 15, -11, -60], ban: [hx + sx * 21, -6, -75] }) },   // cẳng chân xoè ra sau: nhìn thẳng thấy bàn chân ló hai bên → ra dáng quỳ                                   // quỳ thẳng lưng
+  vaiDung:   { hy: -158, hz: -16, lean: 0.55, coCui: 0.3, tay: 'chapVai', chan: (i, sx, hx) => ({ goi: [hx * 1.02, -84, -8], co: [hx * 0.9, -10, 0] }) },   // hông lùi ra sau giữ thăng bằng   // vái: đứng, chắp tay trước ngực, cúi từ hông
+  quyLayCu:  { hy: -56, lean: 1.42, coCui: 0.85, tay: 'lay', chan: (i, sx, hx) => ({ goi: [hx * 1.12, -10, 66], co: [hx * 0.9, -11, -4], ban: [hx * 0.7, -6, -21] }) }, // lạy: trán sát sàn, 2 tay úp sàn
+  quyMotGoi: { hy: -80, tay: 'motGoi', chan: (i, sx, hx) => i === 0 ? { goi: [hx, -10, -6], co: [hx, -11, -78], ban: [hx, -6, -95] }                     // gối trái chạm sàn
+                                                       : { goi: [hx * 1.1 + 24, -85, 64], co: [hx * 1.1 + 15, -10, 74], ban: [hx * 1.1 + 18, -6, 92] } },               // chân phải đặt bàn ra trước
+  ngoiThien: { hy: -24, tay: 'thien', chan: (i, sx, hx) => ({ goi: [hx * 2.6, -14, 38], co: [-hx * 0.9, -13, 52 + i * 7], ban: [-hx * 1.9, -17, 50 + i * 7] }) },
+};
+const NV2_NGOI = ['ngoiGhe', 'ngoiBet', 'ngoiXom', 'quy', 'quyThang', 'quyLay', 'quyKhan', 'quyMotGoi', 'ngoiThien'];
+// dáng tay: điểm cổ tay đích (3D). neo = toạ độ theo nền (không nghiêng theo thân)
+const NV2_TAY = {
+  buong:     (i, sx, K) => [sx * (K.sw + 4), K.yVai + 98, 3],
+  chapTay:   (i, sx, K) => [sx * 3, K.yNguc + 8, 30],
+  chapVai:   (i, sx, K) => [sx * 3, K.yNguc + 24, 50],   // vái: tay chắp thấp hơn để đầu cúi không đè lên tay
+  om:        (i, sx, K) => [-sx * (K.sw - 8), K.yNguc + 16 + i * 6, 16],
+  cheMieng:  (i, sx, K) => i === 0 ? [-2, K.yMieng + 11, 26] : [sx * (K.sw + 4), K.yVai + 98, 3],
+  cheMat:    (i, sx, K) => [sx * 8, K.yMat + 12, 26],
+  chi:       (i, sx, K) => i === 1 ? [sx * (K.sw + 30), K.yVai + 4, 96] : [sx * (K.sw + 4), K.yVai + 98, 3],
+  gio:       (i, sx, K) => [sx * (K.sw + 14), K.yVai - 44, 28],
+  vuon:      (i, sx, K) => [sx * 12, K.yVai + 8, 98],
+  cam:       (i, sx, K) => i === 1 ? [sx * 14, K.yNguc + 34, 30] : [sx * (K.sw + 4), K.yVai + 98, 3],
+  tui:       (i, sx, K) => [sx * (K.sw - 4), K.yHong + 6, 4],
+  lacChuong: (i, sx, K) => i === 1 ? [sx * (K.sw + 30), K.yVai - 62, 46] : [sx * 4, K.yNguc + 26, 30],
+  diTay:     (i, sx, K) => { const f = -Math.cos(K.ph + i * Math.PI - 0.45), a = 0.3 * f, r = 90 - 9 * (0.5 + 0.5 * f);   // tay đung đưa ngược chân cùng bên, thả lỏng
+               return [sx * (K.sw + 3), K.yVai + 6 + r * Math.cos(a), r * Math.sin(a) + 3]; },
+  chay:      (i, sx, K) => { const f = -Math.cos(K.ph + i * Math.PI - 0.35), a = 0.2 + 0.8 * f, r = 62 + 4 * f;   // khuỷu gập ~90°, vung quanh vai
+               return [sx * (K.sw - 1 + 3 * Math.max(0, f)), K.yVai + 6 + r * Math.cos(a), r * Math.sin(a)]; },
+  dauGoi:    (i, sx, K) => [sx * (K.hw * 0.55 + 2), K.hy - 8, 56],
+  chongTay:  (i, sx, K) => [sx * (K.sw + 10), -14, -26],
+  omGoi:     (i, sx, K) => [-sx * 4, -74, 60],
+  thien:     (i, sx, K) => [sx * 6, K.hy - 12, 32],
+  lay:       (i, sx, K) => [sx * 24, -9, 128],
+  motGoi:    (i, sx, K) => i === 1 ? [sx * 37, -93, 58] : [sx * (K.sw + 8), K.yVai + 94, 8],
+};
+const NV2_TAY_NEO = ['dauGoi', 'chongTay', 'omGoi', 'thien', 'lay', 'motGoi'];
+// mặt khác nhau giữa các người cùng tuổi: net 0..9 → hàm, mũi, mày, mắt, miệng
+const NV2_NET = [[0, 0, 0, 0, 0, 0], [1.5, 1, 0.4, -0.3, 0.8, 1], [-1, -1, -0.3, 0.4, -0.6, -0.5], [2, 2, 0.6, -0.5, 0.3, 0.5], [-1.5, 0.5, -0.4, 0.2, 1, -1],
+  [0.5, -1.5, 0.8, 0.3, -1, 0.8], [-0.5, 1.5, -0.6, -0.2, 0.5, 0], [1, -0.5, 0.2, 0.5, -0.4, -0.8], [-2, 1, 0.5, -0.4, 0.8, 1.2], [0.8, 0, -0.2, 0.1, -0.8, -0.3]];   // [hàm, mũi, mày, mắt to, mắt xếch, miệng]
+
+function nguoi(t, x, y, s, o = {}) {
+  const T = NV2_TUOI[o.tuoi || 'tre'], nu = o.gioi === 'nu', goc = o.goc ?? '3q', L0 = _L2(o.bong), may = o.may || 'ngang';
+  const dangG = o.dang || 'dung', nam = dangG === 'nam' || dangG === 'namCo', dang = dangG === 'namCo' ? 'ngoiXom' : dangG === 'nam' ? 'dung' : dangG;
+  let D = NV2_DANG[dang] || NV2_DANG.dung;
+  const layDong = dang === 'quyLay' || dang === 'quyKhan';
+  if (layDong) {   // LẠY (khể thủ): quỳ ngồi gót → chắp tay ngang trán → cúi, lưng cong tròn, trán chạm sàn trước gối, 2 tay úp sàn 2 bên đầu, ngón hướng trước
+    const k0 = dang === 'quyKhan' ? 0 : Math.max(0, Math.min(1, o.lay ?? 1)), k = k0 * k0 * (3 - 2 * k0), m = (a, b) => a + (b - a) * k;
+    D = Object.assign({}, NV2_DANG.quy, { hy: m(-42, -45), lean: m(0.04, 1.2), cong: m(0, 0.4), coCui: m(0.05, 0.62), khom: 0, tay: 'layDong', layK: k });
+  }
+  const phi = nam && goc !== 'thang' ? Math.PI / 2 : typeof goc === 'number' ? goc : ({ thang: 0, '3q': 0.66, nghieng: Math.PI / 2, lung: Math.PI }[goc] ?? 0.66);
+  const c = Math.cos(phi), sn = Math.sin(phi), ac = Math.abs(c), lung = phi > 2.1, ngh = !lung && sn > 0.86, sau34 = lung ? Math.max(0, Math.min(1, (Math.PI - phi) / (Math.PI - 2.1))) : 0, q = lung ? 0 : Math.min(1, phi / (Math.PI / 2));
+  const da = NV2_DA[o.da] || o.daMau || NV2_DA.tai, ao = o.aoMau || '#4a5462', quan = o.quanMau || '#2c3038', giay = o.giayMau || '#242026';
+  const ph = o.phase ?? t * (dang === 'chay' ? 9 : 6.5), sit = NV2_NGOI.includes(dang), gia = o.tuoi === 'gia', trung = o.tuoi === 'trung';
+  const kd = may === 'tren' ? 1.1 : may === 'duoi' ? 0.93 : 1;
+  const Ym = (v) => may === 'tren' ? v * (0.8 + 0.2 * Math.min(1, -v / 330)) : may === 'duoi' ? v * (1.12 - 0.12 * Math.min(1, -v / 330)) : v;
+  const kCao = o.cao ?? (typeof NV2_CAO === 'number' ? NV2_CAO : 0), sau = (p) => -p[0] * sn + p[2] * c, pj = (p) => [p[0] * c + p[2] * sn, Ym(p[1]) + sau(p) * kCao];   // máy hơi cao nhìn xuống (~9°): vật gần máy thấp xuống, xa máy cao lên → đọc được chiều sâu khi nhìn thẳng / từ sau
+  ctx.save(); ctx.translate(x, y); const k = s * T.h; ctx.scale(o.flip ? -k : k, k);
+  const L = o.flip ? [-L0[0], L0[1]] : L0;
+  if (nam && goc !== 'thang') { const gc = typeof goc === 'number' ? goc : ({ '3q': 0.66, nghieng: Math.PI / 2, lung: Math.PI }[goc] ?? 0.66), cg = Math.cos(gc); ctx.scale((cg < -0.05 ? -1 : 1) * (0.6 + 0.4 * Math.abs(cg)), 1); }   // nằm: thân nằm dọc trục x, máy xoay thì thân co ngắn lại (nhìn từ đầu/chân) và lật khi sang phía bên kia
+  ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.ellipse(nam ? 0 : 0, 0, nam ? 175 : sit && dang !== 'ngoiGhe' ? 70 : 44, nam ? 10 : 7, 0, 0, Math.PI * 2); ctx.fill();
+  if (nam) { ctx.beginPath(); ctx.rect(-1e4, -1e4, 2e4, 1e4 + 4); ctx.clip(); ctx.translate(dangG === 'namCo' ? 60 : 162, ngh ? -15 : -28); ctx.rotate(-Math.PI / 2); }
+  const sw = (nu ? 29 : 34) * T.vai, ww = (nu ? 21 : 26) * T.eo, hw = (nu ? 30 : 27) * T.eo, hy = typeof D.hy === 'function' ? D.hy(ph) : D.hy;
+  const dongB = dang === 'di' ? 1 : dang === 'chay' ? 1.5 : 0, xoay = dongB * 0.13 * Math.cos(ph - 0.3), dua = dongB * 1.8 * Math.sin(ph), hz = D.hz || 0, lean = (D.lean || 0) + (D.khom || 0) + (o.khom ?? (gia ? 0.1 : 0)), cong = D.cong || 0, rot = (p) => { const dy = p[1] - hy, a = dy > 0 ? 0 : lean + cong * Math.min(1, -dy / 102), ca = Math.cos(a), sa = Math.sin(a), w = dy > 0 ? 0 : Math.min(1, -dy / 110), xo = p[0] * Math.cos(xoay * w) - p[2] * Math.sin(xoay * w), zo = p[2] * Math.cos(xoay * w) + p[0] * Math.sin(xoay * w);
+    return [xo + dua * w, hy + dy * ca + zo * sa, zo * ca - dy * sa + hz]; };   // xoay: vai vặn ngược hông khi bước · dua: dồn người sang chân trụ   // xoay quanh hông, lưng cong dần (đủ cả độ dày)   // xoay quanh trục hông (đủ cả độ dày)
+  const yVai = hy - 102, yCo = yVai - 8, yEo = hy - 38, yNguc = yVai + 28;
+  const ao2 = NV2_AO[o.ao || 'thun'] || NV2_AO.thun, dai = ao2.dai, dao = dai > -100, robe = sit && dai > -60;
+  const hem = dang === 'ngoiGhe' ? hy + 6 : sit ? Math.min(-4, hy + Math.min(30, dai + 160)) : dang === 'chay' ? hy + Math.min(Math.max(26, dai + 160), 72) : hy + Math.max(26, dai + 160), xo = sit || nam ? 0 : (ao2.xoe || 0);
+  const ve = [];
+  // --- chân: ĐÙI và CẲNG là 2 lớp riêng (đùi chĩa về máy thì vẽ đè lên áo; cẳng chạy ra sau thì nằm sau thân) ---
+  const coChan = dai < -24 || robe || dang === 'chay', mauQ = (xa) => robe && dai > -24 ? (xa ? _toi2(ao, 0.8) : ao) : (xa ? _toi2(quan, 0.78) : quan);
+  for (const i of [0, 1]) {
+    const sx = i ? 1 : -1, hx = sx * hw * 0.48, J = D.chan(i, sx, hx, ph), H3 = [hx, hy, hz], G3 = J.goi, A3 = J.co;
+    const raSau = A3[2] < G3[2] - 25, ngangTruoc = !raSau && Math.abs(A3[1] - G3[1]) < Math.abs(A3[2] - G3[2]);
+    const T3 = J.ban || (raSau ? [A3[0], A3[1] + 5, A3[2] - 17] : ngangTruoc ? [A3[0], A3[1] - 15, A3[2] + 4] : [A3[0], A3[1], A3[2] + 17]);
+    const h = pj(H3), g = pj(G3), a = pj(A3), bc = pj(T3), zT = sau(G3), zS = (sau(G3) + sau(A3)) / 2, duiTruoc = Math.abs(G3[2]) > 25, thang = !duiTruoc && !raSau && G3[1] < -40;
+    const aoDai = !sit && (dai > -60 || o.ao === 'dam'), oT = duiTruoc && zT > (lung ? 22 : -5) && !aoDai && (dang !== 'chay' || G3[1] < -70) && !(layDong && D.layK > 0.5) ? 0.55 + zT * 0.01 : -40 + zT * 0.1, oS = zS > 20 && !aoDai && (dang !== 'chay' || (G3[1] < -70 && !thang)) ? 0.5 + zS * 0.01 : -41 + zS * 0.1;   // áo dài/áo the: chân luôn nằm trong vạt áo
+    ve.push([oS, () => {
+      if (coChan) _to2(thang ? _chi2([dang === 'vaiDung' && aoDai ? [h[0] + (g[0] - h[0]) * 0.35, h[1] + (g[1] - h[1]) * 0.35] : h, g, a], [nu ? 12.5 : 13.5, 10, 7.5]) : _chi2([g, a], [10.5, 7.5]), mauQ(sau(A3) < -4), L, { sau: 4 });   // chân gần thẳng: 1 khối liền
+      if (!coChan && !sit && dai > -60 && Math.max(T3[1], A3[1]) < hem - 6) return;   // bàn chân nhấc lên trong vạt áo dài: bị che
+      const xa = sau(T3) < -4, ngan = Math.hypot(bc[0] - a[0], bc[1] - a[1]) < 6, f = ngan ? (() => { const e = new Path2D(); e.ellipse(bc[0], bc[1] + 1, 6.5, 4.2, 0, 0, Math.PI * 2); return e; })() : _chi2([[a[0], a[1] + 2], [bc[0], bc[1] + 2]], [7, raSau ? 5 : 6]);   // chân chĩa thẳng vào/ra máy: đế dẹt
+      _to2(f, o.chanTran ? (xa ? _toi2(da, 0.8) : da) : (xa ? _toi2(giay, 0.8) : giay), L, { sau: 3 });
+    }]);
+    ve.push([oT, () => {
+      if (coChan && !thang) _to2(_chi2([layDong && D.layK > 0.5 || (dang === 'vaiDung' && aoDai) ? [h[0] + (g[0] - h[0]) * 0.25, h[1] + (g[1] - h[1]) * 0.25] : h, g], [nu ? 12.5 : 13.5, 10.5]), mauQ(zT < -4), L, { sau: 4 });
+      if (robe && !(dang === 'ngoiGhe' && lung)) _to2(_chi2([layDong && D.layK > 0.5 ? [h[0] + (g[0] - h[0]) * 0.25, h[1] + (g[1] - h[1]) * 0.25] : h, g], [17, 13.5]), zT < -4 ? _toi2(ao, 0.8) : ao, L, { sau: 5 });
+      if ((coChan || robe) && G3[1] > -22) { const k = new Path2D(); k.ellipse(g[0], g[1] + 2, robe ? 15 : 12.5, 7.5, 0, 0, Math.PI * 2);
+        _to2(k, robe ? (zT < -4 ? _toi2(ao, 0.8) : ao) : mauQ(zT < -4), L, { sau: 4 }); }
+    }]);
+  }
+  if (layDong && D.layK > 0.5 && lung) { const xom = dang === 'ngoiXom', m3 = pj(xom ? [0, hy - 2, hz] : [0, hy + 18, hz - 6]), rx = hw * (xom ? 0.78 : 0.98) * (0.55 + 0.45 * Math.abs(c)) + 6 * sn, ry = xom ? 15 : 20 + 4 * Math.abs(c);   // lạy nhìn từ sau: mông + lưng dưới tròn, không thành hộp
+    ve.push([55, () => { const p = new Path2D(); p.ellipse(m3[0], m3[1], rx, ry, 0, 0, Math.PI * 2); _to2(p, ao, L, { sau: 5 });
+      _net(1, 'rgba(0,0,0,0.35)'); ctx.beginPath(); ctx.moveTo(m3[0], m3[1] - ry * 0.9); ctx.quadraticCurveTo(m3[0] + 1, m3[1], m3[0], m3[1] + ry * 0.5); ctx.stroke(); }]); }
+  // --- thân áo (các tầng: y, nửa rộng, ngực trước z, lưng sau z) ---
+  const bung = (trung || gia) && !nu ? 17 : 10, nguc = nu && o.tuoi !== 'be' ? 17 : 13;
+  const tang = [[yCo + 1, 9, 6, -6], [yVai + 8, sw, 10, -12], [yVai + 34, sw - 3, nguc, -12], [yEo, ww, bung, -10], [hy, hw, 12, -14], [hem, hw + xo, 12 + xo, -14 - xo]];
+  // mỗi tầng = elip quanh xương sống (đã nghiêng theo lean); viền = 2 điểm xa nhất theo phương vuông góc xương sống trên màn hình
+  const tam = tang.map(([yy, w, zf, zb]) => pj(rot([0, yy, (zf + zb) / 2])));
+  const vien = tang.map(([yy, w, zf, zb], j) => {
+    const A = tam[Math.max(0, j - 1)], B2 = tam[Math.min(tang.length - 1, j + 1)]; let dx = B2[0] - A[0], dy = B2[1] - A[1]; const n0 = Math.hypot(dx, dy) || 1; dx /= n0; dy /= n0;
+    if (Math.hypot(B2[0] - A[0], B2[1] - A[1]) < 2) { dx = 0; dy = 1; }
+    const nx = dy, ny = -dx; let lo = null, hi = null, mlo = 1e9, mhi = -1e9;
+    for (let k = 0; k < 24; k++) { const th = k / 24 * Math.PI * 2, cs = Math.cos(th), si = Math.sin(th), P = pj(rot([w * cs, yy, si > 0 ? zf * si : -zb * si]));
+      const v = (P[0] - tam[j][0]) * nx + (P[1] - tam[j][1]) * ny; if (v < mlo) { mlo = v; lo = P; } if (v > mhi) { mhi = v; hi = P; } }
+    return { l: lo, r: hi, d: [dx, dy], n: [nx, ny] };
+  });
+  // tầng thẳng đứng (lean = 0) cho chi tiết áo; rồi biến dạng affine sang thân đang cúi
+  const bien = tang.map(([yy, w, zf, zb]) => ({ y: Ym(yy), l: -w * ac + zb * sn, r: w * ac + zf * sn, z: 0 }));
+  ve.push([0, () => {
+    const p = new Path2D(), V = vien, N = V.length, Lp = V.map(v => v.l), Rp = V.map(v => v.r);
+    const ctl = (P, v, s1) => [P[0] - v.d[0] * 10 + s1 * v.n[0] * 3, P[1] - v.d[1] * 10 + s1 * v.n[1] * 3];
+    p.moveTo(Lp[0][0], Lp[0][1]); { const k = ctl(Lp[1], V[1], 1); p.quadraticCurveTo(k[0], k[1], Lp[1][0], Lp[1][1]); }
+    for (let j = 2; j < N; j++) { const m = [(Lp[j - 1][0] + Lp[j][0]) / 2, (Lp[j - 1][1] + Lp[j][1]) / 2]; p.quadraticCurveTo(Lp[j - 1][0], Lp[j - 1][1], m[0], m[1]); }
+    p.lineTo(Lp[N - 1][0], Lp[N - 1][1]); p.lineTo(Rp[N - 1][0], Rp[N - 1][1]);
+    for (let j = N - 2; j >= 1; j--) { const m = [(Rp[j + 1][0] + Rp[j][0]) / 2, (Rp[j + 1][1] + Rp[j][1]) / 2]; p.lineTo(m[0], m[1]);
+      const e = j === 1 ? Rp[1] : [(Rp[j][0] + Rp[j - 1][0]) / 2, (Rp[j][1] + Rp[j - 1][1]) / 2]; p.quadraticCurveTo(Rp[j][0], Rp[j][1], e[0], e[1]); }
+    { const k = ctl(Rp[1], V[1], -1); p.quadraticCurveTo(k[0], k[1], Rp[0][0], Rp[0][1]); }
+    p.quadraticCurveTo((Lp[0][0] + Rp[0][0]) / 2 + V[0].d[0] * 4, (Lp[0][1] + Rp[0][1]) / 2 + V[0].d[1] * 4, Lp[0][0], Lp[0][1]); p.closePath();
+    _to2(p, ao, L, { sau: 7, van: ao2.van ? () => ao2.van(o) : null });
+    if (o.ao2Mau && o.ao === 'aoDai' && !sit && !nam) { const a = V[N - 1].l, b = V[N - 1].r, d = V[N - 1].d, k = 7; ctx.save(); ctx.clip(p); ctx.fillStyle = o.ao2Mau; ctx.beginPath(); ctx.moveTo(a[0] - d[0] * 9, a[1] - d[1] * 9); ctx.lineTo(b[0] - d[0] * 9, b[1] - d[1] * 9); ctx.lineTo(b[0] - d[0] * (9 - k), b[1] - d[1] * (9 - k)); ctx.lineTo(a[0] - d[0] * (9 - k), a[1] - d[1] * (9 - k)); ctx.closePath(); ctx.fill(); ctx.restore(); }   // viền gấu áo dài: theo mép gấu thật ở MỌI góc
+    const sL = Math.sin(lean), cL = Math.cos(lean), cui = lean + cong > 0.9 && ac > 0.45;
+    if (lung || cui || cong > 0.2 || (lean > 0.25 && !(ao2.luonVe && !sit)) || !ao2.chiTiet) return;   // cúi rõ: bỏ khuy/viền (vạt dưới hông không nghiêng theo)
+    ctx.save(); ctx.transform(1, 0, -sL * sn, cL, hy * sL * sn, hy - hy * cL);
+    const nen = (x0) => x0 * c + (bien[2].z + 12) * sn;
+    ao2.chiTiet(o, { sw, ww, hw, yVai: bien[1].y - 8, yCo: bien[0].y - 1, yEo: bien[3].y, yHong: bien[4].y, hem: bien[5].y, nen, q, ngh, ao, vaiAo: o.ao2Mau, ngoi: sit }); ctx.restore();
+  }]);
+  // --- cổ + đầu ---
+  const gocDau = lean + cong + (D.coCui || 0) + (o.cuiDau || 0), cD = Math.cos(gocDau), sD = Math.sin(gocDau), Nk = rot([0, yCo, 0]), ov = [-30 * T.dau * kd + (o.tuoi === 'be' ? 7 : 4), 3];   // cổ: trẻ con ngắn hơn   // đầu gập quanh cổ
+  const vaiLung = lung && gocDau > 0.72 && lean + cong <= 0.9, hLung = vaiLung ? Math.min(1, (gocDau - 0.5) / 0.35) * 30 * Math.max(0, -c) : 0;   // cúi nhìn từ sau: đầu chúi ra trước-xuống, lọt thấp sau vai
+  const dau3 = [0, Nk[1] + ov[0] * cD + ov[1] * sD, Nk[2] + ov[1] * cD - ov[0] * sD], dau = (q => [q[0], q[1] + hLung - (layDong && D.layK > 0.5 && !lung ? 12 * Math.abs(sn) : 0)])(pj(dau3)), co3 = pj(rot([0, yCo + 4, 0]));
+  const layLung = lung && lean + cong > 0.9;   // lạy nhìn từ sau: đầu nằm sau thân, chỉ ló ra ở góc chéo
+  if (!(layLung && c < -0.85) && !(lean + cong > 0.9 && ac > 0.3 && !lung)) ve.push([layLung || vaiLung ? -36 : 1, () => { _to2(_chi2([[dau[0] - (ngh ? 4 : 0), dau[1] + 12 * T.dau * kd], co3], o.tuoi === 'be' ? [6.8, 7.4] : [nu ? 6 : 7.2, nu ? 6.5 : 8]), da, L, { sau: 3 }); }]);
+  const hd = (fn) => () => { ctx.save(); ctx.translate(dau[0], dau[1]); ctx.scale(T.dau * kd, T.dau * kd); ctx.rotate((o.nghieng || 0) + Math.sin(t * 1.1) * 0.012 + rDau); fn(); ctx.restore(); };
+  const dinhDau = lean + cong > 0.9 && ac > 0.3 && !lung;   // cúi sâu nhìn từ trước: thấy đỉnh đầu
+  const rDau = dinhDau ? 0 : gocDau * (gocDau > 0.6 ? 0.85 : 0.35) * Math.sign(sn) * Math.max(0, (Math.abs(sn) - 0.55) / 0.45) ** 2;
+  if (o.mu === 'nonLa' && !nam && lean + cong > 0.9) { const N3 = [(sw + 34) * (c < 0 ? -1 : 1) * Math.min(1, Math.abs(c) * 1.6), -4, 8 - 100 * Math.max(0, Math.abs(sn) - 0.4) / 0.6], n = pj(N3);   // nón đặt cạnh người, nhìn nghiêng thì đặt trước đầu   // lạy: nón lá bỏ xuống đặt cạnh gối
+    ve.push([c > -0.3 || Math.abs(sn) > 0.8 ? 70 : -45, () => { const rx = 32 * (0.5 + 0.5 * Math.abs(c)), p = new Path2D(); p.ellipse(n[0], n[1], rx, 9, 0, 0, Math.PI * 2); _to2(p, '#b89c62', L, { sau: 4 });
+      const q2 = new Path2D(); q2.moveTo(n[0] - rx * 0.45, n[1] - 1); q2.lineTo(n[0], n[1] - 14); q2.lineTo(n[0] + rx * 0.45, n[1] - 1); q2.quadraticCurveTo(n[0], n[1] + 3, n[0] - rx * 0.45, n[1] - 1); q2.closePath(); _to2(q2, '#c9b07a', L, { sau: 3 }); }]); }
+  const tocXoa = layDong && D.layK > 0.5 && ['dai', 'ngang', 'buoc', 'bim'].includes(o.toc || (o.gioi === 'nu' ? 'dai' : 'ngan'));   // lạy: tóc dài xõa xuống sàn trước đầu
+  if (tocXoa) { const tm = o.tocMau || (o.tuoi === 'gia' ? '#a7a3a0' : o.tuoi === 'trung' ? '#2a2526' : '#181517'), dz0 = dau3[2], P = (x, y, z) => pj([x, y, z]);
+    const rw = ['dai', 'ngang'].includes(o.toc || 'dai') ? 1 : 0.6, g = [P(-15 * rw, dau3[1] - 12, dz0 - 2), P(-19 * rw, -6, dz0 + 6), P(-22 * rw, 0, dz0 + 18), P(0, 4, dz0 + 34 * rw), P(22 * rw, 0, dz0 + 18), P(19 * rw, -6, dz0 + 6), P(15 * rw, dau3[1] - 12, dz0 - 2)];   // màn tóc rủ từ đỉnh đầu xuống sàn phía trước
+    ve.push([lung ? -37 : 11, () => { const p = new Path2D(); p.moveTo(...g[0]); p.quadraticCurveTo(...g[1], ...g[2]); p.quadraticCurveTo(...g[3], ...g[4]); p.quadraticCurveTo(...g[5], ...g[6]); p.closePath(); _to2(p, tm, L, { sau: 4 });
+      if (Math.abs(sn) < 0.7) { _net(0.9, 'rgba(255,255,255,0.14)'); } else ctx.strokeStyle = 'rgba(0,0,0,0)'; for (const k of [-0.5, 0, 0.5]) { const a0 = P(k * 12 * rw, dau3[1] - 8, dz0 + 2), a1 = P(k * 30 * rw, 0, dz0 + 20 + 8 * rw); ctx.beginPath(); ctx.moveTo(...a0); ctx.lineTo(...a1); ctx.stroke(); } }]); }
+  if (!lung && !dinhDau && !tocXoa) ve.push([-30, (f => () => { if (!layDong) return f(); ctx.save(); ctx.beginPath(); ctx.rect(-1e4, -1e4, 2e4, 1e4 + pj([0, 0, 0])[1] + 1); ctx.clip(); f(); ctx.restore(); })(hd(() => { if (dongB) ctx.rotate(dongB * (0.03 + 0.03 * Math.sin(2 * ph - 1.2)) * sn); if (['dai', 'ngang', 'buoc'].includes(o.toc || (o.gioi === 'nu' ? 'dai' : '')) && rDau) { ctx.translate(0, -6); ctx.rotate(-rDau * 0.8); ctx.translate(0, 6); } tocSau(o, L, { q, ngh, lung }); }))]);   // tóc trễ nhịp, hơi bay ra sau
+  const sanY = pj([0, 0, 0])[1], catSan = (f) => () => { if (!layDong) return f(); ctx.save(); ctx.beginPath(); ctx.rect(-1e4, -1e4, 2e4, 1e4 + sanY + 1); ctx.clip(); f(); ctx.restore(); };   // lạy: tóc/đầu không lọt dưới sàn
+  if (!(layLung && c < -0.85)) ve.push([layLung || vaiLung ? -35 : lung ? 40 : gocDau > 0.5 && !dinhDau && !layDong ? 62 : 12, catSan(hd(() => dauNguoi(t, tocXoa ? Object.assign({}, o, { toc: 'ngan', mu: null }) : (nam || lean + cong > 0.9) && o.mu === 'nonLa' ? Object.assign({}, o, { mu: null }) : o, L, { da, q, ngh, lung, sau34, dinh: dinhDau, cui: Math.max(0, Math.min(1, (gocDau - 0.15) / 0.75)) * ac })))]);
+  // --- tay ---
+  const kieu = layDong ? 'layDong' : dang === 'chay' && !['cheMat', 'cheMieng', 'om'].includes(o.tay) ? 'chay' : (D.tay === 'chapVai' ? D.tay : nam ? 'buong' : o.tay || D.tay || 'buong'), K = { sw, hw, hy, yVai, yNguc, yEo, yHong: hy, yMieng: yCo - 30 * T.dau * kd + 17 * T.dau * kd, yMat: yCo - 30 * T.dau * kd, ph };
+  const chap = kieu === 'chapTay' || kieu === 'chapVai' || (kieu === 'layDong' && D.layK < 0.3), coTay = [];
+  for (const i of [0, 1]) {
+    const sx = i ? 1 : -1, S3 = rot([sx * (sw - 5), yVai + 6, 0]), d3 = (NV2_TAY[kieu] || NV2_TAY.buong)(i, sx, K), D3 = kieu === 'layDong' ? (() => { const u = Math.max(0, Math.min(1, (D.layK - 0.2) / 0.65)), A = rot([sx * 3, K.yNguc - 6, 32]), B = [sx * (hw * 0.55 + 6), -6, S3[2] + 30]; return A.map((v, j) => v + (B[j] - v) * u); })()
+      : NV2_TAY_NEO.includes(kieu) ? d3 : rot(d3);
+    const tayUp = D3[1] > -24;   // bàn tay úp sàn
+    // hướng khuỷu (khung thân): bình thường chúc xuống + hơi ra ngoài + ra sau; chạy: ra sau; tay úp sàn: bè ra hai bên
+    const Sb = [sx * (sw - 5), yVai + 6, 0], vP = chap ? [sx * 0.85, 0.75, -0.15] : kieu === 'chay' ? [sx * 0.25, 0.35, -1] : kieu === 'omGoi' ? [sx * 1.6, 0.1, 0.25] : tayUp ? [sx, 0.35, -0.25] : [sx * 0.55, 1, -0.45];
+    const P3 = kieu === 'layDong' && D.layK > 0.5 ? [sx * (hw * 0.62 + 18), -7, S3[2] - 26].map((v, j) => v - S3[j]) : rot(Sb.map((v, j) => v + vP[j] * 40)).map((v, j) => v - S3[j]);   // lạy: khuỷu hạ xuống sàn cạnh gối
+    const [K3, W3] = _ik3(S3, D3, 52, 47, P3), S = pj(S3), khuyu = pj(K3), cot = pj(W3); coTay.push(cot);
+    const dz = kieu === 'layDong' && D.layK > 0.5 ? (lung ? -30 : 8) + sau(S3) * 0.01 : (sau(S3) + sau(D3)) / 2 + (D3[2] > 14 ? (lung ? -24 : 24) : 0), xa = sau(S3) < -6, ma = xa ? _toi2(ao, 0.8) : ao, md = xa ? _toi2(da, 0.82) : da;
+    if (lung && c < -0.6 && kieu === 'omGoi') ve.push([50, () => _to2(_chi2([S, khuyu], [10, 8.6]), ma, L, { sau: 4 })]);   // ôm gối nhìn từ sau: thấy bắp tay + khuỷu ôm hai bên lưng
+    ve.push([lung ? (sau(S3) > 6 && D3[2] < 14 ? dz : dz - 20) : ['cheMat', 'cheMieng'].includes(kieu) ? dz : Math.min(dz, 11), () => {   // tay không đè lên mặt, trừ khi che mặt/miệng
+      if (ao2.tayNgan || o.tayNgan) { const giua = [(S[0] + khuyu[0]) / 2, (S[1] + khuyu[1]) / 2]; _to2(_chi2([S, khuyu, cot], [7.5, 6.2, 4.8]), md, L, { sau: 3 }); _to2(_chi2([S, giua], [10.5, 9]), ma, L, { sau: 4 }); }
+      else _to2(_chi2([S, khuyu, cot], [10, 8.2, ao2.tayRong ? 9.5 : 6.6]), ma, L, { sau: 4 });
+      if (!chap) banTay(cot, tayUp ? [cot[0] - sn * 12, cot[1] - (1 - Math.abs(sn)) * 7] : khuyu, md, L, [-sx * c + sn, 0], tayUp ? 0.75 + 0.25 * Math.abs(sn) : 1);   // úp sàn: ngón hướng trước
+      const tayDat = kieu === 'lay' || kieu === 'chongTay' || kieu === 'layDong';   // tay úp/chống sàn: không cầm đồ
+      if (i === 1 && o.vat && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) o.vat(cot[0], cot[1] + 8);
+      if (i === 0 && o.vatTrai && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) o.vatTrai(cot[0], cot[1] + 8);
+    }]);
+  }
+  if (chap) ve.push([lung ? -20 : 60, () => { const m = [(coTay[0][0] + coTay[1][0]) / 2, (coTay[0][1] + coTay[1][1]) / 2], p = new Path2D();   // hai bàn tay chắp, ngón hướng lên
+    if (!lung && Math.abs(sn) > 0.8) {   // nhìn nghiêng = tay chắp chính diện xoay 90°: vẫn dựng đứng, ngón chĩa lên; thấy mu bàn tay gần (4 ngón khép), ngón cái phía ngực, đầu ngón tay kia ló ra trước
+      const dr = Math.sign(sn) || 1; ctx.save(); ctx.translate(m[0], m[1]); ctx.scale(dr * 0.8, 0.8); ctx.rotate(0.3);
+      const banTayN = () => { const h = new Path2D(); h.moveTo(-5, 6); h.quadraticCurveTo(-8.5, 0, -8, -9); h.quadraticCurveTo(-7, -21, -2.5, -27); h.quadraticCurveTo(1.5, -31, 5, -28);
+        h.quadraticCurveTo(8, -24, 8, -14); h.quadraticCurveTo(8, -3, 6, 6); h.closePath(); return h; };   // bàn tay liền khối, ngón khép, ngón cái khuất
+      ctx.save(); ctx.translate(5, 5); ctx.rotate(0.07); ctx.translate(-5, -5); _to2(banTayN(), _toi2(da, 0.8), L, { sau: 2, lw: 1.3 }); ctx.restore();   // tay bên kia áp sát, ló mép trước
+      _to2(banTayN(), da, L, { sau: 2.5, lw: 1.4 });
+      _net(0.8, 'rgba(60,30,20,0.42)'); ctx.beginPath();
+      for (const k of [0, 3.2, 6.2]) { ctx.moveTo(-5 + k, -12 - k * 0.2); ctx.quadraticCurveTo(-4.2 + k * 0.85, -21 - k * 0.3, -1.6 + k * 0.75, -26.5 + k * 0.15); }   // khe ngón
+      for (const k of [0, 3.2]) { ctx.moveTo(-4 + k, -11.5 - k * 0.2); ctx.quadraticCurveTo(-2.4 + k, -10.5, -1 + k, -11.8); }   // nếp đốt
+      ctx.moveTo(-6.5, -2); ctx.quadraticCurveTo(-3.5, -4, 0, -3); ctx.stroke();
+      _net(0.9, 'rgba(255,240,225,0.5)'); ctx.beginPath(); ctx.moveTo(0.5, -28.3); ctx.quadraticCurveTo(2.5, -30, 4.4, -28.2); ctx.stroke(); ctx.restore(); return; }
+    const w = lung ? 1 : 1 - 0.3 * Math.abs(sn), X = (f) => m[0] + f * w, Y = (y) => m[1] + y;   // chính diện: 2 lòng bàn tay áp nhau, ngón khép chụm nhọn lên, cổ tay hơi tách
+    for (const sd of [-1, 1]) { const h = new Path2D(); h.moveTo(X(0), Y(5)); h.lineTo(X(sd * 7.5), Y(6)); h.quadraticCurveTo(X(sd * 9.5), Y(-3), X(sd * 7.5), Y(-13)); h.quadraticCurveTo(X(sd * 5.5), Y(-25), X(sd * 1.2), Y(-31)); h.quadraticCurveTo(X(0), Y(-32), X(0), Y(-30)); h.closePath(); _to2(h, sd < 0 ? da : _toi2(da, 0.9), L, { sau: 2.5, lw: 1.2 }); }
+    _net(0.8); ctx.beginPath(); ctx.moveTo(X(0), Y(-30)); ctx.lineTo(X(0), Y(4)); ctx.stroke();   // khe giữa 2 bàn tay
+    _net(0.7, 'rgba(60,30,20,0.42)'); ctx.beginPath();
+    for (const sd of [-1, 1]) for (const k of [2.6, 4.9]) { ctx.moveTo(X(sd * (7.6 - k * 0.25)), Y(-6 + k)); ctx.quadraticCurveTo(X(sd * (6 - k * 0.3)), Y(-18 + k * 0.6), X(sd * (1.8 + k * 0.25)), Y(-28 + k * 1.2)); }   // các ngón xếp lớp
+    for (const sd of [-1, 1]) { ctx.moveTo(X(sd * 7.5), Y(1)); ctx.quadraticCurveTo(X(sd * 5), Y(2.5), X(sd * 2.5), Y(1.5)); }   // nếp cổ tay
+    ctx.stroke(); _net(0.8, 'rgba(255,240,225,0.45)'); ctx.beginPath(); ctx.moveTo(X(-1.5), Y(-29)); ctx.quadraticCurveTo(X(0), Y(-31.5), X(1.5), Y(-29)); ctx.stroke(); }]);
+  ve.sort((a, b) => a[0] - b[0]).forEach(v => v[1]());
+  ctx.restore();
+}
+
+// BÀN TAY: lòng bàn tay + 4 ngón khép + ngón cái về phía "trong" (huong = hướng màn hình của mặt trong bàn tay)
+function banTay(cot, khuyu, mau, L, huong, dai = 1) {
+  const a = Math.atan2(cot[1] - khuyu[1], cot[0] - khuyu[0]), lx = Math.cos(a - Math.PI / 2), ly = Math.sin(a - Math.PI / 2), cai = (huong[0] * lx + huong[1] * ly) >= 0 ? 1 : -1;
+  ctx.save(); ctx.translate(cot[0], cot[1]); ctx.rotate(a - Math.PI / 2); ctx.scale(1, dai);
+  const p = new Path2D(); p.moveTo(-5.2, 0); p.quadraticCurveTo(-6, 9, -5, 13); p.quadraticCurveTo(-3.5, 17.5, 0, 17.5); p.quadraticCurveTo(4, 17.5, 5, 13); p.quadraticCurveTo(6, 8, 5.2, 0); p.closePath();
+  _to2(p, mau, L, { sau: 2.5, lw: 1.15 });
+  const th = new Path2D(); th.moveTo(cai * 4.5, 2.5); th.quadraticCurveTo(cai * 9.5, 5, cai * 8.5, 10.5); th.quadraticCurveTo(cai * 7, 12, cai * 5, 9); th.closePath(); _to2(th, mau, L, { sau: 1.5, lw: 1.1 });
+  _net(0.7, 'rgba(40,25,25,0.55)'); ctx.beginPath(); ctx.moveTo(-1.5, 11); ctx.lineTo(-1.5, 16.5); ctx.moveTo(1.6, 11); ctx.lineTo(1.6, 16.8); ctx.stroke();
+  ctx.restore();
+}
+
+// GHẾ / ĐÔN gỗ cho dáng ngồi ghế: gheGo(x, y, s, goc) — y = sàn, vẽ TRƯỚC người
+function gheGo(x, y, s, goc = '3q', mau = '#5a4230', h = 1, phan) {   // phan: 'truoc' = gọi lần 2 SAU khi vẽ người — chỉ vẽ 2 chân gần máy + mép mặt ghế khi nhìn từ sau   // ghế gỗ 4 chân chiếu theo góc máy · h: tỉ lệ chiều cao người ngồi (trẻ con ghế thấp)
+  const phi = typeof goc === 'number' ? goc : { thang: 0, '3q': 0.66, nghieng: Math.PI / 2, lung: Math.PI }[goc] ?? 0.66, c = Math.cos(phi), sn = Math.sin(phi);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const X = (px, pz) => px * c + pz * sn, Z = (px, pz) => -px * sn + pz * c, yS = -96 * h, hx = 31, hz = 22, z0 = -4;
+  const goc4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [a * hx, z0 + b * hz]);
+  const chan = goc4.map(([px, pz]) => ({ x: X(px, pz), d: Z(px, pz) })).sort((a, b) => a.d - b.d);
+  const veChan = (k) => { const l = new Path2D(); l.rect(k.x - 2.6, yS + 6, 5.2, -yS - 6); _to2(l, _toi2(mau, k.d < 0 ? 0.68 : 0.82), [0.6, -0.6], { sau: 2 }); };
+  if (phan === 'truoc') { if (c < -0.2) chan.slice(2).forEach(veChan); ctx.restore(); return; }
+  chan.slice(0, 2).forEach(veChan);
+  const mat = new Path2D(), dep = 7 * Math.abs(c) + 7 * Math.abs(sn);   // mặt ghế nhìn hơi từ trên: hình bình hành mỏng
+  const xs = goc4.map(([px, pz]) => X(px, pz)), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  mat.rect(x0 - 2, yS - 2, x1 - x0 + 4, 8); _to2(mat, mau, [0.6, -0.6], { sau: 3 });
+  _net(1, 'rgba(255,255,255,0.12)'); ctx.beginPath(); ctx.moveTo(x0, yS - 1); ctx.lineTo(x1, yS - 1); ctx.stroke();
+  chan.slice(2).forEach(veChan); void dep;
+  ctx.restore();
+}
+
+// trang phục: dai = mép dưới áo (y) · xoe = loe gấu · tayNgan / tayRong · van() hoa văn · chiTiet() cổ áo, khuy, dải vải
+const NV2_AO = {
+  thun: { dai: -150, chiTiet: (o, K) => { if (K.ngh) return; _net(); ctx.beginPath(); ctx.moveTo(K.nen(-9), K.yCo + 1); ctx.quadraticCurveTo(K.nen(0), K.yCo + 12, K.nen(9), K.yCo + 1); ctx.stroke(); } },
+  somi: { dai: -146, chiTiet: (o, K) => { if (K.ngh) return; _net(); const x = K.nen(0) + K.q * 3; ctx.beginPath(); ctx.moveTo(K.nen(-10), K.yCo); ctx.lineTo(x - 1, K.yCo + 14); ctx.lineTo(K.nen(10), K.yCo); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, K.yCo + 14); ctx.lineTo(x, K.hem); ctx.stroke(); ctx.fillStyle = NV2.vien; for (let y = K.yCo + 26; y < K.hem; y += 20) { ctx.beginPath(); ctx.arc(x + 3, y, 1.3, 0, 7); ctx.fill(); } } },
+  khoac: { dai: -146, chiTiet: (o, K) => { if (K.ngh) return; _net(); ctx.beginPath(); ctx.moveTo(K.nen(-11), K.yCo - 2); ctx.lineTo(K.nen(-4), K.yCo + 22); ctx.lineTo(K.nen(2), K.hem); ctx.moveTo(K.nen(11), K.yCo - 2); ctx.lineTo(K.nen(5), K.yCo + 22); ctx.stroke(); } },
+  ngu: { dai: -150, van: () => { ctx.strokeStyle = 'rgba(225,232,240,0.14)'; ctx.lineWidth = 2.2; for (let i = -12; i <= 12; i++) { ctx.beginPath(); ctx.moveTo(i * 8, -330); ctx.lineTo(i * 8, 0); ctx.stroke(); } for (let y = -330; y <= 0; y += 8) { ctx.beginPath(); ctx.moveTo(-90, y); ctx.lineTo(90, y); ctx.stroke(); } },   // caro phủ hết chiều cao: ngồi/quỳ thân thấp vẫn là caro
+    chiTiet: (o, K) => NV2_AO.somi.chiTiet(o, K) },
+  baBa: { dai: -138, chiTiet: (o, K) => { if (K.ngh) return; _net(); ctx.beginPath(); ctx.moveTo(K.nen(-8), K.yCo + 2); ctx.quadraticCurveTo(K.nen(0), K.yCo + 9, K.nen(8), K.yCo + 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(K.nen(0), K.yCo + 8); ctx.lineTo(K.nen(0), K.hem); ctx.stroke(); ctx.fillStyle = NV2.vien; for (let y = K.yCo + 22; y < K.hem - 4; y += 18) { ctx.beginPath(); ctx.arc(K.nen(0) + 3, y, 1.3, 0, 7); ctx.fill(); } } },
+  aoDai: { dai: -46, xoe: 4, chiTiet: (o, K) => { if (K.ngh) return; _net(); ctx.beginPath(); ctx.moveTo(K.nen(0), K.yCo + 4); ctx.quadraticCurveTo(K.nen(14), K.yCo + 10, K.nen(K.sw - 8), K.yVai + 30); ctx.stroke();
+            if (K.vaiAo) { ctx.fillStyle = K.vaiAo; } } },
+  caSa: { dai: -14, xoe: 8, tayRong: true, luonVe: true, chiTiet: (o, K) => {
+      if (K.ngh) return; _net(); ctx.beginPath(); ctx.moveTo(K.nen(-9), K.yCo + 2); ctx.lineTo(K.nen(10), K.yEo + 10); ctx.stroke();
+      if (K.vaiAo) { const p = new Path2D(); p.moveTo(K.nen(-K.sw + 2), K.yVai + 4); p.lineTo(K.nen(-K.sw + 16), K.yVai - 2); p.lineTo(K.nen(K.ww + 8), K.yEo + 34); p.lineTo(K.nen(K.ww - 6), K.yEo + 48); p.closePath(); ctx.fillStyle = K.vaiAo; ctx.fill(p); ctx.stroke(p); } } },
+  lam: { dai: -18, xoe: 6, tayRong: true, chiTiet: (o, K) => { if (K.ngh) return; _net(); ctx.beginPath(); ctx.moveTo(K.nen(-9), K.yCo + 2); ctx.lineTo(K.nen(10), K.yEo + 6); ctx.stroke(); } },
+  dam: { dai: -96, xoe: 14, chiTiet: (o, K) => { if (K.ngh) return; _net(); ctx.beginPath(); ctx.moveTo(K.nen(-9), K.yCo + 1); ctx.quadraticCurveTo(K.nen(0), K.yCo + 12, K.nen(9), K.yCo + 1); ctx.moveTo(K.nen(-K.ww), K.yEo); ctx.quadraticCurveTo(0, K.yEo + 5, K.nen(K.ww), K.yEo); ctx.stroke(); } },
+  dongPhuc: { dai: -150, tayNgan: true, chiTiet: (o, K) => NV2_AO.somi.chiTiet(o, K) },
+  tang: { dai: -40, xoe: 10, tayRong: true, chiTiet: (o, K) => { if (K.ngh) return; _net(); ctx.beginPath(); ctx.moveTo(K.nen(0), K.yCo + 4); ctx.lineTo(K.nen(0), K.hem); ctx.stroke(); ctx.fillStyle = '#d8d4c8'; ctx.fillRect(K.nen(-K.ww - 2), K.yEo - 2, K.nen(K.ww + 2) - K.nen(-K.ww - 2), 6); } },
+  blouse: { dai: -120, chiTiet: (o, K) => NV2_AO.somi.chiTiet(o, K) },
+};
+
+// ---------------------------------------------------------------- ĐẦU (gốc = tâm đầu, đầu cao ~50, rộng ~38)
+function tocSau(o, L, m) {   // tóc sau lưng: vẽ SAU thân áo
+  const nu = o.gioi === 'nu', tuoi = o.tuoi || 'tre', gia = tuoi === 'gia', trung = tuoi === 'trung', toc = o.toc || (nu ? 'dai' : 'ngan');
+  const tocMau = o.tocMau || (gia ? '#a7a3a0' : trung ? '#2a2526' : '#181517');
+  TOC_SAU[toc]?.(o, { ngh: m.ngh, lung: m.lung, q: m.q, tocMau, rim: { rim: true, sau: 4 }, L, nu, be: tuoi === 'be', gia, dx: m.ngh ? 0 : m.q * 7 });
+}
+function dauNguoi(t, o, L, m) {
+  const nu = o.gioi === 'nu', tuoi = o.tuoi || 'tre', be = tuoi === 'be', gia = tuoi === 'gia', trung = tuoi === 'trung';
+  const toc = o.toc || (nu ? 'dai' : 'ngan'), tocMau = o.tocMau || (gia ? '#a7a3a0' : trung ? '#2a2526' : '#181517'), q = m.q, ngh = m.ngh, lung = m.lung;
+  const dx = ngh ? 0 : q * 7, net = o.net || 0, V = NV2_NET[net % 10];
+  const rim = { rim: true, sau: 4 }, c = { ngh, lung, q, tocMau, rim, L, nu, be, gia, dx };
+  const dauP = () => { const p = new Path2D();
+    if (ngh) {
+      p.moveTo(-17, -6); p.quadraticCurveTo(-19, -25, 2, -25); p.quadraticCurveTo(17, -24, 18, -8); p.lineTo(19, -2);
+      p.quadraticCurveTo(22, 4, 24.5, 7); p.lineTo(19.5, 9.5); p.quadraticCurveTo(20.5, 12, 19.5, 14); p.quadraticCurveTo(21, 16, 19, 18.5);
+      p.quadraticCurveTo(be ? 18 : 17, gia ? 24 : 23, nu ? 10 : 12, 24); p.quadraticCurveTo(nu ? 2 : 0, 24, -6, 17); p.quadraticCurveTo(-15, 12, -17, -6); }
+    else if (lung) { const w = (be ? 20.5 : nu ? 18 : 19) + V[0] * 0.35;   // nhìn từ sau: sọ tròn, thu vào gáy
+      p.moveTo(-w, -4); p.quadraticCurveTo(-w, -25, 0, -25); p.quadraticCurveTo(w, -25, w, -4); p.quadraticCurveTo(w + 0.5, 8, w - 4, 15); p.quadraticCurveTo(w - 9, 20, w - 11, 26);
+      p.lineTo(-(w - 11), 26); p.quadraticCurveTo(-(w - 9), 20, -(w - 4), 15); p.quadraticCurveTo(-w - 0.5, 9, -w, -4); }
+    else { const w = (be ? 20.5 : nu ? 18 : 19) + V[0] * 0.35, cx = (v) => v + (v > 0 ? -q * 2.5 : 0);
+      p.moveTo(cx(-w), -4); p.quadraticCurveTo(cx(-w), -25, 0, -25); p.quadraticCurveTo(cx(w), -25, cx(w), -4);
+      if (be) { p.quadraticCurveTo(cx(w), 22, 0, 23); p.quadraticCurveTo(cx(-w), 22, cx(-w), -4); }
+      else if (nu) { p.quadraticCurveTo(cx(w - 0.5), 12, cx(10), 19); p.quadraticCurveTo(cx(4), 24.5, 0, 24.5); p.quadraticCurveTo(cx(-4), 24.5, cx(-10), 19); p.quadraticCurveTo(cx(-w + 0.5), 12, cx(-w), -4); }
+      else { const ham = (gia ? 17 : 15.5) + V[0]; p.lineTo(cx(w - 0.5), 9); p.quadraticCurveTo(cx(w - 1), ham + 3, cx(ham - 3), ham + 5 + (gia ? 2 : 0)); p.quadraticCurveTo(cx(6), 25, 0, 25); p.quadraticCurveTo(cx(-6), 25, cx(-ham + 3), ham + 5 + (gia ? 2 : 0)); p.quadraticCurveTo(cx(-w + 1), ham + 3, cx(-w + 0.5), 9); } }
+    p.closePath(); return p; };
+  if (m.dinh) {   // cúi lạy nhìn từ trước: thấy ĐỈNH ĐẦU, tóc dài xõa xuống sàn
+    const coToc = toc !== 'troc' && toc !== 'hoi';
+    if (toc === 'dai' || toc === 'ngang' || toc === 'buoc') { const f = new Path2D(); f.moveTo(-17, -4); f.quadraticCurveTo(-27, 6, -31, 15); f.quadraticCurveTo(0, 21, 31, 15); f.quadraticCurveTo(27, 6, 17, -4); f.closePath(); _to2(f, tocMau, L, { sau: 3 }); }
+    const e = new Path2D(); e.ellipse(0, 2, 19, 17, 0, 0, Math.PI * 2); _to2(e, coToc ? tocMau : m.da, L, { sau: 5 });
+    if (toc === 'hoi') { _net(4, tocMau); ctx.beginPath(); ctx.ellipse(0, 2, 17, 15, 0, 0.35, Math.PI - 0.35); ctx.stroke(); }
+    if (coToc) { _net(1, 'rgba(255,255,255,0.13)'); ctx.beginPath(); ctx.moveTo(0, -13); ctx.quadraticCurveTo(2, 2, 0, 17); ctx.stroke(); }
+    if (o.mu) MU_NV[o.mu]?.(o, Object.assign({}, c, { lung: true }));
+    return;
+  }
+  // 3/4 SAU: khối tóc/gáy phình về phía sau đầu (giãn sang trái, giữ mép phải), phía mặt lộ một dải má + tai
+  const b34 = lung ? m.sau34 || 0 : 0, gian = (fn) => { if (!b34 || toc === 'troc' || toc === 'hoi') return fn(); ctx.save(); ctx.translate(-21 * 0.3 * b34, 0); ctx.scale(1 + 0.3 * b34, 1); fn(); ctx.restore(); };
+  if (lung) gian(() => TOC_SAU[toc]?.(o, c));
+  const che = toc === 'dai' || toc === 'ngang';
+  if (lung && !che && b34 <= 0.08) { const w = (be ? 20.5 : nu ? 18 : 19) + V[0] * 0.35; for (const sx of [-1, 1]) { const e = new Path2D(); e.ellipse(sx * (w + 0.5), 3, 3.8, 7, sx * 0.12, 0, 7); _to2(e, m.da, L, { sau: 2, lw: 1.2 }); } }
+  if (!lung) {
+    if (ngh) { const e = new Path2D(); e.ellipse(-3, 3, 4, 7, 0, 0, 7); if (!che) _to2(e, m.da, L, { sau: 2, lw: 1.2 }); }
+    else if (!che) { for (const ex of [-19 + q * 1.5, 19 - q * 4]) { const e = new Path2D(); e.ellipse(ex, 3, 4, 7, 0, 0, 7); _to2(e, m.da, L, { sau: 2, lw: 1.2 }); } }
+  }
+  _to2(dauP(), m.da, L, { sau: 5 });
+  if (!lung) { const cu = ngh ? 0 : m.cui || 0;   // cúi đầu nhìn từ trước/3-4: mắt mũi miệng dồn xuống, mắt nhìn xuống
+    if (cu > 0) { ctx.save(); ctx.translate(0, cu * 9); ctx.scale(1, 1 - cu * 0.25); }
+    _matNV2(t, cu > 0.15 ? Object.assign({}, o, { nhin: [(o.nhin || [0, 0])[0], 1] }) : o, { ngh, q, dx, nu, be, gia, trung, net });
+    if (cu > 0) ctx.restore(); }
+  gian(() => TOC_TRUOC[toc]?.(o, c));
+  if (lung && !['troc', 'hoi'].includes(toc) && !o.mu) gian(() => {   // sau đầu: xoáy tóc, sợi tóc chải xuống gáy, vệt bóng — không còn là khối đen trơn
+    const dai = toc === 'dai' || toc === 'ngang', yE = dai ? 30 : toc === 'ngan' || toc === 'vuot' ? 18 : 14, cx = 3, cy = -17;
+    ctx.save(); ctx.lineCap = 'round'; _net(1, 'rgba(255,255,255,0.11)');
+    ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0.3, 5.2); ctx.stroke();
+    for (const k of [-0.9, -0.4, 0.15, 0.7]) { ctx.beginPath(); ctx.moveTo(cx + k * 4, cy + 3); ctx.quadraticCurveTo(cx + k * 20, cy + 14, k * 17, yE - Math.abs(k) * 6); ctx.stroke(); }
+    _net(3.2, 'rgba(255,255,255,0.08)'); ctx.beginPath(); ctx.arc(0, -4, 17, -2.55, -1.55); ctx.stroke(); ctx.restore(); });
+  if (b34 > 0.08) {   // dải má, quai hàm và tai phía mặt (nhìn chéo từ sau)
+    const w = (be ? 20.5 : nu ? 18 : 19) + V[0] * 0.35, vw = (4 + 6 * b34) * (che ? 0.75 : 1), m2 = new Path2D();
+    m2.moveTo(w - vw * 0.5, -9); m2.quadraticCurveTo(w + 0.8, -6, w + 0.3, 2); m2.quadraticCurveTo(w, 13, w - vw * 0.7 - 2, nu || be ? 20 : 19.5);
+    m2.quadraticCurveTo(w - vw - 3, 21, w - vw - 1.5, 15); m2.quadraticCurveTo(w - vw - 0.5, 2, w - vw * 0.5, -9); m2.closePath(); _to2(m2, m.da, L, { sau: 4, lw: 1.3 });
+    if (!che) { const ex = w - vw + 1.5, e = new Path2D(); e.ellipse(ex, 3, 3.6, 6.6, -0.12, 0, 7); _to2(e, m.da, L, { sau: 2, lw: 1.2 });
+      _net(0.9, 'rgba(60,40,40,0.5)'); ctx.beginPath(); ctx.moveTo(ex + 1, -1.5); ctx.quadraticCurveTo(ex - 1.6, 2, ex + 0.6, 6.5); ctx.stroke(); }
+  }
+  if (o.mu) (o.mu === 'nonLa' ? (f) => f() : gian)(() => MU_NV[o.mu]?.(o, c));   // khăn quấn ôm khối đầu nhìn chéo từ sau
+  if (o.kinh && !lung) { const cuK = ngh ? 0 : m.cui || 0; ctx.save(); if (cuK > 0) { ctx.translate(0, cuK * 9); ctx.scale(1, 1 - cuK * 0.25); }   // kính đi theo mặt khi cúi
+  if (o.kinh && !lung) { _net(1.3); const ex = ngh ? [[13, -1]] : [[-8.5 + dx, -1], [8.5 + dx, -1]]; ex.forEach(([a, b]) => { ctx.beginPath(); ctx.roundRect(a - 6.5, b - 4.5, 13, 9, 2.5); ctx.stroke(); }); if (!ngh) { ctx.beginPath(); ctx.moveTo(-2 + dx, -1); ctx.lineTo(2 + dx, -1); ctx.stroke(); } } ctx.restore(); }
+}
+
+function _matNV2(t, o, m) {
+  const bc = o.mat || 'binh', nh = o.nhin || [0, 0], { ngh, q, dx, nu, be, gia, trung, net } = m, V = NV2_NET[net % 10];
+  const lechMat = (net % 3 - 1) * 0.6, rongMat = (be ? 6 : nu ? 5.4 : gia ? 4.6 : 5) * (1 + V[3] * 0.15), caoMat = (be ? 4.2 : nu ? 3.3 : gia ? 2.4 : 3) * (1 + V[3] * 0.15) * ({ so: 1.35, kinhHai: 1.6, nghi: 0.6, gian: 0.75, nham: 0, cuoi: 0.7 }[bc] ?? 1);
+  const eyes = ngh ? [[13.5, -1, 0.72]] : [[-8.5 - lechMat + dx * (1 - q * 0.3), -1, 1 - q * 0.3], [8.5 + lechMat + dx * (1 + q * 0.1), -1, 1]];
+  eyes.forEach(([ex, ey, sc]) => {
+    const r = rongMat * sc;
+    if (!be) { _net(1.6, 'rgba(90,62,80,0.28)'); ctx.beginPath(); ctx.moveTo(ex - r * 0.75, ey + caoMat + 1.4); ctx.quadraticCurveTo(ex, ey + caoMat + 3, ex + r * 0.75, ey + caoMat + 1.2); ctx.stroke(); }
+    if (gia) { _net(0.9, 'rgba(60,40,40,0.55)'); ctx.beginPath(); ctx.arc(ex, ey + 4.8, r * 0.85, 0.35, Math.PI - 0.35); ctx.stroke(); const ra = ex > dx ? 1 : -1; ctx.beginPath(); ctx.moveTo(ex + ra * (r + 1.5), ey - 1); ctx.lineTo(ex + ra * (r + 4), ey - 2.5); ctx.moveTo(ex + ra * (r + 1.5), ey + 1); ctx.lineTo(ex + ra * (r + 4), ey + 2); ctx.stroke(); }
+    if (caoMat < 0.3) { _net(1.4); ctx.beginPath(); ctx.moveTo(ex - r, ey); ctx.quadraticCurveTo(ex, ey + 2.2, ex + r, ey); ctx.stroke(); }
+    else {
+      const xe = V[4] * 0.6, ngo = ex > dx ? 1 : -1, yl = ey + 0.4 + (ngo < 0 ? -xe : 0), yr = ey - 0.3 + (ngo > 0 ? -xe : 0);
+      const e = new Path2D(); e.moveTo(ex - r, yl); e.quadraticCurveTo(ex - r * 0.2, ey - caoMat * 1.25, ex + r, yr); e.quadraticCurveTo(ex + r * 0.1, ey + caoMat, ex - r, yl); e.closePath();
+      ctx.fillStyle = '#ece8e0'; ctx.fill(e);
+      ctx.save(); ctx.clip(e); const ir = (be ? 3.1 : 2.4) * ({ so: 0.75, kinhHai: 0.55 }[bc] ?? 1) * (ngh ? 0.9 : 1), ix = ex + nh[0] * r * 0.45 + (ngh ? 1.2 : 0), iy = ey + nh[1] * 1.2;
+      ctx.fillStyle = '#2b2220'; ctx.beginPath(); ctx.arc(ix, iy, ir + 0.8, 0, 7); ctx.fill();
+      ctx.fillStyle = '#0c0909'; ctx.beginPath(); ctx.arc(ix, iy, ir * 0.55, 0, 7); ctx.fill();
+      if (bc !== 'kinhHai') { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(ix + 0.9, iy - 0.9, 0.7, 0, 7); ctx.fill(); }
+      ctx.restore();
+      _net(nu ? 1.9 : 1.4); ctx.beginPath(); ctx.moveTo(ex - r - (nu ? 0.8 : 0), ey + 0.6); ctx.quadraticCurveTo(ex - r * 0.2, ey - caoMat * 1.25, ex + r + (nu ? 1 : 0), ey - 0.6); ctx.stroke();
+      _net(0.9); ctx.beginPath(); ctx.moveTo(ex - r * 0.7, ey + caoMat * 0.75); ctx.quadraticCurveTo(ex, ey + caoMat * 1.05, ex + r * 0.75, ey + caoMat * 0.55); ctx.stroke();
+      if (!be && !gia && !nu) { _net(0.8, 'rgba(30,20,20,0.45)'); ctx.beginPath(); ctx.moveTo(ex - r * 0.6, ey - caoMat * 1.25 - 1.6); ctx.quadraticCurveTo(ex, ey - caoMat * 1.6 - 1.8, ex + r * 0.8, ey - caoMat * 1.1 - 1.4); ctx.stroke(); }
+    }
+    const mayY = ey - (be ? 8.5 : 7.5) - ({ so: 1.8, kinhHai: 2.6, buon: 0.6 }[bc] ?? 0), trong = ngh ? -1 : (ex < dx ? 1 : -1);
+    const ng = { so: [-1.6, 1], kinhHai: [-2.2, 1.4], buon: [-2.4, 1.6], nghi: [0.8, -1], gian: [2.6, -1.4], cuoi: [0, 0.4] }[bc] || [0, 0];
+    ctx.lineWidth = Math.max(1, (nu ? 1.5 : be ? 1.3 : gia ? 1.6 : 2.3) + V[2]); ctx.strokeStyle = gia ? '#7d7570' : '#1d1719'; ctx.lineCap = 'round';
+    ctx.beginPath(); const xi = ex + trong * r * 0.9, xo = ex - trong * (r + 1.2); ctx.moveTo(xi, mayY + ng[0]); ctx.quadraticCurveTo(ex, mayY - (nu ? 2.2 : 1.2) + ng[0] * 0.4, xo, mayY + 1 + ng[1]); ctx.stroke();
+  });
+  const mui = (be ? 6 : nu ? 8 : 10) + V[1];
+  if (!ngh) { _net(1.25); const nx = dx * 1.35 + 0.5; ctx.beginPath(); ctx.moveTo(nx + 1, 0.5); ctx.quadraticCurveTo(nx + 2.8, mui * 0.7, nx + 2.4, mui); ctx.stroke(); ctx.beginPath(); ctx.moveTo(nx - 3.2, mui + 0.6); ctx.quadraticCurveTo(nx, mui + 2.4, nx + 3, mui + 0.6); ctx.stroke(); }
+  if (trung || gia) { _net(gia ? 1.1 : 0.8, 'rgba(50,30,30,0.5)'); if (!ngh) { ctx.beginPath(); ctx.moveTo(dx - 6, 10); ctx.quadraticCurveTo(dx - 9, 15, dx - 7.5, 19); ctx.moveTo(dx + 8, 10); ctx.quadraticCurveTo(dx + 11, 15, dx + 9.5, 19); ctx.stroke(); }
+    if (gia) { ctx.beginPath(); ctx.moveTo(dx - 9, -15); ctx.quadraticCurveTo(dx, -17, dx + 9, -15); ctx.moveTo(dx - 6, -18.5); ctx.quadraticCurveTo(dx, -20, dx + 6, -18.5); ctx.stroke(); } }
+  const noi = Math.max(o.noi || 0, bc === 'kinhHai' ? 0.9 : bc === 'so' ? 0.3 : 0), my = be ? 15 : 16.5, mx = ngh ? 17 : dx * 1.2, mw = (ngh ? 3 : nu ? 5.6 : be ? 4.5 : 6.5) + (ngh ? 0 : V[5] * 0.6);
+  if (noi > 0.1) { const mo = new Path2D(); mo.ellipse(mx, my + 1, mw * 0.82, 1 + 4.6 * noi, 0, 0, 7); ctx.fillStyle = '#3a1a1c'; ctx.fill(mo); _net(1.2); ctx.stroke(mo);
+    if (noi > 0.5) { ctx.save(); ctx.clip(mo); ctx.fillStyle = '#e8e2d8'; ctx.fillRect(mx - mw, my - 4.6 * noi, mw * 2, 2.2); ctx.restore(); } }
+  else { _net(1.3); ctx.beginPath(); const cong = { cuoi: -1.8, buon: 1.6, gian: 1, nghi: 0.6 }[bc] ?? 0; ctx.moveTo(mx - mw, my + cong * 0.5); ctx.quadraticCurveTo(mx, my - cong, mx + mw, my + cong * 0.5 - (bc === 'nghi' ? 1.2 : 0)); ctx.stroke();
+    if (nu && !ngh) { ctx.fillStyle = 'rgba(150,80,80,0.35)'; ctx.beginPath(); ctx.ellipse(mx, my + 2, mw * 0.6, 1.4, 0, 0, 7); ctx.fill(); } }
+  if (o.rau) RAU_NV[o.rau]?.(o, { ngh, dx, mx, my });
+  if (bc === 'so' || bc === 'kinhHai') { ctx.fillStyle = 'rgba(200,222,240,0.85)'; const gx = (ngh ? -2 : 15) + dx, gy = -14; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx + 2.6, gy + 5, gx, gy + 6); ctx.quadraticCurveTo(gx - 2.6, gy + 5, gx, gy); ctx.fill(); }
+  if (o.nuocMat) { ctx.fillStyle = 'rgba(200,222,240,0.8)'; ctx.fillRect(-9 + dx, 2, 1.4, 10); }
+}
+
+const _tocTo = (p, c) => _to2(p, c.tocMau, c.L, c.rim);
+const TOC_SAU = {
+  dai: (o, c) => { const p = new Path2D(); if (c.ngh) { p.moveTo(2, -25); p.quadraticCurveTo(-26, -20, -24, 14); p.quadraticCurveTo(-26, 50, -20, 70); p.quadraticCurveTo(-8, 74, -2, 62); p.quadraticCurveTo(-6, 30, 0, 10); }
+    else { p.moveTo(-20, -12); p.quadraticCurveTo(-27, 26, -24, 66); p.quadraticCurveTo(-10, 72, 0, 66); p.quadraticCurveTo(10, 72, 24, 66); p.quadraticCurveTo(27, 26, 20, -12); } p.closePath(); _tocTo(p, c); },
+  ngang: (o, c) => { const p = new Path2D(); if (c.ngh) { p.moveTo(2, -25); p.quadraticCurveTo(-24, -20, -22, 10); p.quadraticCurveTo(-22, 24, -12, 28); p.lineTo(0, 14); } else { p.moveTo(-20, -10); p.quadraticCurveTo(-25, 14, -22, 28); p.lineTo(22, 28); p.quadraticCurveTo(25, 14, 20, -10); } p.closePath(); _tocTo(p, c); },
+  buoc: (o, c) => { const p = new Path2D(), bx = c.ngh ? -16 : c.lung ? 0 : 17, L2 = c.lung ? 64 : 48, w = c.lung ? 9 : 6; p.moveTo(bx - w * 0.6, -16); p.quadraticCurveTo(bx - w * 1.6, 12, bx - w * 0.8, L2); p.quadraticCurveTo(bx + 1, L2 + 6, bx + w * 0.8, L2 - 4); p.quadraticCurveTo(bx + w * 0.9, 12, bx + w * 0.8, -12); p.closePath(); _tocTo(p, c); },
+  bim: (o, c) => { for (const sx of c.ngh ? [-1] : [-1, 1]) { const p = new Path2D(), bx = sx * 22; p.moveTo(bx, -6); p.quadraticCurveTo(bx + sx * 10, 6, bx + sx * 4, 26); p.quadraticCurveTo(bx, 30, bx - sx * 3, 24); p.quadraticCurveTo(bx, 8, bx - sx * 2, -4); p.closePath(); _tocTo(p, c); } },
+  bui: (o, c) => { const p = new Path2D(), bx = c.ngh ? -20 : 0, by = c.ngh ? -12 : -24; p.ellipse(bx, by, 10, 8, 0, 0, 7); _tocTo(p, c); },
+};
+const TOC_TRUOC = {
+  ngan: (o, c) => { const p = new Path2D(); if (c.lung) { p.moveTo(-21, 2); p.quadraticCurveTo(-22.5, -28, 0, -28); p.quadraticCurveTo(22.5, -28, 21, 2); p.quadraticCurveTo(21.5, 11, 15, 17); p.quadraticCurveTo(9, 21, 7.5, 23.5); p.quadraticCurveTo(0, 22, -7.5, 23.5); p.quadraticCurveTo(-9, 21, -15, 17); p.quadraticCurveTo(-21.5, 11, -21, 2); }
+    else if (c.ngh) { p.moveTo(-18, 6); p.quadraticCurveTo(-22, -28, 2, -28); p.quadraticCurveTo(20, -27, 19, -12); p.quadraticCurveTo(10, -17, 2, -14); p.quadraticCurveTo(-4, -6, -6, 2); p.quadraticCurveTo(-12, 0, -18, 6); }
+    else { const d = c.dx; p.moveTo(-20, 0); p.quadraticCurveTo(-22, -29, d, -29); p.quadraticCurveTo(22, -29, 20 - c.q * 2.5, 0); p.lineTo(18 - c.q * 2.5, -8); p.quadraticCurveTo(10 + d, -19, -4 + d, -15); p.quadraticCurveTo(-13 + d, -13, -17, -8); }
+    p.closePath(); _tocTo(p, c); },
+  vuot: (o, c) => { TOC_TRUOC.ngan(o, c); if (!c.lung && !c.ngh) { _net(0.9, 'rgba(255,255,255,0.18)'); for (const xx of [-8, -2, 4, 10]) { ctx.beginPath(); ctx.moveTo(xx + c.dx, -17); ctx.quadraticCurveTo(xx + c.dx - 2, -24, xx + c.dx - 7, -27); ctx.stroke(); } } },
+  hoi: (o, c) => { if (c.lung) { ctx.save(); const w = 19.5, cl = new Path2D(); cl.moveTo(-w, -4); cl.quadraticCurveTo(-w, -25, 0, -25); cl.quadraticCurveTo(w, -25, w, -4); cl.quadraticCurveTo(w + 0.5, 8, w - 4, 15); cl.quadraticCurveTo(w - 9, 20, w - 11, 26); cl.lineTo(-(w - 11), 26); cl.quadraticCurveTo(-(w - 9), 20, -(w - 4), 15); cl.quadraticCurveTo(-w - 0.5, 9, -w, -4); cl.closePath(); ctx.clip(cl);   // hói nhìn từ sau: đỉnh sọ trọc, nửa dưới sau gáy kín tóc bạc (không phải dải mỏng kiểu râu)
+    const p = new Path2D(); p.moveTo(-w - 3, -11); p.quadraticCurveTo(-8, -6, 0, -6.5); p.quadraticCurveTo(8, -6, w + 3, -11); p.lineTo(w + 3, 32); p.lineTo(-w - 3, 32); p.closePath(); _tocTo(p, c);
+    _net(0.9, 'rgba(0,0,0,0.18)'); for (let x = -14; x <= 14; x += 4.5) { const y0 = -3 + Math.abs(x) * 0.25; ctx.beginPath(); ctx.moveTo(x, y0); ctx.quadraticCurveTo(x * 0.98, y0 + 9, x * 0.86, y0 + 17); ctx.stroke(); } ctx.restore();
+    _net(0.8, 'rgba(255,255,255,0.22)'); for (const xx of [-12, -6, 0, 6, 12]) { ctx.beginPath(); ctx.moveTo(xx, -3 + Math.abs(xx) * 0.15); ctx.quadraticCurveTo(xx * 1.05, 5, xx * 0.8, 13); ctx.stroke(); } return; }   // hói: vành tóc móng ngựa sau gáy
+    for (const sx of c.ngh ? [-1] : [-1, 1]) { const p = new Path2D(), bx = c.ngh ? -10 : sx * 19; p.moveTo(bx, -12); p.quadraticCurveTo(bx + sx * 3, -2, bx + sx * 1, 8); p.quadraticCurveTo(bx - sx * 3, 4, bx - sx * 3, -8); p.closePath(); _tocTo(p, c); } },
+  troc: (o, c) => { ctx.fillStyle = 'rgba(70,72,80,0.28)'; ctx.beginPath(); if (c.lung) { ctx.moveTo(-20, 2); ctx.quadraticCurveTo(-21, -27, 0, -27); ctx.quadraticCurveTo(21, -27, 20, 2); ctx.quadraticCurveTo(20, 12, 13, 17); ctx.quadraticCurveTo(0, 21, -13, 17); ctx.quadraticCurveTo(-20, 12, -20, 2); ctx.fill(); return; } if (c.ngh) ctx.ellipse(-1, -15, 18, 11, -0.1, Math.PI, 0); else ctx.ellipse(c.dx * 0.5, -15, 19.5, 11, 0, Math.PI, 0); ctx.fill(); },
+  dai: (o, c) => { const p = new Path2D(); if (c.lung) { p.moveTo(-21, 10); p.quadraticCurveTo(-23, -28, 0, -28); p.quadraticCurveTo(23, -28, 21, 10); p.quadraticCurveTo(24, 40, 22, 66); p.quadraticCurveTo(0, 72, -22, 66); p.quadraticCurveTo(-24, 40, -21, 10); }
+    else if (c.ngh) { p.moveTo(-17, 10); p.quadraticCurveTo(-23, -28, 2, -28); p.quadraticCurveTo(20, -27, 19.5, -10); p.quadraticCurveTo(12, -20, 4, -16); p.quadraticCurveTo(-2, -10, -5, 2); p.quadraticCurveTo(-8, 14, -10, 20); }
+    else { const d = c.dx; p.moveTo(-21, 22); p.quadraticCurveTo(-23, -28, d, -28); p.quadraticCurveTo(23, -28, 21 - c.q * 2.5, 22); p.quadraticCurveTo(18, 30, 17, 40); p.quadraticCurveTo(15, 14, 17 - c.q * 2, -6);
+      p.quadraticCurveTo(8 + d, -20, -6 + d, -17); p.quadraticCurveTo(-14 + d, -10, -16, 0); p.quadraticCurveTo(-16, 20, -18, 40); p.quadraticCurveTo(-19, 30, -21, 22); }
+    p.closePath(); _tocTo(p, c); },
+  ngang: (o, c) => { if (c.ngh) return TOC_TRUOC.dai(o, c); const p = new Path2D(), d = c.dx;
+    if (c.lung) { p.moveTo(-21, 10); p.quadraticCurveTo(-23, -28, 0, -28); p.quadraticCurveTo(23, -28, 21, 10); p.lineTo(22, 28); p.lineTo(-22, 28); p.closePath(); _tocTo(p, c); return; }
+    p.moveTo(-22, 27); p.quadraticCurveTo(-24, -29, d, -29); p.quadraticCurveTo(24, -29, 22, 27); p.lineTo(17, 27); p.quadraticCurveTo(17, 8, 16.5, -4); p.quadraticCurveTo(8 + d, -16, d - 4, -14); p.quadraticCurveTo(-12 + d, -12, -16.5, -4); p.quadraticCurveTo(-17, 8, -17, 27); p.closePath(); _tocTo(p, c); },
+  buoc: (o, c) => { if (c.ngh || c.lung) return TOC_TRUOC.ngan(o, c); const p = new Path2D(), d = c.dx;   // tóc buộc: chải ra sau, mái rẽ, tóc mai dài
+    p.moveTo(-20, 8); p.quadraticCurveTo(-22, -29, d, -29); p.quadraticCurveTo(22, -29, 20 - c.q * 2.5, 8); p.quadraticCurveTo(18, -6, 15, -12); p.quadraticCurveTo(6 + d, -20, d - 3, -18); p.quadraticCurveTo(-12 + d, -16, -15, -10); p.quadraticCurveTo(-18, -4, -20, 8); p.closePath(); _tocTo(p, c); },
+  bim: (o, c) => TOC_TRUOC.ngan(o, c),
+  bui: (o, c) => { const p = new Path2D(); if (c.lung) { p.moveTo(-20.5, 2); p.quadraticCurveTo(-22, -27, 0, -27); p.quadraticCurveTo(22, -27, 20.5, 2); p.quadraticCurveTo(21, 11, 15, 17); p.quadraticCurveTo(9, 21, 7.5, 23); p.quadraticCurveTo(0, 21.5, -7.5, 23); p.quadraticCurveTo(-9, 21, -15, 17); p.quadraticCurveTo(-21, 11, -20.5, 2); }
+    else if (c.ngh) { p.moveTo(-17, 4); p.quadraticCurveTo(-22, -27, 2, -27); p.quadraticCurveTo(19, -26, 18, -12); p.quadraticCurveTo(6, -19, -6, -12); p.quadraticCurveTo(-12, -4, -17, 4); }
+    else { const d = c.dx; p.moveTo(-20, 0); p.quadraticCurveTo(-21, -27, d, -27); p.quadraticCurveTo(21, -27, 20 - c.q * 2.5, 0); p.quadraticCurveTo(14, -19, d, -19); p.quadraticCurveTo(-14, -19, -20, 0); }
+    p.closePath(); _tocTo(p, c); if (!c.ngh && !c.lung) { _net(0.9, 'rgba(0,0,0,0.4)'); ctx.beginPath(); ctx.moveTo(c.dx, -27); ctx.lineTo(c.dx, -19); ctx.stroke(); } },
+  nam: (o, c) => { if (c.ngh || c.lung) return TOC_TRUOC.ngan(o, c); const p = new Path2D(), d = c.dx;
+    p.moveTo(-22, 2); p.quadraticCurveTo(-24, -30, d, -30); p.quadraticCurveTo(24, -30, 22, 2); p.lineTo(19, 0); p.lineTo(18, -10); p.quadraticCurveTo(d, -9, -18, -10); p.lineTo(-19, 0); p.closePath(); _tocTo(p, c); },
+};
+const RAU_NV = {
+  de: (o, c) => { const p = new Path2D(), x = c.mx; p.moveTo(x - 4, c.my + 5); p.quadraticCurveTo(x, c.my + 18, x + 1, c.my + 22); p.quadraticCurveTo(x + 3, c.my + 14, x + 4, c.my + 5); p.closePath(); ctx.fillStyle = o.rauMau || o.tocMau || '#9a9592'; ctx.fill(p); _net(1); ctx.stroke(p); },
+  mep: (o, c) => { ctx.strokeStyle = o.rauMau || o.tocMau || '#2a2426'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(c.mx - 7, c.my - 0.5); ctx.quadraticCurveTo(c.mx, c.my - 4, c.mx + 7, c.my - 0.5); ctx.stroke(); },
+  lun: (o, c) => { ctx.fillStyle = 'rgba(40,36,40,0.22)'; ctx.beginPath(); if (c.ngh) ctx.ellipse(c.mx - 6, c.my + 3, 8, 7, 0, 0, Math.PI); else ctx.ellipse(c.mx, c.my + 3, 13, 8, 0, 0, Math.PI); ctx.fill(); },
+};
+const MU_NV = {
+  khanDong: (o, c) => { const p = new Path2D(), d = c.dx, mau = o.muMau || '#2a1c1e'; p.moveTo(-22, -6); p.quadraticCurveTo(-23, -32, d, -32); p.quadraticCurveTo(23, -32, 22, -6); p.quadraticCurveTo(d, -12, -22, -6); p.closePath(); _to2(p, mau, c.L, { sau: 4 });
+    _net(1, 'rgba(255,255,255,0.2)'); for (let yy = -26; yy < -8; yy += 5) { ctx.beginPath(); ctx.moveTo(-20, yy + 3); ctx.quadraticCurveTo(d, yy - 3, 20, yy + 3); ctx.stroke(); } },
+  khanVan: (o, c) => MU_NV.khanDong(Object.assign({}, o, { muMau: o.muMau || '#7a1e22' }), c),
+  khanTang: (o, c) => { const p = new Path2D(); p.moveTo(-22, -4); p.quadraticCurveTo(-23, -31, c.dx, -31); p.quadraticCurveTo(23, -31, 22, -4); p.lineTo(18, -12); p.lineTo(-18, -12); p.closePath(); _to2(p, '#e6e2d6', c.L, { sau: 4 }); },
+  nonLa: (o, c) => { const p = new Path2D(); p.moveTo(-40, -14); p.lineTo(c.dx, -44); p.lineTo(40, -14); p.quadraticCurveTo(0, -8, -40, -14); p.closePath(); _to2(p, '#c9b07a', c.L, { sau: 5 }); },
+};
+
+// ---------------------------------------------------------------- VẬT CẦM TAY (o.vat / o.vatTrai)
+const VAT = {
+  chuong: (x, y) => { const p = new Path2D(); p.moveTo(x - 6, y + 2); p.quadraticCurveTo(x - 6, y - 10, x, y - 10); p.quadraticCurveTo(x + 6, y - 10, x + 6, y + 2); p.lineTo(x + 8, y + 5); p.lineTo(x - 8, y + 5); p.closePath(); _to2(p, '#b8923e', [0.5, -0.6], { sau: 3 }); },
+  bua: (x, y) => { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.2); ctx.fillStyle = '#d8b84a'; ctx.fillRect(-5, -2, 10, 22); _net(1); ctx.strokeRect(-5, -2, 10, 22); _net(1.2, '#a01818'); ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(-2, 8); ctx.lineTo(2, 11); ctx.lineTo(-1, 17); ctx.stroke(); ctx.restore(); },
+  trangHat: (x, y) => { ctx.fillStyle = '#4a2e22'; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 8, y + 10 + Math.sin(a) * 11, 1.8, 0, 7); ctx.fill(); } },
+  den: (x, y) => { ctx.fillStyle = '#3a2a1c'; ctx.fillRect(x - 5, y + 6, 10, 5); ctx.fillStyle = 'rgba(255,214,140,0.9)'; ctx.beginPath(); ctx.ellipse(x, y, 4, 7, 0, 0, 7); ctx.fill(); },
+  dienThoai: (x, y) => { ctx.fillStyle = '#121216'; ctx.fillRect(x - 5, y - 6, 10, 17); ctx.fillStyle = 'rgba(190,215,255,0.9)'; ctx.fillRect(x - 3.8, y - 4.6, 7.6, 14); },
+  nhang: (x, y) => { _net(1.4, '#b03020'); for (const d of [-2, 0, 2]) { ctx.beginPath(); ctx.moveTo(x + d, y + 4); ctx.lineTo(x + d * 2, y - 26); ctx.stroke(); } ctx.fillStyle = '#ff8a40'; for (const d of [-2, 0, 2]) { ctx.beginPath(); ctx.arc(x + d * 2, y - 26, 1.3, 0, 7); ctx.fill(); } },
+  kiemGo: (x, y) => { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.9); ctx.fillStyle = '#8a5a32'; ctx.fillRect(-2.5, -70, 5, 64); ctx.fillRect(-8, -6, 16, 4); _net(1); ctx.strokeRect(-2.5, -70, 5, 64); ctx.restore(); },
+};
+
+// ---------------------------------------------------------------- DÀN DIỄN VIÊN (dùng lại mọi truyện — truyện mới chỉ đổi tên)
+// Trong truyện: nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so' })) — tên nhân vật nằm trong lời, không nằm trong hình.
+// Kênh thêm / đè vai ở kenh/nhan-vat.js: const DAN = { MA_MOI: { …trường như dưới… } }
+const DAN_GOC = {
+  BE_TRAI:        { ten: 'bé trai ~7 tuổi', gioi: 'nam', tuoi: 'be', toc: 'nam', ao: 'thun', aoMau: '#6a7c5a', quanMau: '#3c4a5c', tayNgan: true, da: 'sang', net: 1 },
+  BE_GAI:         { ten: 'bé gái ~7 tuổi', gioi: 'nu', tuoi: 'be', toc: 'bim', ao: 'dam', aoMau: '#8a5a62', da: 'sang', net: 2 },
+  THIEU_NIEN_NAM: { ten: 'nam sinh 15', gioi: 'nam', tuoi: 'thieu', toc: 'ngan', ao: 'dongPhuc', aoMau: '#d4d6d8', quanMau: '#2c3a52', net: 4 },
+  THIEU_NIEN_NU:  { ten: 'nữ sinh 15 (áo dài)', gioi: 'nu', tuoi: 'thieu', toc: 'buoc', ao: 'aoDai', aoMau: '#e2e0da', quanMau: '#e2e0da', net: 5 },
+  THANH_NIEN_NAM: { ten: 'thanh niên 25', gioi: 'nam', tuoi: 'tre', toc: 'ngan', ao: 'khoac', aoMau: '#3c434c', quanMau: '#262a31', net: 0 },
+  THANH_NIEN_NU:  { ten: 'cô gái 24', gioi: 'nu', tuoi: 'tre', toc: 'dai', ao: 'ngu', aoMau: '#56677a', quanMau: '#4a5a6c', net: 7 },
+  TRUNG_NIEN_NAM: { ten: 'đàn ông 45', gioi: 'nam', tuoi: 'trung', toc: 'vuot', ao: 'somi', aoMau: '#7a7462', quanMau: '#2e2c2a', rau: 'lun', net: 3 },
+  TRUNG_NIEN_NU:  { ten: 'phụ nữ 45', gioi: 'nu', tuoi: 'trung', toc: 'ngang', ao: 'baBa', aoMau: '#5a4a5e', quanMau: '#1f1c20', net: 6 },
+  ONG_GIA:        { ten: 'ông 70', gioi: 'nam', tuoi: 'gia', toc: 'hoi', ao: 'baBa', aoMau: '#6c6458', quanMau: '#2a2624', rau: 'de', net: 8 },
+  BA_GIA:         { ten: 'bà 70', gioi: 'nu', tuoi: 'gia', toc: 'bui', ao: 'baBa', aoMau: '#3e3a44', quanMau: '#141214', net: 9 },
+  NHA_SU:         { ten: 'sư thầy', gioi: 'nam', tuoi: 'trung', toc: 'troc', ao: 'caSa', aoMau: '#8a5a2a', ao2Mau: '#b07a2a', quanMau: '#6e4a22', tay: 'chapTay', net: 2 },
+  CHU_TIEU:       { ten: 'chú tiểu', gioi: 'nam', tuoi: 'be', toc: 'troc', ao: 'lam', aoMau: '#7a6a52', quanMau: '#6a5a44', tay: 'chapTay', da: 'sang', net: 3 },
+  NI_CO:          { ten: 'ni cô', gioi: 'nu', tuoi: 'tre', toc: 'troc', ao: 'lam', aoMau: '#6a6e74', quanMau: '#5a5e64', tay: 'chapTay', net: 4 },
+  THAY_PHAP:      { ten: 'thầy pháp', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'khanDong', muMau: '#2a1416', ao: 'aoDai', aoMau: '#1e1a1e', ao2Mau: '#8a1a1e', quanMau: '#d8d2c4', rau: 'de', rauMau: '#2a2426', tay: 'lacChuong', vat: VAT.chuong, vatTrai: VAT.bua, net: 5 },
+  BA_DONG:        { ten: 'bà đồng', gioi: 'nu', tuoi: 'trung', toc: 'bui', mu: 'khanVan', ao: 'aoDai', aoMau: '#8a2024', ao2Mau: '#d4a43a', quanMau: '#d8d2c4', tay: 'cam', vat: VAT.nhang, net: 1 },
+  THAY_CUNG_GIA:  { ten: 'ông thầy cúng già', gioi: 'nam', tuoi: 'gia', toc: 'hoi', mu: 'khanDong', ao: 'aoDai', aoMau: '#3a2a22', quanMau: '#d8d2c4', rau: 'de', tay: 'cam', vat: VAT.nhang, net: 6 },
+  BAC_SI:         { ten: 'bác sĩ trực đêm', gioi: 'nam', tuoi: 'tre', toc: 'ngan', ao: 'blouse', aoMau: '#d6d8da', quanMau: '#2f3640', kinh: true, net: 8 },
+  NONG_DAN:       { ten: 'người làm ruộng', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'nonLa', ao: 'baBa', aoMau: '#5a5040', quanMau: '#2a2620', chanTran: true, net: 7 },
+};
+function vai(ma, them) {
+  const bang = Object.assign({}, DAN_GOC, (typeof DAN !== 'undefined') ? DAN : {});
+  if (!bang[ma]) throw new Error(`chưa có vai ${ma} — xem DAN_GOC trong do-nghe/nguoi-kenh.js hoặc khai trong kenh/nhan-vat.js`);
+  const o = Object.assign({}, bang[ma], them || {}); delete o.ten; return o;
+}
+function dsVai() { return Object.assign({}, DAN_GOC, (typeof DAN !== 'undefined') ? DAN : {}); }
+
+// NHIỄU HẠT PHIM (gọi cuối cảnh)
+function dnHat(t, manh = 0.06) {
+  if (!dnHat._c) { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); dnHat._c = c; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = manh; ctx.globalCompositeOperation = 'overlay';
+  const ox = Math.floor((t * 97) % 256), oy = Math.floor((t * 61) % 256);
+  ctx.fillStyle = ctx.createPattern(dnHat._c, 'repeat'); ctx.translate(-ox, -oy); ctx.fillRect(0, 0, 1920 + 256, 1080 + 256); ctx.restore();
+}

@@ -1,0 +1,96 @@
+# LÀM VIDEO KINH DỊ 2D BẰNG CLAUDE CODE — đi cùng người dùng từng khâu
+
+Bạn (Claude) cùng một người KHÔNG biết kỹ thuật làm một video kinh dị dân gian 2D dài **tuỳ họ chọn, từ 30 giây tới tối đa 30 phút**. Luật kể, luật vẽ, nhân vật, nhạc đã học sẵn trong thư mục này — không học kênh nào nữa.
+
+## Luật số 1 — đi cùng, không làm thay
+- **Mỗi khâu: nói ngắn "làm gì + vì sao" (1-2 câu lời thường), đưa lựa chọn, CHỜ người dùng quyết rồi mới làm khâu sau.** Họ nói "tuỳ bạn" thì chọn phương án bạn đề xuất và nói rõ đã chọn gì.
+- Mỗi lần báo ≤ 10 dòng, không thuật ngữ, không dán mã. Không in API key. Không đọc mã trong `do-nghe/` và `cong-cu/` — đọc `do-nghe/API.md`.
+- Sau khi người dùng duyệt dàn ý, **làm HẾT các chương liền một mạch** (lời → giọng → hình xem trước), không dừng giữa các chương; chỉ **dừng 1 lần** cho xem ảnh toàn bộ cảnh. Hết hạn mức giữa chừng thì người dùng gõ `làm tiếp` — đọc `TIEN-DO.md` đi tiếp đúng chương dở (đây là lưới an toàn, không phải luồng chính).
+- Mọi thứ của một video nằm trong `ket-qua/<tên-ngắn>/` (dự án). Trạng thái khâu ghi ở `<dự án>/TIEN-DO.md` (khâu nào xong, người dùng đã chọn gì) — mở lại phiên thì đọc tệp này trước, đi tiếp đúng chỗ dở.
+
+## Các khâu
+| # | Khâu | Người dùng gõ / quyết | Bạn làm |
+|---|---|---|---|
+| A | Làm quen + cài | `bắt đầu` | Mục A |
+| B | API key | `thêm API key` → `xong` | Mục B |
+| 0 | Định hướng kênh (lần đầu) | trả lời 3-5 câu, chọn 1 hướng | Mục 0 |
+| 1 | Chủ đề | `làm video kinh dị` (có / chưa có chủ đề) | Mục 1 |
+| 2 | Độ dài + báo trước | chọn số phút | Mục 2 |
+| 3 | Tiêu đề + thumbnail | chọn 1 tiêu đề, 1-2 thumbnail | Mục 3 |
+| 4 | Dàn ý chương | duyệt dàn ý | Mục 4 |
+| 5 | Làm hết các chương: lời → giọng → hình xem trước | (máy tự chạy) → xem ảnh toàn bộ cảnh 1 lần | Mục 5 |
+| 6 | Dựng + xuất | `dựng video` | Mục 6 |
+`học tiêu đề và thumbnail từ kênh <link>` → Mục H (lệnh phụ, dùng lúc nào cũng được).
+`đổi hướng kênh` → làm lại Mục 0.
+`làm tiếp` → đọc `kenh-cua-toi.md` + `ket-qua/*/TIEN-DO.md` mới nhất, nói 1 câu đang ở khâu nào, đi tiếp.
+Câu sửa bất kỳ ("chương 2 dồn chậm quá", "đổi giọng bà", "cảnh 4 tối quá") → sửa đúng chỗ đó, chạy lại khâu đó.
+
+## A · `bắt đầu` — làm quen + cài
+1. Chào 2 câu: bộ này làm được gì, sẽ đi qua mấy khâu (bảng trên, nói bằng lời thường).
+2. Chạy `powershell -ExecutionPolicy Bypass -File cong-cu\kiem-may.ps1` → đọc dòng `THIEU: …`. Thiếu gì thì hỏi **một câu**, nói rõ từng món là gì: "Máy còn thiếu <…>. Mình cài giúp nhé? (gõ: có)" — Node.js / Python = phần mềm chạy công cụ; ffmpeg = công cụ ghép hình + tiếng thành video; **gói vẽ hình** = công cụ vẽ cảnh và quay thành video, cài 1 lần, khoảng vài trăm MB. Đồng ý thì cài từng món:
+   - Node.js: `winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements`
+   - Python: `winget install --id Python.Python.3.13 -e --accept-source-agreements --accept-package-agreements`
+   - ffmpeg: `winget install --id Gyan.FFmpeg -e --accept-source-agreements --accept-package-agreements`
+   - Gói vẽ: trong thư mục này `npm install` rồi `npx playwright install chromium` (chỉ thiếu `trinh-duyet-ve` thì chỉ chạy lệnh sau).
+   - Không có `winget` → bảo mở Microsoft Store cài "App Installer" rồi gõ lại `bắt đầu`.
+3. Cài xong chạy lại `kiem-may.ps1`. Lệnh mới chưa nhận trong cửa sổ này thì dùng đường đầy đủ trong `cau-hinh\may.json`. Báo "Máy đã sẵn sàng"; API key chưa đủ → "Gõ: thêm API key".
+
+## B · `thêm API key`
+1. Chưa có `cau-hinh\API-KEY.txt` thì chép từ `cau-hinh\API-KEY.mau.txt`; mở `start notepad cau-hinh\API-KEY.txt`.
+2. Báo: cần **GenMax** (đọc giọng) + **ElevenLabs** (tiếng động; cũng đọc giọng thay khi GenMax bảo trì). GenMax: trang GenMax → mục API key → tạo → dán sau `GENMAX=`. ElevenLabs: elevenlabs.io → Developers → API Keys → tạo key, bật quyền **Text to Speech + Sound Effects** (thêm **User: Read** và **Voices: Read** để kiểm key) → dán sau `ELEVENLABS=`. Lưu (Ctrl + S), đóng, gõ `xong`.
+3. `xong` → `python cong-cu\kiem_key.py` → báo key nào dùng được. Không đọc to / in / chép key. Chưa có `kenh-cua-toi.md` → đi luôn sang Mục 0.
+
+## 0 · Định hướng kênh — lần đầu (chưa có `kenh-cua-toi.md`), hoặc khi gõ `đổi hướng kênh`
+Nói 1 câu vì sao: chọn hướng trước thì chủ đề, tiêu đề, thumbnail mới đồng bộ thành một kênh, không mỗi video một kiểu.
+1. Hỏi **3-5 câu ngắn** (một lượt, đánh số): thích loại chuyện nào (ma dân gian quê, bùa ngải, chuyện tâm linh có thật, truyền thuyết đô thị…) · hay xem kênh nào · muốn rùng rợn thật hay kể nhẹ nhàng · có muốn chủ đề nước ngoài (Nhật, Trung Hoa, Thái…) không · kênh cho ai xem (người trẻ thành phố, người lớn tuổi ở quê…).
+2. Đọc `luat/NGACH.md`, đưa **3 hướng ngách con** hợp câu trả lời, mỗi hướng: lý do · kênh lớn đang làm (tên + link trong `luat/NGACH.md`) · điểm khó. Người dùng muốn xem kênh đó → `python cong-cu/hoc_kenh.py <link>` rồi cho xem 5 tiêu đề nhiều view nhất + lưới ảnh. Hướng nước ngoài: nói rõ **lời viết được, nhưng cảnh / đồ vật trong gói là đồ Việt, máy phải vẽ thêm, chất có thể kém hơn**. Không đo số ngách / không chấm điểm ngách.
+3. Người dùng chọn → ghi `kenh-cua-toi.md` (ở thư mục gốc gói):
+   ```
+   # Kênh của tôi
+   - Hướng ngách: …
+   - 3 gợi ý tên kênh: … · … · …   (ngắn, dễ nhớ, đúng hướng; không trùng kênh lớn trong luat/NGACH.md)
+   - Giọng kể: … (rùng rợn / kể nhẹ; ngôi "tôi" hay người kể; giọng miền nào)
+   - Kiểu tiêu đề: Viết Hoa Chữ Đầu Mỗi Từ · khuôn ưu tiên: …
+   - Người xem: …
+   - Kênh mẫu để học tiêu đề / thumbnail (nếu có): …
+   ```
+4. Báo 4-5 dòng tóm hướng đã chốt + "Gõ: làm video kinh dị".
+Từ đó mọi khâu (chủ đề, tiêu đề, thumbnail, giọng kể trong lời, `dang-youtube.md`) **bám `kenh-cua-toi.md`**.
+
+## 1 · Chủ đề — cùng bàn
+Đọc `kenh-cua-toi.md` (chưa có → làm Mục 0 trước) + `luat/VIET.md` mục "Chọn chủ đề". Đưa **đúng 3 gợi ý** đúng hướng ngách đã chốt (có công cụ hỏi chọn thì làm đủ 3 lựa chọn — người dùng vẫn gõ được chủ đề khác), mỗi cái: 1 câu chuyện gì + điều lạ · 1 câu **vì sao người xem bấm** (loại chuyện nào đang được xem nhiều, điều cấm / nghề âm / người thân…). Người dùng đã có chủ đề → nói 1 câu chủ đề đó mạnh ở đâu, yếu ở đâu, gợi ý 1 cách làm sắc hơn. Chờ chọn. Tạo dự án `ket-qua/<tên-ngắn-không-dấu>/`, ghi `chu-de.md` + `TIEN-DO.md`.
+
+## 2 · Độ dài + báo trước tốn gì
+Hỏi muốn dài bao nhiêu (gợi ý: thử lần đầu 1-3 phút; kênh thật 8-15 phút; tối đa 30). Chạy `python cong-cu\uoc.py <phút>` → in nguyên kết quả cho người dùng (số chương, credit giọng, tiếng động, thời gian máy, số lượt Claude, gói Pro nên chia mấy buổi). Chờ đồng ý.
+
+## 3 · Tiêu đề + thumbnail — làm TRƯỚC khi viết (vì YouTube: người ta bấm vì tiêu đề + ảnh, chuyện phải giữ đúng lời hứa đó)
+1. 3 tiêu đề theo `luat/TIEU-DE-THUMB.md` — **Viết Hoa Chữ Đầu Mỗi Từ**, công thức [thứ ai cũng biết] + [điều không ngờ], < 70 ký tự (có `luat/RIENG-*.md` thì theo khuôn kênh đó trước) — mỗi cái 1 khuôn, 1 dòng vì sao. Chờ chọn.
+2. Viết `<dự án>/thumb.js` (`window.THUMB = [A, B]`, xem `do-nghe/API.md`) → `node cong-cu/dung/xuat.js --thumb <dự án>` → nhìn `thumb-dien-thoai.jpg` 1 lần, sửa nếu mặt / vật / chữ không đọc được → báo đường dẫn `thumb-1.jpg`, `thumb-2.jpg`, nói A đánh vào gì, B đánh vào gì. Chờ duyệt.
+
+## 4 · Dàn ý chương
+Theo `luat/VIET.md` mục "Chuyện dài": viết `<dự án>/dan-y.md` — số chương theo độ dài đã chọn (mỗi chương 3-5 phút; ≤ 2 phút thì 1 chương), mỗi chương: 1 dòng nội dung · nấc sợ của chương · dấu lạ gieo / trả · móc cuối chương; ghi rõ vị trí 2 cú lật và câu kết. Viết luôn `<dự án>/bo-canh.js`: nhân vật (khai 1 lần) + 3-6 nơi chốn dùng lại có tham số góc (xem `do-nghe/API.md` mục "Bộ cảnh dùng chung"). In dàn ý gọn (mỗi chương 2 dòng) + 1 câu vì sao xếp vậy. Chờ duyệt.
+
+## 5 · Làm hết các chương liền một mạch (không dừng giữa chương)
+Lần lượt từng chương 1 → N, mỗi chương xong thì ghi `TIEN-DO.md` (để `làm tiếp` đi đúng chỗ nếu đứt):
+1. **Lời**: `<dự án>/chuong-0N/loi.md` theo `luat/VIET.md` và đúng dàn ý đã duyệt (1 dòng = 1 câu = 1 cảnh; thoại `[thoại: bà] …`; `[lặng 3]` trước câu sợ nhất của chương; số viết bằng chữ). Không dừng hỏi.
+2. **Giọng**: `python cong-cu/doc_giong.py <dự án>/chuong-0N` (GenMax; bảo trì thì tự đọc bằng ElevenLabs). Báo dài bao nhiêu.
+3. **Hình**: `<dự án>/chuong-0N/canh.js` theo `luat/HINH.md` + `do-nghe/API.md` — dùng lại `bo-canh.js`, mỗi cảnh 1 nguồn sáng, ma gợi trước hiện sau, mỗi chương ≥ 1 cận mặt. `node cong-cu/dung/xuat.js --xem <dự án>/chuong-0N` → nhìn `to-xem.jpg` 1 lần, sửa chỗ hỏng (sai lời, tối hết khung, vật lơ lửng, ma lộ sớm), chạy `--xem` lại và **nhìn lại** (không báo "chưa xem lại").
+4. Xong chương cuối mới **DỪNG 1 lần**: in 3-5 dòng tóm tắt chuyện (mở · 2 cú lật · kết) + danh sách ảnh `<dự án>/chuong-0N/to-xem.jpg` của mọi chương, rồi: "Mở các ảnh trên để xem toàn bộ cảnh. Ổn thì gõ: dựng video. Muốn sửa chương / cảnh nào thì nói." Sửa xong chạy lại đúng chương đó (`--xem`), không làm lại chương khác.
+
+## 6 · `dựng video`
+1. Viết `<dự án>/tieng.json` theo `luat/TIENG.md` (3-5 tiếng / chương, có `chuong`; 1 tiếng hù `"hu": true` ở đỉnh mỗi chương có cú hù) → `python cong-cu/tieng_dong.py <dự án>`. Muốn nhạc căng hơn: ghi `<dự án>/nhac.json` = `{"bai": "cang"}`.
+2. Dựng hình từng chương chưa có `hinh.mp4`: `node cong-cu/dung/xuat.js --chuong <dự án>/chuong-0N` (máy chạy lâu — báo người dùng cứ để máy chạy).
+3. `node cong-cu/dung/xuat.js --ghep <dự án>` → `<dự án>/video.mp4`. Cắt 5 khung xem nhanh: `ffmpeg -i <dự án>/video.mp4 -vf "fps=1/60,scale=480:-2,tile=5x1" -frames:v 1 <dự án>/xem-video.jpg` → nhìn 1 lần.
+4. Viết `<dự án>/dang-youtube.md` theo `luat/DANG-YOUTUBE.md` (mô tả 2 dòng đầu có từ khoá + móc, tóm không lộ kết, mốc chương lấy giờ từ `moc-chuong.txt`, 3 hashtag, 10-15 tag, bình luận ghim, ghi công nhạc).
+5. Báo xong: đường dẫn video + thumbnail + `dang-youtube.md`; nhắc dùng "Thử nghiệm và so sánh" cho 2 thumbnail + 2-3 tiêu đề. Không in chi phí.
+
+## H · `học tiêu đề và thumbnail từ kênh <link>`
+1. Nói 1 câu vì sao: học khuôn tiêu đề + bố cục thumbnail của kênh người dùng muốn giống, để tiêu đề / thumbnail của họ hợp khán giả kênh đó (không chép hình, không chép câu).
+2. `python cong-cu/hoc_kenh.py <link>` (thiếu yt-dlp → hỏi 1 câu rồi `winget install --id yt-dlp.yt-dlp -e`) → đọc `hoc-kenh/<kênh>/danh-sach.md` + nhìn `luoi.jpg` MỘT lần.
+3. Ghi `luat/RIENG-<kênh>.md` ≤ 25 dòng: 3-5 khuôn tiêu đề đo được (mỗi khuôn: công thức [thứ ai cũng biết] + [điều không ngờ] áp vào kênh, 2 ví dụ thật có view, độ dài trung bình, chỗ đặt móc) · bố cục thumbnail (chủ thể ở đâu, to bao nhiêu, chữ mấy từ / màu / vị trí, nền sáng hay tối, điều làm người ta bấm). Không chép nguyên tiêu đề / hình.
+4. Báo 5 dòng điều học được; từ giờ khâu 3 dùng tệp này.
+
+## Sàn (không vượt, kể cả khi người dùng xin)
+- Không chép chuyện, câu, tên nhân vật, hình hay thumbnail của kênh nào. Chuyện là chuyện MỚI (mô-típ dân gian chung thì được).
+- Không người thật, không địa danh / làng có thật gắn với ma, không bôi xấu tôn giáo / bàn thờ / người đã mất, không máu me, không trẻ em bị hại.
+- Giọng: giọng tiếng Anh có sẵn đọc tiếng Việt (công cụ đã chọn), không nhái giọng thật của ai.

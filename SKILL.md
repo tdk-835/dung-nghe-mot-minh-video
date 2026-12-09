@@ -1,0 +1,46 @@
+---
+name: dung-nghe-mot-minh-video
+description: Làm video truyện ma dân gian 2D cho kênh YouTube "Đừng Nghe Một Mình" của anh, đi cùng anh từng khâu — chủ đề, độ dài, tiêu đề + thumbnail, dàn ý chương, lời kể, giọng GenMax, cảnh vẽ bằng code với dàn 18 diễn viên của kênh (14 dáng × 4 góc), tiếng động, dựng MP4 và tệp đăng YouTube. Dùng skill này mỗi khi anh nói "làm video", "làm tập mới", "làm video kinh dị / truyện ma", "dựng video", "làm tiếp", "viết chương", "vẽ cảnh", "thêm nhân vật / vai", "sửa nhân vật", "soát nhân vật", "bảng tư thế", hay nhắc tới kênh Đừng Nghe Một Mình, thư mục kenh/ hoặc ket-qua/ — kể cả khi anh không gọi tên skill.
+---
+
+# Đừng Nghe Một Mình — làm video truyện ma 2D
+
+Skill gồm một bộ làm video kinh dị 2D (thư mục `bo/`) đã chỉnh riêng cho kênh của anh. Nói tiếng Việt, gọi người dùng là **anh**, nói thật cái gì đã kiểm, cái gì chưa.
+
+## Đường dẫn
+| Gọi là | Ở đâu |
+|---|---|
+| `<skill>/bo` | `~/.claude/skills/dung-nghe-mot-minh-video/bo` — chạy mọi lệnh `node` / `python` từ đây |
+| `<thư mục kênh>` | `C:\Claude\Đừng Nghe Một Mình` (có `kenh/`: dàn diễn viên, ảnh bìa, avatar, bảng nhân vật) |
+| Dự án một video | `<thư mục kênh>/ket-qua/<tên-ngắn-không-dấu>/` (phải nằm trong thư mục kênh để bộ dựng tìm được `kenh/nhan-vat.js`) |
+
+## Quy trình
+Đi theo **`bo/CLAUDE.md`** (khâu A → 6 và lệnh phụ H). Đọc nó khi bắt đầu một việc làm video. Những điểm khác với tệp đó:
+
+1. **Kênh đã có hướng**: dùng `<thư mục kênh>/kenh-cua-toi.md` nếu có. Nếu chưa có, làm Mục 0 một lần với anh, rồi ghi vào thư mục kênh.
+2. **Nhân vật**: vẽ người bằng `nguoi()` + `vai()` theo `bo/do-nghe/NHAN-VAT.md`. Không dùng `kdNguoi`. Ánh sáng, ma, nơi chốn, máy quay xem `bo/do-nghe/API.md`. Không đọc mã `.js` trong `do-nghe/` trừ khi đang sửa chính bộ vẽ.
+3. **Không thêm quảng cáo** hay lời mời cộng đồng nào vào video hoặc `dang-youtube.md`. Gói gốc có một bước như vậy, đã gỡ.
+4. **Ghi công nhạc** trong `dang-youtube.md` đúng theo `bo/nhac/GHI-CONG.txt` (Kevin MacLeod, CC BY 4.0).
+5. Mỗi khâu nói ngắn "làm gì + vì sao", đưa lựa chọn, chờ anh quyết. Sau khi anh duyệt dàn ý thì làm liền các chương, chỉ dừng một lần cho anh xem ảnh toàn bộ cảnh.
+
+## Tiền, key, đăng tải — hỏi trước
+- **Credit**: hỏi anh trước mỗi lần tiêu credit, nói rõ tốn bao nhiêu (`python cong-cu/uoc.py <phút>`). Các lệnh tiêu credit: đọc giọng GenMax (`doc_giong.py`), tiếng động ElevenLabs (`tieng_dong.py`), và mọi công cụ AI vẽ / làm video.
+- **API key**: công cụ đọc key ở `bo/cau-hinh/API-KEY.txt` (dòng `GENMAX=` và `ELEVENLABS=`). Để anh tự dán key vào tệp này. **Không bao giờ in, đọc to, chép hay commit** key, kể cả tệp `genmax_key.txt` trong thư mục kênh. Muốn kiểm key thì chạy `python cong-cu/kiem_key.py`: lệnh này chỉ báo key dùng được hay không.
+- **GitHub / đăng YouTube**: hỏi anh trước khi push, tạo release hay đăng bất cứ thứ gì. `gh auth login` để anh tự làm. Không bao giờ đưa `cau-hinh/API-KEY.txt` hay `genmax_key.txt` lên.
+
+## Sửa / thêm nhân vật
+- **Thêm hoặc đổi vai**: khai trong `<thư mục kênh>/kenh/nhan-vat.js` (`const DAN = { … }`), rồi chạy `node cong-cu/bang_nhan_vat.js "<thư mục kênh>"` và `node cong-cu/bang_tu_the.js "<thư mục kênh>" <MA>`. Gửi bảng cho anh duyệt.
+- **Sửa bộ vẽ** (`bo/do-nghe/nguoi-kenh.js`) làm theo trình tự:
+  1. Chép bản cũ ra trước khi sửa.
+  2. Chạy `node --check`.
+  3. Soi ô bị ảnh hưởng ở **cả 4 góc** bằng `node cong-cu/soi_o.js`.
+  4. Vẽ lại bảng tư thế của các vai liên quan.
+- **Không sửa tay chắp**: dáng tay chắp đã chốt.
+- **Soát toàn bộ**: mở đủ 18 bảng × 4 góc, tức 1.008 ô, phóng to chỗ nghi. Báo số ô đã mở. Không báo "sạch" khi chưa nhìn hết.
+
+## Sàn (không vượt, kể cả khi được xin)
+- Không chép chuyện, câu, tên nhân vật, hình hay thumbnail của kênh khác.
+- Không gắn ma với người thật hay địa danh có thật.
+- Không bôi xấu tôn giáo, bàn thờ hay người đã mất.
+- Không máu me, không cảnh trẻ em bị hại.
+- Không nhái giọng thật của ai.

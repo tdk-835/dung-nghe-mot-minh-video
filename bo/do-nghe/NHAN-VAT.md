@@ -1,0 +1,67 @@
+# NHÂN VẬT CỦA KÊNH — cách gọi (đọc tờ này, KHÔNG đọc mã `nguoi-kenh.js`)
+
+Kênh "Đừng Nghe Một Mình" dùng **`nguoi()` + dàn diễn viên `vai()`**, không dùng `kdNguoi` (đầu tròn, bản gói cũ).
+18 vai × 14 dáng × 4 góc đã soát 3 vòng (1.008 ô) và anh đã duyệt. Bảng duyệt: `<thư mục kênh>/kenh/bang-nhan-vat/`.
+
+## Gọi một nhân vật
+```js
+nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so', goc: '3q', dang: 'di', phase: t * 6.5 }))
+```
+- `(x, y)` = giữa hai bàn chân. `s`: 1 → người lớn cao 330 px · 1,8–2,4 toàn thân vừa khung · 5–8 cận (chân tràn khung).
+- Tên nhân vật nằm trong LỜI, không nằm trong hình: truyện mới chỉ đổi tên, vẫn gọi đúng mã vai.
+- Vai thêm / đè (đổi màu áo, tóc…) khai ở `<thư mục kênh>/kenh/nhan-vat.js` trong `const DAN = { … }`, rồi vẽ lại bảng (mục "Kiểm hình").
+
+## 18 vai gốc
+| Mã | Là ai | Ghi chú |
+|---|---|---|
+| `BE_TRAI` · `BE_GAI` | bé ~7 tuổi | bé gái tóc bím, váy |
+| `THIEU_NIEN_NAM` · `THIEU_NIEN_NU` | học sinh 15 | nữ mặc áo dài trắng, tóc buộc đuôi ngựa |
+| `THANH_NIEN_NAM` · `THANH_NIEN_NU` | ~25 tuổi | nữ tóc dài, đồ ngủ kẻ ô |
+| `TRUNG_NIEN_NAM` · `TRUNG_NIEN_NU` | ~45 tuổi | nữ áo bà ba, tóc ngang vai |
+| `ONG_GIA` · `BA_GIA` | ~70 tuổi | ông hói râu dê · bà búi tóc, đeo kính |
+| `NHA_SU` · `CHU_TIEU` · `NI_CO` | tu sĩ | mặc định chắp tay; cà sa có dải vàng (chỉ khi đứng) |
+| `THAY_PHAP` | thầy pháp | khăn đóng, áo dài đen viền gấu đỏ |
+| `BA_DONG` | bà đồng | khăn vấn, áo dài đỏ viền gấu vàng, cầm nhang |
+| `THAY_CUNG_GIA` | thầy cúng già | khăn đóng, cầm nhang |
+| `BAC_SI` | bác sĩ trực đêm | áo blouse, kính |
+| `NONG_DAN` | người làm ruộng | nón lá, chân trần |
+
+## Tuỳ chọn hay dùng (`vai(ma, { … })`)
+- `goc`: `'thang'` · `'3q'` · `'nghieng'` · `'lung'` · hoặc số radian (0 = thẳng, π/2 = nghiêng, π = lưng) cho máy xoay dần. `flip: true` = quay sang trái.
+- `dang` (14 dáng): `dung` · `di` (+`phase`) · `chay` (+`phase`) · `vaiDung` (vái đứng, tay chắp) · `ngoiGhe` · `ngoiBet` · `ngoiXom` (ôm gối) · `quy` (ngồi trên gót) · `quyKhan` (quỳ chắp tay khấn) · `quyLay` (lạy sát đất; `lay: 0..1` để diễn từ chắp tay tới cúi hẳn) · `quyThang` · `quyMotGoi` · `ngoiThien` · `nam` (nằm ngửa; `namCo` = nằm co).
+- `mat`: `binh` · `so` · `kinhHai` · `buon` · `nghi` · `gian` · `cuoi` · `nham` · `noi: 0..1` (miệng mở khi nói) · `nhin: [x, y]` (−1..1) · `nghieng` (rad, nghiêng đầu) · `nuocMat: true`.
+- `tay` (đứng / đi): `buong` · `chapTay` · `om` · `cheMieng` · `cheMat` · `chi` · `gio` · `vuon` · `cam` · `tui` · `lacChuong`. Dáng ngồi / quỳ / lạy tự chọn tay riêng — đừng truyền `tay` cho các dáng đó.
+- `vat(x, y)` vật ở tay phải màn hình · `vatTrai(x, y)`. Vật có sẵn: `VAT.chuong` · `VAT.bua` · `VAT.trangHat` · `VAT.den` · `VAT.dienThoai` · `VAT.nhang` · `VAT.kiemGo`.
+- `bong`: `'trai'` · `'phai'` · `'tren'` · `'duoi'` (đèn hắt từ dưới cằm — rợn nhất).
+- `may`: `'ngang'` (mặc định) · `'tren'` (máy cao nhìn xuống) · `'duoi'` (máy thấp nhìn lên).
+
+## Ngồi ghế — gọi ghế HAI lần
+```js
+const h = (NV2_TUOI[vai('ONG_GIA').tuoi] || NV2_TUOI.tre).h;
+gheGo(x, y, s, goc, undefined, h);               // 1. ghế (chân xa + mặt ghế) — TRƯỚC người
+nguoi(t, x, y, s, vai('ONG_GIA', { dang: 'ngoiGhe', goc }));
+gheGo(x, y, s, goc, undefined, h, 'truoc');      // 2. hai chân ghế gần máy — SAU người
+```
+Ghế đẩu không tựa (cố ý). Thiếu lượt 2 thì nhìn từ sau người như ngồi lơ lửng trước ghế.
+
+## Luật đã chốt — không đổi
+- **Tay chắp** (vái, khấn, tu sĩ): dáng đã duyệt, không sửa. Khi chắp tay thì không cầm vật — bộ vẽ tự bỏ `vat`.
+- Nằm: không cầm vật, tay buông. Nhìn từ `lung` vẫn thấy nghiêng mặt (cố ý). `nam` + `thang` = nhìn từ trên xuống.
+- Áo dài / áo the / cà sa dài phủ đùi khi ngồi / quỳ, ngắn lại khi chạy; xẻ tà lộ quần khi đi. Áo dài che bước chân.
+- `quyLay` nhìn từ sau = khối lưng tròn + đế chân (đầu khuất). `quyThang` nhìn thẳng = người thấp thẳng lưng.
+
+## Chưa đẹp, đã biết (đừng dùng làm cận cảnh)
+- `quyMotGoi` + `thang`: đùi giơ lên trông chĩa ngang → dùng `3q` / `nghieng`.
+- `ngoiThien` + `nghieng`: bàn chân trước đùi lổn nhổn → dùng `thang` / `3q`.
+- `quyThang` / `quyMotGoi` + `nghieng` với áo dài: vạt trước hơi vuông cạnh.
+- `BE_TRAI` `quyLay` `lung`: phần mông toàn màu áo xanh.
+
+## Kiểm hình (chạy trong `<skill>/bo`)
+| Lệnh | Ra gì |
+|---|---|
+| `node cong-cu/bang_nhan_vat.js "<thư mục kênh>"` | bảng dàn diễn viên `kenh/bang-nhan-vat/dan-dien-vien.png` |
+| `node cong-cu/bang_tu_the.js "<thư mục kênh>" <MA>` | 14 dáng × 4 góc của 1 vai → `tu-the-<MA>.png` |
+| `node cong-cu/soi_goc.js "<thư mục kênh>" <MA> <góc>` | mọi dáng ở 1 góc (`0`, `3q`, `1.5708`, `2.3`) |
+| `node cong-cu/soi_o.js <ảnh.png> '[["MA","dang","goc"], …]'` | tối đa 8 ô phóng to để soi một chỗ nghi |
+
+Sửa `nguoi-kenh.js` xong: chép bản cũ ra trước, sửa, `node --check`, soi đúng các ô bị ảnh hưởng **ở cả 4 góc**, rồi vẽ lại bảng của mọi vai dùng phần vừa sửa. Báo thật: ô nào đã nhìn lại, ô nào chưa.

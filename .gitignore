@@ -1,0 +1,25 @@
+# KEY — tuyệt đối không đưa lên
+bo/cau-hinh/API-KEY.txt
+**/genmax_key*
+**/*api*key*.txt
+!bo/cau-hinh/API-KEY.mau.txt
+*.key
+.env
+.env.*
+
+# thông tin riêng của máy / kênh
+bo/cau-hinh/may.json
+kenh-cua-toi.md
+
+# cài lại được bằng npm install
+node_modules/
+
+# sản phẩm tạm của công cụ
+ket-qua/
+hoc-kenh/
+**/_xem/
+**/_khung/
+**/_giong.*
+__pycache__/
+*.pyc
+*.log
