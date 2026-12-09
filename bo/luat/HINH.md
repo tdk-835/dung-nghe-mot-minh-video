@@ -28,6 +28,7 @@ Kênh này dùng `nguoi()` + `vai()` theo `do-nghe/NHAN-VAT.md` (không dùng `k
 - Các dáng khác (đứng, đi, chạy, vái, quỳ, lạy, nằm) dùng bình thường.
 
 ## Đồ vật then chốt
+- Guốc gỗ: dùng mẫu đã chốt `bo/mau/guoc.js`.
 - Vật xuất hiện nhiều lần (vd. chiếc guốc) phải nhìn ra ngay là vật gì: vẽ góc chéo từ trên thấy rõ hình dạng (guốc: đế hình bàn chân, mũi tròn, eo thon, đế gỗ dày có gót kê, quai vải bản to vắt ngang). Tránh góc nghiêng thẳng làm vật thành hình hộp có quai xách.
 
 ## Ma
