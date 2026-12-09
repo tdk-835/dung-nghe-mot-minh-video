@@ -48,13 +48,13 @@ Ghế đẩu không tựa (cố ý). Thiếu lượt 2 thì nhìn từ sau ngư�
 - **Tay chắp** (vái, khấn, tu sĩ): dáng đã duyệt, không sửa. Khi chắp tay thì không cầm vật — bộ vẽ tự bỏ `vat`.
 - Nằm: không cầm vật, tay buông. Nhìn từ `lung` vẫn thấy nghiêng mặt (cố ý). `nam` + `thang` = nhìn từ trên xuống.
 - Áo dài / áo the / cà sa dài phủ đùi khi ngồi / quỳ, ngắn lại khi chạy; xẻ tà lộ quần khi đi. Áo dài che bước chân.
-- `quyLay` nhìn từ sau = khối lưng tròn + đế chân (đầu khuất). `quyThang` nhìn thẳng = người thấp thẳng lưng.
+- `quyLay` nhìn từ sau = khối lưng tròn + mông (màu quần, nếu áo ngắn) + đế chân (đầu khuất). `quyThang` nhìn thẳng = người thấp thẳng lưng.
 
-## Chưa đẹp, đã biết (đừng dùng làm cận cảnh)
-- `quyMotGoi` + `thang`: đùi giơ lên trông chĩa ngang → dùng `3q` / `nghieng`.
-- `ngoiThien` + `nghieng`: bàn chân trước đùi lổn nhổn → dùng `thang` / `3q`.
-- `quyThang` / `quyMotGoi` + `nghieng` với áo dài: vạt trước hơi vuông cạnh.
-- `BE_TRAI` `quyLay` `lung`: phần mông toàn màu áo xanh.
+## Đã sửa (12/2026)
+- `quyMotGoi` + `thang`: gối giơ chĩa về máy (không còn chĩa ngang).
+- `ngoiThien` + `nghieng`: bàn chân giấu dưới cẳng, gọn hơn.
+- Áo dài lúc ngồi / quỳ: gấu bo tròn theo đùi (hết vạt vuông).
+- `quyLay` + `lung` với áo ngắn: thấy mông màu quần dưới lưng áo.
 
 ## Kiểm hình (chạy trong `<skill>/bo`)
 | Lệnh | Ra gì |

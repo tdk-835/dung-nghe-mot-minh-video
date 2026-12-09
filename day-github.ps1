@@ -33,7 +33,7 @@ foreach ($f in $ds) {
   if ((Get-Item -LiteralPath $f).Length -gt 2MB) { continue }
   $txt = Get-Content -LiteralPath $f -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
   if ($txt -and $txt -match '(?im)^[ \t]*(GENMAX|ELEVENLABS)[ \t]*=[ \t]*\S{8,}') { $loi += "có giá trị key trong: $f" }
-  elseif ($txt -and $txt -match '\bsk_[A-Za-z0-9]{24,}\b') { $loi += "chuỗi giống key ElevenLabs trong: $f" }
+  elseif ($txt -and $txt -match '\bsk_[A-Za-z0-9]{24,}\b') { $loi += "chuỗi giống API key (sk_…) trong: $f" }
 }
 if ($loi.Count) { git reset -q; $loi | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }; Dung 'tìm thấy key — đã bỏ chọn mọi tệp, KHÔNG đẩy gì' }
 

@@ -37,7 +37,7 @@ Câu sửa bất kỳ ("chương 2 dồn chậm quá", "đổi giọng bà", "c�
 
 ## B · `thêm API key`
 1. Chưa có `cau-hinh\API-KEY.txt` thì chép từ `cau-hinh\API-KEY.mau.txt`; mở `start notepad cau-hinh\API-KEY.txt`.
-2. Báo: cần **GenMax** (đọc giọng) + **ElevenLabs** (tiếng động; cũng đọc giọng thay khi GenMax bảo trì). GenMax: trang GenMax → mục API key → tạo → dán sau `GENMAX=`. ElevenLabs: elevenlabs.io → Developers → API Keys → tạo key, bật quyền **Text to Speech + Sound Effects** (thêm **User: Read** và **Voices: Read** để kiểm key) → dán sau `ELEVENLABS=`. Lưu (Ctrl + S), đóng, gõ `xong`.
+2. Báo: chỉ cần **GenMax** (đọc giọng). Tiếng động tạo ngay trên máy, không cần key. GenMax: trang GenMax → mục API key → tạo → dán sau `GENMAX=`. Lưu (Ctrl + S), đóng, gõ `xong`.
 3. `xong` → `python cong-cu\kiem_key.py` → báo key nào dùng được. Không đọc to / in / chép key. Chưa có `kenh-cua-toi.md` → đi luôn sang Mục 0.
 
 ## 0 · Định hướng kênh — lần đầu (chưa có `kenh-cua-toi.md`), hoặc khi gõ `đổi hướng kênh`
@@ -73,7 +73,7 @@ Theo `luat/VIET.md` mục "Chuyện dài": viết `<dự án>/dan-y.md` — số
 ## 5 · Làm hết các chương liền một mạch (không dừng giữa chương)
 Lần lượt từng chương 1 → N, mỗi chương xong thì ghi `TIEN-DO.md` (để `làm tiếp` đi đúng chỗ nếu đứt):
 1. **Lời**: `<dự án>/chuong-0N/loi.md` theo `luat/VIET.md` và đúng dàn ý đã duyệt (1 dòng = 1 câu = 1 cảnh; thoại `[thoại: bà] …`; `[lặng 3]` trước câu sợ nhất của chương; số viết bằng chữ). Không dừng hỏi.
-2. **Giọng**: `python cong-cu/doc_giong.py <dự án>/chuong-0N` (GenMax; bảo trì thì tự đọc bằng ElevenLabs). Báo dài bao nhiêu.
+2. **Giọng**: `python cong-cu/doc_giong.py <dự án>/chuong-0N` (GenMax; bảo trì thì chờ rồi chạy lại). Báo dài bao nhiêu.
 3. **Hình**: `<dự án>/chuong-0N/canh.js` theo `luat/HINH.md` + `do-nghe/API.md` — dùng lại `bo-canh.js`, mỗi cảnh 1 nguồn sáng, ma gợi trước hiện sau, mỗi chương ≥ 1 cận mặt. `node cong-cu/dung/xuat.js --xem <dự án>/chuong-0N` → nhìn `to-xem.jpg` 1 lần, sửa chỗ hỏng (sai lời, tối hết khung, vật lơ lửng, ma lộ sớm), chạy `--xem` lại và **nhìn lại** (không báo "chưa xem lại").
 4. Xong chương cuối mới **DỪNG 1 lần**: in 3-5 dòng tóm tắt chuyện (mở · 2 cú lật · kết) + danh sách ảnh `<dự án>/chuong-0N/to-xem.jpg` của mọi chương, rồi: "Mở các ảnh trên để xem toàn bộ cảnh. Ổn thì gõ: dựng video. Muốn sửa chương / cảnh nào thì nói." Sửa xong chạy lại đúng chương đó (`--xem`), không làm lại chương khác.
 

@@ -13,26 +13,12 @@ if len(sys.argv) < 2 or not os.path.isdir(sys.argv[1]): sys.exit("dùng: python 
 CHG = sys.argv[1]; KB = os.path.join(CHG, "loi.md")
 if not os.path.exists(KB): sys.exit(f"Chưa có {KB}")
 RA = os.path.join(CHG, "giong"); os.makedirs(RA, exist_ok=True)
-KEY, EL_KEY = khoa.lay("GENMAX"), khoa.lay("ELEVENLABS")
-EL = not KEY   # không có key GenMax / GenMax bảo trì → đọc thẳng bằng ElevenLabs (cùng giọng)
+KEY = khoa.can("GENMAX", "đọc giọng")   # chỉ dùng GenMax
 
 
 class BaoTri(Exception): pass
 
 
-def doc_el(text, vid, toc, out):
-    """đọc 1 câu thẳng qua ElevenLabs (trả tệp ngay, không xếp hàng)"""
-    if not EL_KEY: sys.exit("GenMax đang bảo trì và chưa có API key ElevenLabs — chờ GenMax hoặc gõ: thêm API key")
-    st = 0.45 if vid == GIONG["người kể"][0] else 0.35
-    for mo, stb in [("eleven_v4", st), ("eleven_v3", 0.5)]:
-        body = {"text": text, "model_id": mo, "language_code": "vi", "voice_settings": {"stability": stb, "similarity_boost": 0.8, "speed": toc}}
-        r = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128", data=json.dumps(body).encode(), method="POST",
-                                   headers={"xi-api-key": EL_KEY, "Content-Type": "application/json", "User-Agent": "video-kinh-di/2.0"})
-        try: open(out, "wb").write(urllib.request.urlopen(r, timeout=120).read()); return
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 402, 403): sys.exit(f"ElevenLabs không đọc được (mã {e.code}) — hết credit hoặc API key chưa mở quyền đọc giọng")
-    sys.exit("ElevenLabs không đọc được câu này — thử lại sau")
-FF, FP = duong.ffmpeg(), duong.ffprobe()
 BASE = "https://api.genmax.io"
 GIONG = {   # vai: (mã giọng thư viện, tốc, tên) — giọng tiếng Anh có sẵn đọc tiếng Việt
     "người kể": ("2EiwWnXFnvU5JabPnv8n", 0.9, "Clyde"),
@@ -117,12 +103,9 @@ L = json.load(open(LUOT, encoding="utf-8")) if os.path.exists(LUOT) else {}
 for i, (ai, txt, lg) in enumerate(dong):   # 1) gửi hết các câu chưa có (mỗi câu 1 lần)
     mp3 = os.path.join(RA, f"cau-{i + 1:02d}.mp3"); k = f"{i + 1}|{txt}"
     if not os.path.exists(mp3) and k not in L:
-        if not KEY and not EL_KEY: sys.exit("Chưa có API key để đọc giọng. Gõ: thêm API key")
         vid, toc, ten = GIONG[ai]
-        if not EL:
-            try: L[k] = gui(txt, vid, toc); json.dump(L, open(LUOT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            except BaoTri: EL = True; print("  GenMax đang bảo trì → đọc bằng ElevenLabs (cùng giọng)")
-        if EL: doc_el(txt, vid, toc, mp3)
+        try: L[k] = gui(txt, vid, toc); json.dump(L, open(LUOT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        except BaoTri: sys.exit("GenMax đang bảo trì — chờ một lúc rồi chạy lại (các câu đã gửi được giữ, không tốn lại)")
 han = time.time() + 15 * 60
 for i, (ai, txt, lg) in enumerate(dong):   # 2) chờ từng câu
     mp3 = os.path.join(RA, f"cau-{i + 1:02d}.mp3"); k = f"{i + 1}|{txt}"

@@ -85,8 +85,8 @@ const NV2_DANG = {
   vaiDung:   { hy: -158, hz: -16, lean: 0.55, coCui: 0.3, tay: 'chapVai', chan: (i, sx, hx) => ({ goi: [hx * 1.02, -84, -8], co: [hx * 0.9, -10, 0] }) },   // hông lùi ra sau giữ thăng bằng   // vái: đứng, chắp tay trước ngực, cúi từ hông
   quyLayCu:  { hy: -56, lean: 1.42, coCui: 0.85, tay: 'lay', chan: (i, sx, hx) => ({ goi: [hx * 1.12, -10, 66], co: [hx * 0.9, -11, -4], ban: [hx * 0.7, -6, -21] }) }, // lạy: trán sát sàn, 2 tay úp sàn
   quyMotGoi: { hy: -80, tay: 'motGoi', chan: (i, sx, hx) => i === 0 ? { goi: [hx, -10, -6], co: [hx, -11, -78], ban: [hx, -6, -95] }                     // gối trái chạm sàn
-                                                       : { goi: [hx * 1.1 + 24, -85, 64], co: [hx * 1.1 + 15, -10, 74], ban: [hx * 1.1 + 18, -6, 92] } },               // chân phải đặt bàn ra trước
-  ngoiThien: { hy: -24, tay: 'thien', chan: (i, sx, hx) => ({ goi: [hx * 2.6, -14, 38], co: [-hx * 0.9, -13, 52 + i * 7], ban: [-hx * 1.9, -17, 50 + i * 7] }) },
+                                                       : { goi: [hx * 1.1 + 8, -85, 70], co: [hx * 1.1 + 6, -10, 76], ban: [hx * 1.1 + 8, -6, 94] } },               // chân phải đặt bàn ra trước
+  ngoiThien: { hy: -24, tay: 'thien', chan: (i, sx, hx) => ({ goi: [hx * 2.6, -14, 38], co: [-hx * 0.9, -12, 48 + i * 4], ban: [-hx * 1.9, -12, 44 + i * 4] }) },
 };
 const NV2_NGOI = ['ngoiGhe', 'ngoiBet', 'ngoiXom', 'quy', 'quyThang', 'quyLay', 'quyKhan', 'quyMotGoi', 'ngoiThien'];
 // dáng tay: điểm cổ tay đích (3D). neo = toạ độ theo nền (không nghiêng theo thân)
@@ -112,7 +112,7 @@ const NV2_TAY = {
   omGoi:     (i, sx, K) => [-sx * 4, -74, 60],
   thien:     (i, sx, K) => [sx * 6, K.hy - 12, 32],
   lay:       (i, sx, K) => [sx * 24, -9, 128],
-  motGoi:    (i, sx, K) => i === 1 ? [sx * 37, -93, 58] : [sx * (K.sw + 8), K.yVai + 94, 8],
+  motGoi:    (i, sx, K) => i === 1 ? [sx * 24, -93, 64] : [sx * (K.sw + 8), K.yVai + 94, 8],
 };
 const NV2_TAY_NEO = ['dauGoi', 'chongTay', 'omGoi', 'thien', 'lay', 'motGoi'];
 // mặt khác nhau giữa các người cùng tuổi: net 0..9 → hàm, mũi, mày, mắt, miệng
@@ -191,7 +191,10 @@ function nguoi(t, x, y, s, o = {}) {
     const ctl = (P, v, s1) => [P[0] - v.d[0] * 10 + s1 * v.n[0] * 3, P[1] - v.d[1] * 10 + s1 * v.n[1] * 3];
     p.moveTo(Lp[0][0], Lp[0][1]); { const k = ctl(Lp[1], V[1], 1); p.quadraticCurveTo(k[0], k[1], Lp[1][0], Lp[1][1]); }
     for (let j = 2; j < N; j++) { const m = [(Lp[j - 1][0] + Lp[j][0]) / 2, (Lp[j - 1][1] + Lp[j][1]) / 2]; p.quadraticCurveTo(Lp[j - 1][0], Lp[j - 1][1], m[0], m[1]); }
-    p.lineTo(Lp[N - 1][0], Lp[N - 1][1]); p.lineTo(Rp[N - 1][0], Rp[N - 1][1]);
+    if (robe && o.ao === 'aoDai') {   // áo dài lúc ngồi / quỳ: gấu bo tròn theo đùi, không thành tấm vuông
+      const M = [(Lp[N - 1][0] + Rp[N - 1][0]) / 2, (Lp[N - 1][1] + Rp[N - 1][1]) / 2], mR = [(Rp[N - 1][0] + Rp[N - 2][0]) / 2, (Rp[N - 1][1] + Rp[N - 2][1]) / 2];
+      p.quadraticCurveTo(Lp[N - 1][0], Lp[N - 1][1], M[0], M[1]); p.quadraticCurveTo(Rp[N - 1][0], Rp[N - 1][1], mR[0], mR[1]);
+    } else { p.lineTo(Lp[N - 1][0], Lp[N - 1][1]); p.lineTo(Rp[N - 1][0], Rp[N - 1][1]); }
     for (let j = N - 2; j >= 1; j--) { const m = [(Rp[j + 1][0] + Rp[j][0]) / 2, (Rp[j + 1][1] + Rp[j][1]) / 2]; p.lineTo(m[0], m[1]);
       const e = j === 1 ? Rp[1] : [(Rp[j][0] + Rp[j - 1][0]) / 2, (Rp[j][1] + Rp[j - 1][1]) / 2]; p.quadraticCurveTo(Rp[j][0], Rp[j][1], e[0], e[1]); }
     { const k = ctl(Rp[1], V[1], -1); p.quadraticCurveTo(k[0], k[1], Rp[0][0], Rp[0][1]); }
@@ -208,7 +211,8 @@ function nguoi(t, x, y, s, o = {}) {
   const gocDau = lean + cong + (D.coCui || 0) + (o.cuiDau || 0), cD = Math.cos(gocDau), sD = Math.sin(gocDau), Nk = rot([0, yCo, 0]), ov = [-30 * T.dau * kd + (o.tuoi === 'be' ? 7 : 4), 3];   // cổ: trẻ con ngắn hơn   // đầu gập quanh cổ
   const vaiLung = lung && gocDau > 0.72 && lean + cong <= 0.9, hLung = vaiLung ? Math.min(1, (gocDau - 0.5) / 0.35) * 30 * Math.max(0, -c) : 0;   // cúi nhìn từ sau: đầu chúi ra trước-xuống, lọt thấp sau vai
   const dau3 = [0, Nk[1] + ov[0] * cD + ov[1] * sD, Nk[2] + ov[1] * cD - ov[0] * sD], dau = (q => [q[0], q[1] + hLung - (layDong && D.layK > 0.5 && !lung ? 12 * Math.abs(sn) : 0)])(pj(dau3)), co3 = pj(rot([0, yCo + 4, 0]));
-  const layLung = lung && lean + cong > 0.9;   // lạy nhìn từ sau: đầu nằm sau thân, chỉ ló ra ở góc chéo
+  const layLung = lung && lean + cong > 0.9;
+  if (layLung && dai <= -60) ve.push([80, () => { const P0 = pj(rot([0, hy - 6, hz])), P = [P0[0], P0[1] + 34], m = new Path2D(); m.ellipse(P[0], P[1], hw * 0.88, 17, 0, 0, Math.PI * 2); _to2(m, quan, L, { sau: 4 }); ctx.save(); ctx.clip(m); _net(); ctx.beginPath(); ctx.moveTo(P[0], P[1] - 17); ctx.lineTo(P[0], P[1] + 17); ctx.stroke(); ctx.restore(); }]);   // lạy nhìn từ sau: mông (màu quần) ló trên lưng áo ngắn   // lạy nhìn từ sau: đầu nằm sau thân, chỉ ló ra ở góc chéo
   if (!(layLung && c < -0.85) && !(lean + cong > 0.9 && ac > 0.3 && !lung)) ve.push([layLung || vaiLung ? -36 : 1, () => { _to2(_chi2([[dau[0] - (ngh ? 4 : 0), dau[1] + 12 * T.dau * kd], co3], o.tuoi === 'be' ? [6.8, 7.4] : [nu ? 6 : 7.2, nu ? 6.5 : 8]), da, L, { sau: 3 }); }]);
   const hd = (fn) => () => { ctx.save(); ctx.translate(dau[0], dau[1]); ctx.scale(T.dau * kd, T.dau * kd); ctx.rotate((o.nghieng || 0) + Math.sin(t * 1.1) * 0.012 + rDau); fn(); ctx.restore(); };
   const dinhDau = lean + cong > 0.9 && ac > 0.3 && !lung;   // cúi sâu nhìn từ trước: thấy đỉnh đầu

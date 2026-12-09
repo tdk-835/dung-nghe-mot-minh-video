@@ -33,6 +33,6 @@ $may = [ordered]@{ node = $node; python = $py; ffmpeg = $ff; ffprobe = $fp }
 $yt = Tim-Lenh 'yt-dlp' @("$la\Microsoft\WinGet\Links\yt-dlp.exe", "$la\Microsoft\WinGet\Packages\yt-dlp.yt-dlp*\yt-dlp.exe")
 "yt-dlp   : " + $(if ($yt) { $yt } else { 'chưa có (chỉ cần cho lệnh "học tiêu đề và thumbnail từ kênh")' })
 $k = Join-Path $goc 'cau-hinh\API-KEY.txt'
-$coKey = (Test-Path $k) -and ((Get-Content $k -Encoding UTF8 | Where-Object { $_ -match '^(GENMAX|ELEVENLABS)=.{9,}' }).Count -ge 2)
+$coKey = (Test-Path $k) -and ((Get-Content $k -Encoding UTF8 | Where-Object { $_ -match '^GENMAX(_TEP)?=.{9,}' }).Count -ge 1)
 "API key  : " + $(if ($coKey) { 'đã dán đủ 2 key' } else { 'chưa đủ (gõ: thêm API key)' })
 if ($thieu.Count -eq 0) { 'THIEU: khong' } else { 'THIEU: ' + ($thieu -join ', ') }

@@ -1,4 +1,3 @@
 # Dán API key của bạn ngay sau dấu = (không để dấu cách, không để ngoặc kép). Lưu tệp (Ctrl + S) rồi đóng.
 # Tệp này chỉ nằm trên máy bạn. Đừng gửi tệp này cho ai.
 GENMAX=
-ELEVENLABS=

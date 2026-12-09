@@ -15,8 +15,8 @@ may_phut = p * 6 + 2                                # máy dựng ~6 phút / ph�
 luot = 4 + 2 * chuong                               # làm quen · chủ đề · tiêu đề + thumbnail · dàn ý · (lời + hình) mỗi chương · ghép
 def so(x): return f"{x:,.0f}".replace(",", ".")
 print(f"Video khoảng {p:g} phút → {chuong} chương, khoảng {canh} cảnh, {so(chu)} chữ lời")
-print(f"- Giọng: khoảng {so(ky_tu * 0.8)} credit GenMax (hoặc ~{so(ky_tu)} credit ElevenLabs nếu GenMax bảo trì)")
-print(f"- Tiếng động: {tieng} tiếng ElevenLabs, khoảng {so(tieng * 100)} credit")
+print(f"- Giọng: khoảng {so(ky_tu * 0.8)} credit GenMax")
+print(f"- Tiếng động: {tieng} tiếng, tạo trên máy, không tốn credit")
 print(f"- Máy dựng hình: khoảng {so(may_phut)} phút (máy chạy, bạn không phải ngồi canh)")
 print(f"- Claude: khoảng {luot} lượt làm việc. Máy làm liền các chương; gói Pro có thể hết hạn mức giữa chừng (khoảng sau {math.ceil(chuong / 2) and 2} chương) — chờ hạn mức mới rồi gõ `làm tiếp`, máy đi tiếp đúng chỗ; gói Max thường chạy liền một mạch.")
 print("(Số ước từ các lượt làm thật — mỗi chuyện / mỗi máy lệch khoảng ±30 %)")

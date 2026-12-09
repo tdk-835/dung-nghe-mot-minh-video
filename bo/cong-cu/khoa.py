@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Đọc API key cho các công cụ. Thứ tự: tệp cau-hinh/API-KEY.txt (dòng GENMAX=… / ELEVENLABS=…, hoặc GENMAX_TEP=<đường tới tệp chỉ chứa key>) → biến môi trường GENMAX_API_KEY / ELEVENLABS_API_KEY.
+"""Đọc API key cho các công cụ. Thứ tự: tệp cau-hinh/API-KEY.txt (dòng GENMAX=…, hoặc GENMAX_TEP=<đường tới tệp chỉ chứa key>) → biến môi trường GENMAX_API_KEY / ELEVENLABS_API_KEY.
 KHÔNG BAO GIỜ in key ra màn hình."""
 import os
 
@@ -18,7 +18,7 @@ def _doc_tep():
 
 
 def lay(ten):
-    """ten: 'GENMAX' | 'ELEVENLABS' → key (chuỗi) hoặc None"""
+    """ten: 'GENMAX' → key (chuỗi) hoặc None"""
     d = _doc_tep(); v = d.get(ten)
     if not v and d.get(ten + "_TEP") and os.path.exists(d[ten + "_TEP"]):   # key để ở tệp riêng của anh: đọc thẳng, không chép
         v = open(d[ten + "_TEP"], encoding="utf-8-sig").read().strip()

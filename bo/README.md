@@ -15,4 +15,4 @@ Claude Code đi cùng bạn từng khâu để làm một video kinh dị dân g
 | `vi-du/` | Bộ cảnh, cảnh một chương, thumbnail mẫu để Claude học cách dùng bộ vẽ |
 | `cau-hinh/` | API key của bạn (chỉ nằm trên máy bạn) |
 
-Mỗi video là một thư mục trong `ket-qua/` (Claude tự tạo). API key GenMax và ElevenLabs là của bạn — chỉ dán vào `cau-hinh/API-KEY.txt`.
+Mỗi video là một thư mục trong `ket-qua/` (Claude tự tạo). API key GenMax là của bạn — chỉ dán vào `cau-hinh/API-KEY.txt`.
