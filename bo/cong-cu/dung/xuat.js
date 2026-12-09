@@ -21,7 +21,8 @@ const mocCua = (ch) => { const moc = docJ(path.join(ch, 'giong', 'moc.json'), nu
   const d = dai(g), bd = moc.map((m, i) => (i === 0 ? 0 : Math.max(0, m.bat_dau - (m.lang_truoc || 0) - 0.1))), kt = moc.map((m, i) => (i + 1 < moc.length ? bd[i + 1] : d)); return { moc, d, bd, kt, g }; };
 
 async function mo(duAn, canh) {   // mở trang khung, nạp bộ cảnh dùng chung + tệp cảnh của chương / thumbnail
-  const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }), loi = [];
+  const br = await chromium.launch(process.env.DN_GPU === '0' ? {} : { args: ['--enable-gpu', '--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] }),   // vẽ bằng card đồ hoạ (DN_GPU=0 để tắt)
+    pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }), loi = [];
   pg.on('pageerror', e => loi.push(e.message));
   await pg.goto(pathToFileURL(path.join(__dirname, 'khung.html')).href); await pg.waitForFunction(() => window.san, null, { timeout: 30000 });
   let nvKenh = null; for (let d = path.resolve(duAn), k = 0; k < 6; k++, d = path.dirname(d)) { const f = path.join(d, 'kenh', 'nhan-vat.js'); if (fs.existsSync(f)) { nvKenh = f; break; } }   // bảng nhân vật cấp kênh (dùng lại mọi tập)
@@ -49,10 +50,15 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
       const mx = Math.max(0.05, ...am); await pg.evaluate((a) => { window.DN_AM = a; }, am.map(v => v / mx > 0.18 ? 1 : 0)); }
     const so = await pg.evaluate(() => (window.CANH || []).length); if (so !== M.moc.length) console.log(`⚠ canh.js có ${so} cảnh, giọng có ${M.moc.length} câu — cảnh thiếu sẽ đen`);
     const khung = (i, t, u) => { const m = M.moc[i], p = t >= m.bat_dau - M.bd[i] - 0.1 ? { text: m.text, ai: m.ai === 'người kể' ? '' : (m.ten || m.ai), thoai: m.ai !== 'người kể' } : null;
-      return pg.evaluate(([i, t, u, p, mm, tg]) => { window.DN_TG = tg; const c = (window.CANH || [])[i]; if (c) c._m = mm; return window.veKhung(i, t, u, p); }, [i, t, u, p, { loiTu: m.bat_dau - M.bd[i], dai: M.kt[i] - M.bd[i], lang: m.lang_truoc || 0 }, M.bd[i] + t]); };
+      const th = m.ai !== 'người kể' && t >= m.bat_dau - M.bd[i] && t <= m.ket_thuc - M.bd[i] ? { ai: m.ai, dang: true } : null;   // câu thoại đang phát → nhân vật đúng vai nhép miệng
+      return pg.evaluate(([i, t, u, p, mm, tg, th]) => { window.DN_TG = tg; window.DN_THOAI = th; const c = (window.CANH || [])[i]; if (c) c._m = mm; return window.veKhung(i, t, u, p); }, [i, t, u, p, { loiTu: m.bat_dau - M.bd[i], dai: M.kt[i] - M.bd[i], lang: m.lang_truoc || 0 }, M.bd[i] + t, th]); };
     if (CHE === '--xem') {
       const tam = path.join(DIR, '_xem'); fs.rmSync(tam, { recursive: true, force: true }); fs.mkdirSync(tam);
-      for (let i = 0; i < M.moc.length; i++) { ghi(await khung(i, (M.kt[i] - M.bd[i]) * 0.96, 0.96), path.join(tam, `x${String(i + 1).padStart(3, '0')}.jpg`)); if (loi.length) throw new Error(loi.join(' | ')); }
+      const toi = [];
+      for (let i = 0; i < M.moc.length; i++) { const f = path.join(tam, `x${String(i + 1).padStart(3, '0')}.jpg`); ghi(await khung(i, (M.kt[i] - M.bd[i]) * 0.96, 0.96), f); if (loi.length) throw new Error(loi.join(' | '));
+        const sang = await pg.evaluate(() => { const g = document.getElementById('c').getContext('2d'), d = g.getImageData(0, 0, 1920, 860).data; let s = 0, n = 0; for (let k = 0; k < d.length; k += 4 * 97) { s += 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]; n++; } return s / n; });
+        if (sang < 25) toi.push(`${i + 1} (${sang.toFixed(0)})`); }
+      if (toi.length) console.log(`⚠ ô tối dưới 25/255 (phải sửa): cảnh ${toi.join(', ')}`); else console.log('✓ không ô nào tối dưới 25/255');
       await br.close(); const n = M.moc.length, cot = n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5, hang = Math.ceil(n / cot);
       ff(['-i', path.join(tam, 'x%03d.jpg'), '-vf', `scale=${cot >= 5 ? 384 : 640}:-2,tile=${cot}x${hang}:padding=8`, '-frames:v', '1', path.join(DIR, 'to-xem.jpg')]); fs.rmSync(tam, { recursive: true, force: true });
       console.log(`→ ${path.basename(DIR)}/to-xem.jpg (khung cuối ${n} cảnh)`); return;
@@ -78,7 +84,7 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   const hu = tieng.filter(x => x.hu).map(luc), D = tong.toFixed(2), FO = Math.max(0, tong - 3).toFixed(2);
   const vol = hu.length ? hu.map(h => `if(between(t,${(h - 0.3).toFixed(2)},${h.toFixed(2)}),0,if(between(t,${h.toFixed(2)},${(h + 4).toFixed(2)}),0.4,1))`).reduce((a, b) => `${a}*${b}`) : '1';
   const vao = ['-i', giong, '-stream_loop', '-1', '-i', nhac, '-stream_loop', '-1', '-i', nen];
-  let loc = `[0:a]volume=1.0[v];[1:a]atrim=0:${D},afade=t=in:d=2,afade=t=out:st=${FO}:d=3,volume=0.16,volume='${vol}':eval=frame[m];[2:a]atrim=0:${D},volume=0.07[n]`, tron = '[v][m][n]', k = 3;
+  let loc = `[0:a]volume=1.0[v];[1:a]atrim=0:${D},afade=t=in:d=2,afade=t=out:st=${FO}:d=3,volume=0.07,volume='${vol}':eval=frame[m];[2:a]atrim=0:${D},volume=0.04[n]`, tron = '[v][m][n]', k = 3;
   for (const x of tieng) { const f = path.join(DIR, 'tieng', x.ten + '.mp3'); if (!fs.existsSync(f)) { console.log(`⚠ thiếu tiếng ${x.ten} — chạy cong-cu/tieng_dong.py`); continue; }
     const ms = Math.max(0, Math.round(luc(x) * 1000)); vao.push('-i', f); loc += `;[${k}:a]adelay=${ms}|${ms},volume=${(+x.am || 0.5).toFixed(2)}[t${k}]`; tron += `[t${k}]`; k++; }
   const tw = path.join(DIR, '_tron.wav');

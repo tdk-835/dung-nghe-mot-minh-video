@@ -119,7 +119,25 @@ const NV2_TAY_NEO = ['dauGoi', 'chongTay', 'omGoi', 'thien', 'lay', 'motGoi'];
 const NV2_NET = [[0, 0, 0, 0, 0, 0], [1.5, 1, 0.4, -0.3, 0.8, 1], [-1, -1, -0.3, 0.4, -0.6, -0.5], [2, 2, 0.6, -0.5, 0.3, 0.5], [-1.5, 0.5, -0.4, 0.2, 1, -1],
   [0.5, -1.5, 0.8, 0.3, -1, 0.8], [-0.5, 1.5, -0.6, -0.2, 0.5, 0], [1, -0.5, 0.2, 0.5, -0.4, -0.8], [-2, 1, 0.5, -0.4, 0.8, 1.2], [0.8, 0, -0.2, 0.1, -0.8, -0.3]];   // [hàm, mũi, mày, mắt to, mắt xếch, miệng]
 
+// ---- CỬ ĐỘNG SỐNG (mặc định bật cho mọi nhân vật; o.song: false để tắt — vd ma đứng im) ----
+// thở + đung đưa nhẹ (đứng / ngồi) · chớp mắt 3–5,5 giây một lần · nhép miệng khi câu THOẠI của đúng vai đang phát (bộ dựng nạp DN_THOAI)
+function _khopVaiNV2(o, ai) { const nu = o.gioi === 'nu', lon = o.tuoi === 'gia' || o.tuoi === 'trung';
+  return ai === 'ông' ? !nu && lon : ai === 'bà' ? nu && lon : ai === 'nữ' ? nu && !lon && o.tuoi !== 'be' : ai === 'nam' ? !nu && !lon && o.tuoi !== 'be' : ai === 'trẻ con' ? o.tuoi === 'be' : false; }
+function _songNV2(t, x, o) {
+  if (o.song === false || window.DN_SONG === false) return o;
+  const r = Object.assign({}, o), dg = o.dang || 'dung', hat = (((x || 0) * 0.0137 + String(o.aoMau || '').length * 0.71 + String(o.tuoi || '').length * 1.3) % 1 + 1) % 1, w = 2 * Math.PI * t;
+  if (!['nam', 'namCo', 'chay', 'di', 'quyLay'].includes(dg)) r._tho = [0.009 * Math.sin(w / 3.4 + hat * 6.28), (dg === 'dung' ? 0.007 : 0.003) * Math.sin(w / 5.3 + hat * 9)];
+  const chu = 3 + hat * 2.5; if ((t + hat * 7) % chu < 0.13 && dg !== 'nam' && [undefined, 'binh', 'so', 'buon', 'nghi', 'gian'].includes(o.mat)) r.mat = 'nham';
+  if (o.noi === undefined) { const th = window.DN_THOAI; if (th && th.dang && _khopVaiNV2(o, th.ai) && typeof dnMieng === 'function') r.noi = dnMieng(t) * 0.85; }
+  return r;
+}
+// đổi tay mượt: o.tayTu = dáng tay cũ, o.tayK 0..1 (0 = còn dáng cũ, 1 = đã sang o.tay) — dùng dnTay() trong kenh.js
+function _tayNV2(kieu, o, i, sx, K) { const f = (kk) => (NV2_TAY[kk] || NV2_TAY.buong)(i, sx, K), a = f(kieu), tu = o.tayTu, k = o.tayK;
+  if (!tu || k == null || k >= 1 || tu === kieu || NV2_TAY_NEO.includes(tu) || NV2_TAY_NEO.includes(kieu) || kieu === 'layDong' || kieu === 'chay') return a;
+  const b = f(tu), e = Math.max(0, k) * Math.max(0, k) * (3 - 2 * Math.max(0, k)); return b.map((v, j) => v + (a[j] - v) * e); }
+
 function nguoi(t, x, y, s, o = {}) {
+  o = _songNV2(t, x, o);
   const T = NV2_TUOI[o.tuoi || 'tre'], nu = o.gioi === 'nu', goc = o.goc ?? '3q', L0 = _L2(o.bong), may = o.may || 'ngang';
   const dangG = o.dang || 'dung', nam = dangG === 'nam' || dangG === 'namCo', dang = dangG === 'namCo' ? 'ngoiXom' : dangG === 'nam' ? 'dung' : dangG;
   let D = NV2_DANG[dang] || NV2_DANG.dung;
@@ -135,7 +153,7 @@ function nguoi(t, x, y, s, o = {}) {
   const kd = may === 'tren' ? 1.1 : may === 'duoi' ? 0.93 : 1;
   const Ym = (v) => may === 'tren' ? v * (0.8 + 0.2 * Math.min(1, -v / 330)) : may === 'duoi' ? v * (1.12 - 0.12 * Math.min(1, -v / 330)) : v;
   const kCao = o.cao ?? (typeof NV2_CAO === 'number' ? NV2_CAO : 0), sau = (p) => -p[0] * sn + p[2] * c, pj = (p) => [p[0] * c + p[2] * sn, Ym(p[1]) + sau(p) * kCao];   // máy hơi cao nhìn xuống (~9°): vật gần máy thấp xuống, xa máy cao lên → đọc được chiều sâu khi nhìn thẳng / từ sau
-  ctx.save(); ctx.translate(x, y); const k = s * T.h; ctx.scale(o.flip ? -k : k, k);
+  ctx.save(); ctx.translate(x, y); if (o._tho) { ctx.rotate(o._tho[1]); ctx.scale(1, 1 + o._tho[0]); } const k = s * T.h; ctx.scale(o.flip ? -k : k, k);
   const L = o.flip ? [-L0[0], L0[1]] : L0;
   if (nam && goc !== 'thang') { const gc = typeof goc === 'number' ? goc : ({ '3q': 0.66, nghieng: Math.PI / 2, lung: Math.PI }[goc] ?? 0.66), cg = Math.cos(gc); ctx.scale((cg < -0.05 ? -1 : 1) * (0.6 + 0.4 * Math.abs(cg)), 1); }   // nằm: thân nằm dọc trục x, máy xoay thì thân co ngắn lại (nhìn từ đầu/chân) và lật khi sang phía bên kia
   ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.ellipse(nam ? 0 : 0, 0, nam ? 175 : sit && dang !== 'ngoiGhe' ? 70 : 44, nam ? 10 : 7, 0, 0, Math.PI * 2); ctx.fill();
@@ -230,9 +248,9 @@ function nguoi(t, x, y, s, o = {}) {
   if (!(layLung && c < -0.85)) ve.push([layLung || vaiLung ? -35 : lung ? 40 : gocDau > 0.5 && !dinhDau && !layDong ? 62 : 12, catSan(hd(() => dauNguoi(t, tocXoa ? Object.assign({}, o, { toc: 'ngan', mu: null }) : (nam || lean + cong > 0.9) && o.mu === 'nonLa' ? Object.assign({}, o, { mu: null }) : o, L, { da, q, ngh, lung, sau34, dinh: dinhDau, cui: Math.max(0, Math.min(1, (gocDau - 0.15) / 0.75)) * ac })))]);
   // --- tay ---
   const kieu = layDong ? 'layDong' : dang === 'chay' && !['cheMat', 'cheMieng', 'om'].includes(o.tay) ? 'chay' : (D.tay === 'chapVai' ? D.tay : nam ? 'buong' : o.tay || D.tay || 'buong'), K = { sw, hw, hy, yVai, yNguc, yEo, yHong: hy, yMieng: yCo - 30 * T.dau * kd + 17 * T.dau * kd, yMat: yCo - 30 * T.dau * kd, ph };
-  const chap = kieu === 'chapTay' || kieu === 'chapVai' || (kieu === 'layDong' && D.layK < 0.3), coTay = [];
+  const kc = o.tayTu && (o.tayK ?? 1) < 0.5 && !layDong ? o.tayTu : kieu, chap = kc === 'chapTay' || kc === 'chapVai' || (kieu === 'layDong' && D.layK < 0.3), coTay = [];
   for (const i of [0, 1]) {
-    const sx = i ? 1 : -1, S3 = rot([sx * (sw - 5), yVai + 6, 0]), d3 = (NV2_TAY[kieu] || NV2_TAY.buong)(i, sx, K), D3 = kieu === 'layDong' ? (() => { const u = Math.max(0, Math.min(1, (D.layK - 0.2) / 0.65)), A = rot([sx * 3, K.yNguc - 6, 32]), B = [sx * (hw * 0.55 + 6), -6, S3[2] + 30]; return A.map((v, j) => v + (B[j] - v) * u); })()
+    const sx = i ? 1 : -1, S3 = rot([sx * (sw - 5), yVai + 6, 0]), d3 = _tayNV2(kieu, o, i, sx, K), D3 = kieu === 'layDong' ? (() => { const u = Math.max(0, Math.min(1, (D.layK - 0.2) / 0.65)), A = rot([sx * 3, K.yNguc - 6, 32]), B = [sx * (hw * 0.55 + 6), -6, S3[2] + 30]; return A.map((v, j) => v + (B[j] - v) * u); })()
       : NV2_TAY_NEO.includes(kieu) ? d3 : rot(d3);
     const tayUp = D3[1] > -24;   // bàn tay úp sàn
     // hướng khuỷu (khung thân): bình thường chúc xuống + hơi ra ngoài + ra sau; chạy: ra sau; tay úp sàn: bè ra hai bên

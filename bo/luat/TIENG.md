@@ -1,5 +1,8 @@
 # LUẬT TIẾNG — ít mà đúng lúc (học sẵn từ các kênh kinh dị 2D lớn)
 
+- **Nền gần như im**: nhạc 0,07 + tiếng đêm 0,04 (bước dựng tự đặt) — giọng là chính.
+- **Mỗi người một giọng**: người kể một giọng, mỗi nhân vật một giọng riêng khai trong `<dự án>/bang-giong.json` (`doc_giong.py` dừng nếu 2 người trùng giọng). Lời nhân vật luôn là dòng `[thoại: Tên] …` riêng — không để người kể đọc hộ kiểu `cô gọi: đò ơi` (`doc_giong.py` chặn câu người kể có `:` + lời hay ngoặc kép).
+- **Cú giật máy = cú bass**: mỗi Jump_Punch_Shake có 1 tiếng trầm đúng giây đó.
 - Nhạc nền có sẵn: `ke` (kể đều, rợn nhẹ — mặc định) · `cang` (trầm tối, cho chuyện dồn dập). Bước dựng tự trộn nhỏ dưới giọng + tiếng đêm rất nhỏ.
 - **3-5 tiếng động riêng mỗi chương**, mỗi tiếng gắn với một VẬT trên hình hoặc một chữ trong lời (tiếng gõ đúng 3 lần nếu lời nói "ba tiếng", tiếng nước nhỏ giọt, tiếng dép, cửa gỗ kẽo kẹt, gió lùa). Tạo trên máy (không tốn credit), chọn `loai`: `go` gõ cửa · `tim` tim đập · `buoc` bước chân · `giot` giọt nước · `dap` cửa đập · `gio` gió lùa · `keo` cửa kẽo kẹt · `u` ù trầm dồn căng · `hu` cú hù. `so` = số lần, `cach` = giây giữa 2 lần.
 - **Cú hù**: một tiếng đập trầm, đặt đúng lúc hình hiện (lệch ≤ 0,1 giây), thêm `"hu": true` → nhạc tự tắt 0,3 giây ngay trước rồi nhỏ lại 4 giây sau.

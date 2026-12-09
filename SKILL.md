@@ -15,6 +15,7 @@ Skill gồm một bộ làm video kinh dị 2D (thư mục `bo/`) đã chỉnh r
 | Dự án một video | `<thư mục kênh>/ket-qua/<tên-ngắn-không-dấu>/` (phải nằm trong thư mục kênh để bộ dựng tìm được `kenh/nhan-vat.js`) |
 
 ## Quy trình
+Quy trình chung mới (25-35 phút, móc mở đầu, mỗi người một giọng, 2 lần dừng duyệt) nằm ở đầu `bo/CLAUDE.md`; luật máy quay + che khuất ở `bo/luat/MAY-QUAY.md`.
 Đi theo **`bo/CLAUDE.md`** (khâu A → 6 và lệnh phụ H). Đọc nó khi bắt đầu một việc làm video. Những điểm khác với tệp đó:
 
 1. **Kênh đã có hướng**: dùng `<thư mục kênh>/kenh-cua-toi.md` nếu có. Nếu chưa có, làm Mục 0 một lần với anh, rồi ghi vào thư mục kênh.

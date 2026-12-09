@@ -57,25 +57,35 @@ Nói 1 câu vì sao: chọn hướng trước thì chủ đề, tiêu đề, thu
 4. Báo 4-5 dòng tóm hướng đã chốt + "Gõ: làm video kinh dị".
 Từ đó mọi khâu (chủ đề, tiêu đề, thumbnail, giọng kể trong lời, `dang-youtube.md`) **bám `kenh-cua-toi.md`**.
 
+## Quy trình chung (chốt 2026-12-10) — đè lên các khâu dưới khi khác nhau
+- **Độ dài 25-35 phút, 8-9 chương.** Mở bằng `chuong-00` = **móc**: cảnh đáng sợ nhất truyện (30-45 s), rồi "Ba tuần trước…" quay về đầu. **Không thẻ tiêu đề** trong video. Kết bằng **cliffhanger** cho tập sau.
+- **Chỉ 2 lần dừng chờ duyệt**: (1) dàn ý + tiêu đề + 2 thumbnail + bảng giọng; (2) ảnh soi toàn bộ cảnh. Ngoài ra làm liền.
+- **Mỗi người một giọng**: `<dự án>/bang-giong.json` = `{"người kể": {"ma","toc","ten"}, "<Tên>": {…}}` — không ai trùng giọng ai; mọi lời nhân vật là dòng `[thoại: Tên]` riêng (xem `luat/TIENG.md`).
+- **Máy quay + che khuất**: `luat/MAY-QUAY.md` (cắt dứt khoát, shot 3-6 s, chỉ Static / Slow_Zoom_In / Jump_Punch_Shake, 4 góc cố định mỗi nơi, gần che xa, nhìn ngang 1 chân).
+- **Không ô nào tối dưới 25/255** (`--xem` tự báo). Phụ đề trắng đậm nền đen mờ ≤ 2 dòng, có tên người nói (bộ dựng tự vẽ). Nền gần như im.
+- **Soi trước khi báo**: `node cong-cu/soi_canh.js <chương>` (mỗi cảnh 4 thời điểm; `GIU=1` giữ ảnh to) — nhìn hết, sửa người lơ lửng, vật xuyên nhau, sương đè người, quầng sáng không có đèn, ma lộ rõ mặt. Thử nhanh một khung: `node cong-cu/ve_thu.js <dự án> <đoạn.js> <ra.jpg> [giây]`.
+- **Demo trước khi làm cả tập**: dựng `chuong-00` thành `demo-mo-dau.mp4` (hình + giọng + tiếng trầm ở cú giật) cho anh xem.
+- **Máy**: bộ dựng chạy GPU (Chromium D3D11); `DN_GPU=0` để tắt. Trong `canh.js` không đặt `ctx.filter` cho từng nét — vẽ vào lớp (`lkInto`) rồi lọc 1 lần (`lkBlit`), không thì chậm gấp chục lần.
+
 ## 1 · Chủ đề — cùng bàn
 Đọc `kenh-cua-toi.md` (chưa có → làm Mục 0 trước) + `luat/VIET.md` mục "Chọn chủ đề". Đưa **đúng 3 gợi ý** đúng hướng ngách đã chốt (có công cụ hỏi chọn thì làm đủ 3 lựa chọn — người dùng vẫn gõ được chủ đề khác), mỗi cái: 1 câu chuyện gì + điều lạ · 1 câu **vì sao người xem bấm** (loại chuyện nào đang được xem nhiều, điều cấm / nghề âm / người thân…). Người dùng đã có chủ đề → nói 1 câu chủ đề đó mạnh ở đâu, yếu ở đâu, gợi ý 1 cách làm sắc hơn. Chờ chọn. Tạo dự án `ket-qua/<tên-ngắn-không-dấu>/`, ghi `chu-de.md` + `TIEN-DO.md`.
 
 ## 2 · Độ dài + báo trước tốn gì
-Hỏi muốn dài bao nhiêu (gợi ý: thử lần đầu 1-3 phút; kênh thật 8-15 phút; tối đa 30). Chạy `python cong-cu\uoc.py <phút>` → in nguyên kết quả cho người dùng (số chương, credit giọng, tiếng động, thời gian máy, số lượt Claude, gói Pro nên chia mấy buổi). Chờ đồng ý.
+Hỏi muốn dài bao nhiêu (mặc định kênh: 25-35 phút, 8-9 chương; thử lần đầu 1-3 phút). Chạy `python cong-cu\uoc.py <phút>` → in nguyên kết quả cho người dùng (số chương, credit giọng, tiếng động, thời gian máy, số lượt Claude, gói Pro nên chia mấy buổi). Chờ đồng ý.
 
 ## 3 · Tiêu đề + thumbnail — làm TRƯỚC khi viết (vì YouTube: người ta bấm vì tiêu đề + ảnh, chuyện phải giữ đúng lời hứa đó)
-1. 3 tiêu đề theo `luat/TIEU-DE-THUMB.md` — **Viết Hoa Chữ Đầu Mỗi Từ**, công thức [thứ ai cũng biết] + [điều không ngờ], < 70 ký tự (có `luat/RIENG-*.md` thì theo khuôn kênh đó trước) — mỗi cái 1 khuôn, 1 dòng vì sao. Chờ chọn.
+1. 3 tiêu đề theo `luat/TIEU-DE-THUMB.md` — **IN HOA TOÀN BỘ, đuôi `| Tên series`, không ghi số tập**, công thức [thứ ai cũng biết] + [điều không ngờ], < 70 ký tự (có `luat/RIENG-*.md` thì theo khuôn kênh đó trước) — mỗi cái 1 khuôn, 1 dòng vì sao. Chờ chọn.
 2. Viết `<dự án>/thumb.js` (`window.THUMB = [A, B]`, xem `do-nghe/API.md`) → `node cong-cu/dung/xuat.js --thumb <dự án>` → nhìn `thumb-dien-thoai.jpg` 1 lần, sửa nếu mặt / vật / chữ không đọc được → báo đường dẫn `thumb-1.jpg`, `thumb-2.jpg`, nói A đánh vào gì, B đánh vào gì. Chờ duyệt.
 
 ## 4 · Dàn ý chương
-Theo `luat/VIET.md` mục "Chuyện dài": viết `<dự án>/dan-y.md` — số chương theo độ dài đã chọn (mỗi chương 3-5 phút; ≤ 2 phút thì 1 chương), mỗi chương: 1 dòng nội dung · nấc sợ của chương · dấu lạ gieo / trả · móc cuối chương; ghi rõ vị trí 2 cú lật và câu kết. Viết luôn `<dự án>/bo-canh.js`: nhân vật (khai 1 lần) + 3-6 nơi chốn dùng lại có tham số góc (xem `do-nghe/API.md` mục "Bộ cảnh dùng chung"). In dàn ý gọn (mỗi chương 2 dòng) + 1 câu vì sao xếp vậy. Chờ duyệt.
+Theo `luat/VIET.md` mục "Chuyện dài": viết `<dự án>/dan-y.md` — số chương theo độ dài đã chọn (mỗi chương 3-5 phút; ≤ 2 phút thì 1 chương), mỗi chương: 1 dòng nội dung · nấc sợ của chương · dấu lạ gieo / trả · móc cuối chương; ghi rõ vị trí 2 cú lật và câu kết. Viết luôn `<dự án>/bo-canh.js`: nhân vật (khai 1 lần) + 3-6 nơi chốn dùng lại có tham số góc (xem `do-nghe/API.md` mục "Bộ cảnh dùng chung"). Viết luôn `<dự án>/bang-giong.json` (mỗi nhân vật có thoại một giọng riêng). In dàn ý gọn (mỗi chương 2 dòng) + bảng giọng + 1 câu vì sao xếp vậy. **Chờ duyệt (lần dừng 1).**
 
 ## 5 · Làm hết các chương liền một mạch (không dừng giữa chương)
 Lần lượt từng chương 1 → N, mỗi chương xong thì ghi `TIEN-DO.md` (để `làm tiếp` đi đúng chỗ nếu đứt):
 1. **Lời**: `<dự án>/chuong-0N/loi.md` theo `luat/VIET.md` và đúng dàn ý đã duyệt (1 dòng = 1 câu = 1 cảnh; thoại `[thoại: bà] …`; `[lặng 3]` trước câu sợ nhất của chương; số viết bằng chữ). Không dừng hỏi.
 2. **Giọng**: `python cong-cu/doc_giong.py <dự án>/chuong-0N` (GenMax; bảo trì thì chờ rồi chạy lại). Báo dài bao nhiêu.
-3. **Hình**: `<dự án>/chuong-0N/canh.js` theo `luat/HINH.md` + `do-nghe/API.md` — dùng lại `bo-canh.js`, mỗi cảnh 1 nguồn sáng, ma gợi trước hiện sau, mỗi chương ≥ 1 cận mặt. `node cong-cu/dung/xuat.js --xem <dự án>/chuong-0N` → nhìn `to-xem.jpg` 1 lần, sửa chỗ hỏng (sai lời, tối hết khung, vật lơ lửng, ma lộ sớm), chạy `--xem` lại và **nhìn lại** (không báo "chưa xem lại").
-4. Xong chương cuối mới **DỪNG 1 lần**: in 3-5 dòng tóm tắt chuyện (mở · 2 cú lật · kết) + danh sách ảnh `<dự án>/chuong-0N/to-xem.jpg` của mọi chương, rồi: "Mở các ảnh trên để xem toàn bộ cảnh. Ổn thì gõ: dựng video. Muốn sửa chương / cảnh nào thì nói." Sửa xong chạy lại đúng chương đó (`--xem`), không làm lại chương khác.
+3. **Hình**: `<dự án>/chuong-0N/canh.js` theo `luat/MAY-QUAY.md` + `luat/HINH.md` + `do-nghe/API.md` — dùng lại `bo-canh.js`, mỗi cảnh 1 nguồn sáng, ma gợi trước hiện sau, mỗi chương ≥ 1 cận mặt, **nhân vật cử động theo lời** (đi vào / ra, đổi tay, quay đầu — `NHAN-VAT.md` mục "Cử động"; thở, chớp, nhép miệng theo thoại là tự có). `node cong-cu/dung/xuat.js --xem <dự án>/chuong-0N` → nhìn `to-xem.jpg` 1 lần, sửa chỗ hỏng (sai lời, tối hết khung, vật lơ lửng, ma lộ sớm), chạy `--xem` lại và **nhìn lại** (không báo "chưa xem lại"). Rồi `soi_canh.js` chương đó, soi che khuất người + đồ.
+4. Xong chương cuối mới **DỪNG (lần dừng 2)**: in 3-5 dòng tóm tắt chuyện (mở · 2 cú lật · kết) + danh sách ảnh `<dự án>/chuong-0N/to-xem.jpg` của mọi chương, rồi: "Mở các ảnh trên để xem toàn bộ cảnh. Ổn thì gõ: dựng video. Muốn sửa chương / cảnh nào thì nói." Sửa xong chạy lại đúng chương đó (`--xem`), không làm lại chương khác.
 
 ## 6 · `dựng video`
 1. Viết `<dự án>/tieng.json` theo `luat/TIENG.md` (3-5 tiếng / chương, có `chuong`; 1 tiếng hù `"hu": true` ở đỉnh mỗi chương có cú hù) → `python cong-cu/tieng_dong.py <dự án>`. Muốn nhạc căng hơn: ghi `<dự án>/nhac.json` = `{"bai": "cang"}`.

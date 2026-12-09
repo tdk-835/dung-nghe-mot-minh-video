@@ -1,5 +1,9 @@
 # TIÊU ĐỀ + THUMBNAIL (học sẵn — đo theo view của các kênh kinh dị Việt)
-Tiêu đề: Viết Hoa Chữ Đầu Mỗi Từ. Chữ trên thumbnail: IN HOA 1-3 từ.
+**Quy trình mới (chốt 2026-12-10) đè lên các mục dưới:**
+- Tiêu đề **IN HOA TOÀN BỘ**, dưới 70 ký tự, đuôi `| Tên series`, KHÔNG ghi số tập (vd `ĐỪNG CHỞ NGƯỜI ĐỨNG VẪY Ở BẾN ĐÒ CŨ SAU GIỜ TÝ | Bến Đò Cũ`).
+- Thumbnail: nền tối, **vòng tròn đỏ khoanh đúng chi tiết lạ** (vật manh mối, dấu chân, bóng ma), chữ **≤ 5 từ**, làm 2 bản.
+
+(Cũ) Tiêu đề: Viết Hoa Chữ Đầu Mỗi Từ. Chữ trên thumbnail: IN HOA 1-3 từ.
 
 ## Tiêu đề — VIẾT HOA CHỮ ĐẦU MỖI TỪ (cả kênh một kiểu)
 **Công thức:** [thứ ai cũng biết] + [điều không ngờ]. Ví dụ: "Đám Tang Ông Ngoại, Đêm Nào Tôi Cũng Đếm Thiếu Một Tờ".

@@ -21,14 +21,35 @@ class BaoTri(Exception): pass
 
 
 BASE = "https://api.genmax.io"
-GIONG = {   # vai: (mã giọng thư viện, tốc, tên) — giọng tiếng Anh có sẵn đọc tiếng Việt
-    "người kể": ("2EiwWnXFnvU5JabPnv8n", 0.9, "Clyde"),
-    "bà": ("wGcFBfKz5yUQqhqr0mVy", 0.9, "Maria"),
-    "ông": ("pqHfZKP75CvOlQylNhV4", 0.92, "Bill"),
-    "nữ": ("cgSgspJ2msm6clMCkdW9", 0.95, "Jessica"),
-    "nam": ("iP95p4xoKVk53GoZ742B", 0.95, "Chris"),
+GIONG = {   # vai: (mã giọng thư viện, tốc, tên) — giọng miền Bắc thật (thư viện giọng, GenMax đọc được)
+    "người kể": ("47rM9DW5VmjOw23BVHWi", 0.85, "Tuấn Anh (kể kinh dị, chậm)"),
+    "bà": ("LD1UihCXvSlUL4h8DOmk", 0.9, "Nguyễn Nhung"),
+    "ông": ("ekOUbc6LmXiQZnLcHOoL", 0.9, "Nguyễn T Mạnh"),
+    "nữ": ("558B1EcdabtcSdleer40", 0.92, "Mai Thảo"),
+    "nam": ("Tr84Gom1NKJwoYZT55td", 0.95, "Thế Minh"),
     "trẻ con": ("TX3LPaxmHKxFdv7VOQHJ", 1.0, "Liam"),
 }
+
+
+# BẢNG GIỌNG của video (khâu 4): <dự án>/bang-giong.json — MỖI NHÂN VẬT 1 GIỌNG RIÊNG, không dùng chung
+#   {"người kể": {"ma": "<mã giọng>", "toc": 0.85, "ten": "Tuấn Anh"}, "Hòa": {"ma": "…", "toc": 0.95, "ten": "Thế Minh"}, …}
+#   có bảng thì mọi [thoại: X] phải có X trong bảng (không phân biệt hoa thường); 2 nhân vật trùng mã giọng → dừng.
+BG = os.path.join(os.path.dirname(os.path.abspath(CHG.rstrip("/\\"))), "bang-giong.json")
+BANG = {k.strip().lower(): v for k, v in json.load(open(BG, encoding="utf-8")).items()} if os.path.exists(BG) else None
+if BANG:
+    _ma = {}
+    for k, v in BANG.items():
+        if v["ma"] in _ma: sys.exit(f"bang-giong.json: '{k}' và '{_ma[v['ma']]}' dùng chung một giọng — mỗi nhân vật phải 1 giọng riêng")
+        _ma[v["ma"]] = k
+    if "người kể" not in BANG: sys.exit("bang-giong.json thiếu dòng 'người kể'")
+
+
+def giong_cua(ten):   # (mã, tốc, tên giọng) cho người nói `ten` ("" = người kể)
+    if BANG:
+        k = (ten or "người kể").strip().lower()
+        if k not in BANG: sys.exit(f"Nhân vật '{ten}' chưa có trong bang-giong.json — thêm 1 giọng riêng cho vai này")
+        v = BANG[k]; return v["ma"], float(v.get("toc", 0.92)), v.get("ten", v["ma"])
+    return GIONG[chon(ten) if ten else "người kể"]
 
 
 def chon(ai):
@@ -49,8 +70,8 @@ LUOT = os.path.join(RA, "_luot.json")   # mã lượt đã gửi theo câu → c
 
 
 def gui(text, vid, toc):
-    st = 0.45 if vid == GIONG["người kể"][0] else 0.35
-    body = {"text": text, "model_id": "eleven_v4", "provider": "elevenlabs", "language_code": "vi", "voice_settings": {"stability": st, "similarity_boost": 0.8, "speed": toc}}
+    ke = vid == giong_cua("")[0]; st = 0.3 if ke else 0.35   # người kể: nhấn nhá mạnh hơn cho rợn
+    body = {"text": text, "model_id": "eleven_v4", "provider": "elevenlabs", "language_code": "vi", "voice_settings": {"stability": st, "similarity_boost": 0.85 if ke else 0.8, "style": 0.35 if ke else 0.0, "speed": toc}}
     for k in range(5):   # gửi bị từ chối (401 / 429 / 5xx) = lượt CHƯA được tạo → gửi lại an toàn
         try: js = req("POST", f"/v1/text-to-speech/{vid}", body); break
         except urllib.error.HTTPError as e:
@@ -90,6 +111,8 @@ for l in open(KB, encoding="utf-8").read().splitlines():
     m = re.match(r"^\[thoại:\s*([^\]]+)\]\s*(.+)$", t)
     ai, txt = (chon(m.group(1)), m.group(2)) if m else ("người kể", t)
     if re.search(r"\d", txt): sys.exit(f"Câu còn chữ số, viết bằng chữ giúp: {txt}")
+    if not m and (re.search(r":\s*\S", txt) or re.search(r"[\"“”«»]", txt)):   # mỗi người một giọng: lời nhân vật không được nằm trong câu người kể
+        sys.exit(f"Câu người kể đang chứa lời nhân vật (sau dấu : hoặc trong ngoặc kép) — tách ra dòng [thoại: <tên>] riêng: {txt}")
     dong.append((ai, txt, min(lang, 5.0))); TEN.append(m.group(1).strip() if m else ""); lang = 0.0
 SR, GAP = 48000, 0.45
 parts, moc, t0 = [], [], 0.3
@@ -104,7 +127,7 @@ L = json.load(open(LUOT, encoding="utf-8")) if os.path.exists(LUOT) else {}
 for i, (ai, txt, lg) in enumerate(dong):   # 1) gửi hết các câu chưa có (mỗi câu 1 lần)
     mp3 = os.path.join(RA, f"cau-{i + 1:02d}.mp3"); k = f"{i + 1}|{txt}"
     if not os.path.exists(mp3) and k not in L:
-        vid, toc, ten = GIONG[ai]
+        vid, toc, ten = giong_cua(TEN[i])
         try: L[k] = gui(txt, vid, toc); json.dump(L, open(LUOT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         except BaoTri: sys.exit("GenMax đang bảo trì — chờ một lúc rồi chạy lại (các câu đã gửi được giữ, không tốn lại)")
 han = time.time() + 15 * 60
@@ -117,12 +140,13 @@ for i, (ai, txt, lg) in enumerate(dong):   # 2) chờ từng câu
     if r is False: sys.exit("GenMax đang chậm — chờ vài phút rồi chạy lại (các câu đã gửi được giữ, không tốn lại)")
 parts.append(im(0.3, "_dau.wav"))
 for i, (ai, txt, lg) in enumerate(dong):
-    vid, toc, ten = GIONG[ai]
+    vid, toc, ten = giong_cua(TEN[i])
     mp3 = os.path.join(RA, f"cau-{i + 1:02d}.mp3")
     wv = mp3[:-4] + ".wav"
     subprocess.run([FF, "-v", "error", "-y", "-i", mp3, "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse",
                     "-ar", str(SR), "-ac", "1", wv], check=True)
     d = float(subprocess.run([FP, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", wv], capture_output=True, text=True).stdout)
+    if d < 0.3: sys.exit(f"Câu {i + 1} mất tiếng ({d:.2f} s) — xoá giong/cau-{i + 1:02d}.mp3 rồi chạy lại")
     if lg > 0 and i > 0:
         parts.append(im(lg, f"_lang-{i + 1:02d}.wav")); t0 += lg
     moc.append({"i": i, "ai": ai, "ten": TEN[i], "giong": ten, "text": txt, "bat_dau": round(t0, 2), "ket_thuc": round(t0 + d, 2), "lang_truoc": lg})

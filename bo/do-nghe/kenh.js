@@ -107,5 +107,47 @@ function dnKet(t, u) {
 
 // nhép môi theo giọng (bộ dựng nạp DN_AM, DN_TG): nguoi(t, …, vai(MA, { noi: dnMieng(t) }))
 function dnMieng(t) {   // độ mở miệng 0..1 theo giọng đọc ở thời điểm hiện tại (bộ dựng nạp DN_AM, DN_TG)
-  const A = window.DN_AM, tg = window.DN_TG; if (!A || tg == null) return 0; const v = A[Math.floor(tg * 30)] || 0; return v;
+  const A = window.DN_AM, tg = window.DN_TG; if (!A || tg == null) return 0; const f = Math.floor(tg * 30); return ((A[f - 1] || 0) + 2 * (A[f] || 0) + (A[f + 1] || 0)) / 4;   // làm mượt 3 khung, miệng không giật
 }
+
+// ---- CỬ ĐỘNG TRONG CẢNH (dùng trong canh.js) ----
+// Đi vào / đi ra / đi ngang: const d = dnDi(t, x0, x1, t0, t1); nguoi(t, d.x, y, s, vai(MA, { dang: d.dang, phase: d.phase, flip: d.flip, goc: d.goc ?? '3q' }))
+//   trước t0 đứng ở x0, sau t1 đứng ở x1; đi với tốc bước theo quãng đường. y1 (tuỳ chọn) = đi xa / lại gần máy (đổi cả y, và nhân cỡ người o.k).
+function dnDi(t, x0, x1, t0, t1, o = {}) {
+  const k = Math.max(0, Math.min(1, (t - t0) / Math.max(0.1, t1 - t0))), e = k * k * (3 - 2 * k), di = t > t0 && t < t1, x = x0 + (x1 - x0) * e;
+  const y = o.y0 != null ? o.y0 + ((o.y1 ?? o.y0) - o.y0) * e : undefined, s = o.s0 != null ? o.s0 + ((o.s1 ?? o.s0) - o.s0) * e : undefined;
+  return { x, y, s, k: e, dang: di ? 'di' : 'dung', phase: t * 6.5, flip: x1 < x0, goc: di ? (o.goc ?? '3q') : (o.gocDung ?? o.goc ?? '3q') };
+}
+// Đổi tay mượt: Object.assign(o, dnTay(t, 1.2, 'buong', 'chi'))  → từ giây 1,2 tay buông giơ lên chỉ trong 0,6 giây
+function dnTay(t, t0, tu, den, dai = 0.6) { const k = Math.max(0, Math.min(1, (t - t0) / dai)); return k >= 1 ? { tay: den } : { tay: den, tayTu: tu, tayK: k }; }
+// Quay đầu / quay người dần: goc: dnQuay(t, t0, 'lung', 'thang')  → số radian, bộ vẽ xoay dần
+function dnQuay(t, t0, tu, den, dai = 0.8) { const G = { thang: 0, '3q': 0.66, nghieng: Math.PI / 2, lung: Math.PI }, a = typeof tu === 'number' ? tu : G[tu], b = typeof den === 'number' ? den : G[den];
+  const k = Math.max(0, Math.min(1, (t - t0) / dai)), e = k * k * (3 - 2 * k); return a + (b - a) * e; }
+
+// ---- ĐỘ SÁNG KÊNH: rợn mà KHÔNG u ám (anh duyệt 10/12/2026) ----
+// Nền đêm / đèn dầu sáng lên, bớt xám, viền tối nhẹ. Một cảnh muốn tối hẳn (cảnh lặng trước cú hù) thì truyền { toi: 0.4 } vào kdSang hoặc sp.sang < 1.
+(function () {
+  const nang = { dem: ['#8a96ac', 0.62], denDau: ['#8e7a6c', 0.6], denPin: ['#6a7088', 0.5], denXe: ['#62709a', 0.45] };
+  for (const k in nang) if (KD_KHOA[k] && !KD_KHOA[k]._dn) { KD_KHOA[k].amb = mix(KD_KHOA[k].amb, nang[k][0], nang[k][1]); KD_KHOA[k]._dn = 1; }
+  const goc = kdSang; kdSang = function (khoa, ve, src = {}) { return goc(khoa, ve, Object.assign({ xam: 0.18 }, src)); };
+  const toi = kdToi; kdToi = function (a = 0.7, col) { return toi(Math.min(a, 0.5) * 0.85, col); };
+})();
+
+
+// ---- làm mờ NHANH: ctx.filter blur() trên cả khung 1920×1080 tốn ~2 giây / khung khi dựng ngầm.
+// Thay bằng thu nhỏ → phóng to (mờ gần như cũ, nhanh hàng chục lần). Chỉ áp cho lkBlit có blur (kdGoi 'mo', 'sauSong').
+const _mnA = document.createElement('canvas'), _mnB = document.createElement('canvas');
+lkBlit = function (b, o = {}) {
+  const loc = ctx.filter && ctx.filter !== 'none' ? ctx.filter : '';   // bộ lọc màu đang dính trên ctx → áp lên ảnh NHỎ, không áp lên cả khung
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = o.a ?? 1; if (o.op) ctx.globalCompositeOperation = o.op;
+  const r = Math.max(o.blur || 0, loc ? 2 : 0);
+  if (r < 1.5) { ctx.drawImage(b, 0, 0); ctx.restore(); return; }
+  const k = Math.max(1 / 24, Math.min(0.5, 1.6 / r)), W = Math.max(8, Math.round(b.width * k)), H = Math.max(8, Math.round(b.height * k));
+  const W2 = Math.round((b.width + W) / 2 * 0.5) || W, H2 = Math.round((b.height + H) / 2 * 0.5) || H;   // thu 2 bước cho mịn
+  if (_mnA.width !== W2 || _mnA.height !== H2) { _mnA.width = W2; _mnA.height = H2; }
+  if (_mnB.width !== W || _mnB.height !== H) { _mnB.width = W; _mnB.height = H; }
+  const a = _mnA.getContext('2d'), c = _mnB.getContext('2d');
+  a.clearRect(0, 0, W2, H2); a.imageSmoothingQuality = 'low'; a.filter = loc || 'none'; a.drawImage(b, 0, 0, W2, H2); a.filter = 'none';
+  c.clearRect(0, 0, W, H); c.imageSmoothingQuality = 'high'; c.drawImage(_mnA, 0, 0, W, H);
+  ctx.filter = 'none'; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(_mnB, 0, 0, b.width, b.height); ctx.restore();
+};

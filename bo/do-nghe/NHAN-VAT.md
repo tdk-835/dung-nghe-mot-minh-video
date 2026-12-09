@@ -65,3 +65,18 @@ Ghế đẩu không tựa (cố ý). Thiếu lượt 2 thì nhìn từ sau ngư�
 | `node cong-cu/soi_o.js <ảnh.png> '[["MA","dang","goc"], …]'` | tối đa 8 ô phóng to để soi một chỗ nghi |
 
 Sửa `nguoi-kenh.js` xong: chép bản cũ ra trước, sửa, `node --check`, soi đúng các ô bị ảnh hưởng **ở cả 4 góc**, rồi vẽ lại bảng của mọi vai dùng phần vừa sửa. Báo thật: ô nào đã nhìn lại, ô nào chưa.
+
+## Cử động (nhân vật KHÔNG đứng như hình dán)
+**Tự có, không phải gọi** (mọi nhân vật trừ khi `song: false`):
+- Thở + đung đưa nhẹ khi đứng / ngồi · chớp mắt 3–5,5 giây một lần.
+- **Nhép miệng theo giọng**: khi câu `[thoại: …]` đang phát, nhân vật khớp vai người nói (ông → nam già / trung niên · bà → nữ già / trung niên · nữ → nữ trẻ · nam → nam trẻ · trẻ con → bé) tự mấp máy theo độ to giọng. Muốn một người im thì truyền `noi: 0`; muốn mấp máy theo lời kể thì `noi: dnMieng(t)`.
+- Ma đứng im: truyền `song: false` (bộ cảnh `maTham` đã làm sẵn) — không thở, không chớp, rợn hơn.
+
+**Gọi trong cảnh** (hàm ở `kenh.js`; trong `C({ ng: [...] })` thì x / y / s / o đều được là hàm `(t, u) => …`):
+- Đi vào / đi ra / đi ngang: `const d = dnDi(t, x0, x1, t0, t1, { y0, y1, s0, s1 })` → dùng `d.x` (và `d.y`, `d.s` nếu đi xa / lại gần máy), `dang: d.dang, phase: d.phase, flip: d.flip`. Trước t0 đứng ở x0, sau t1 đứng ở x1.
+- Đổi tay mượt: `Object.assign(o, dnTay(t, 1.2, 'buong', 'chi'))` → từ giây 1,2 tay buông giơ lên chỉ trong 0,6 giây (mọi dáng tay đứng; không áp cho chắp tay / lạy).
+- Quay đầu / quay người dần: `goc: dnQuay(t, 0.4, 'lung', 'thang')`.
+
+```js
+['TOI', (t) => dnDi(t, 300, 760, 0.2, 2.4).x, 900, 2.3, (t) => { const d = dnDi(t, 300, 760, 0.2, 2.4); return Object.assign({ dang: d.dang, phase: d.phase }, dnTay(t, 2.6, 'buong', 'cam')); }]
+```
