@@ -23,3 +23,4 @@ hoc-kenh/
 __pycache__/
 *.pyc
 *.log
+**/_remotion/

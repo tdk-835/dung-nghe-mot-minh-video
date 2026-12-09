@@ -49,7 +49,7 @@ window.veKhung = (i, t, u, p) => {
   ctx.save();
   if (c) { try { c.ve(t, u); } catch (e) { ctx.restore(); throw new Error('cảnh ' + (i + 1) + ': ' + e.message); } }
   ctx.restore(); nangToi(); vePhuDe(p);
-  return document.getElementById('c').toDataURL('image/jpeg', 0.9);
+  return window.DN_KHONG_ANH ? null : document.getElementById('c').toDataURL('image/jpeg', 0.9);   // Remotion tự chụp canvas, khỏi nén JPG
 };
 // (giãn dòng 1,28: chữ hoa tiếng Việt có dấu trên, dấu dòng dưới không chạm dòng trên)
 // veThumb(k): thumbnail k (window.THUMB[k] = { ve(), chu: ['DÒNG 1', 'DÒNG 2'] }) — chữ Oswald ngà, trái trên, bóng mềm

@@ -32,6 +32,7 @@ Câu sửa bất kỳ ("chương 2 dồn chậm quá", "đổi giọng bà", "c�
    - Python: `winget install --id Python.Python.3.13 -e --accept-source-agreements --accept-package-agreements`
    - ffmpeg: `winget install --id Gyan.FFmpeg -e --accept-source-agreements --accept-package-agreements`
    - Gói vẽ: trong thư mục này `npm install` rồi `npx playwright install chromium` (chỉ thiếu `trinh-duyet-ve` thì chỉ chạy lệnh sau).
+   - Máy dựng Remotion (mặc định cho `--chuong`): `cd cong-cu/remotion && npm install` — lần dựng đầu tự tải Chrome Headless Shell (~131 MB). Chưa cài thì `--chuong` tự dùng cách cũ.
    - Không có `winget` → bảo mở Microsoft Store cài "App Installer" rồi gõ lại `bắt đầu`.
 3. Cài xong chạy lại `kiem-may.ps1`. Lệnh mới chưa nhận trong cửa sổ này thì dùng đường đầy đủ trong `cau-hinh\may.json`. Báo "Máy đã sẵn sàng"; API key chưa đủ → "Gõ: thêm API key".
 
@@ -65,7 +66,7 @@ Từ đó mọi khâu (chủ đề, tiêu đề, thumbnail, giọng kể trong l
 - **Không ô nào tối dưới 25/255** (`--xem` tự báo). Phụ đề trắng đậm nền đen mờ ≤ 2 dòng, có tên người nói (bộ dựng tự vẽ). Nền gần như im.
 - **Soi trước khi báo**: `node cong-cu/soi_canh.js <chương>` (mỗi cảnh 4 thời điểm; `GIU=1` giữ ảnh to) — nhìn hết, sửa người lơ lửng, vật xuyên nhau, sương đè người, quầng sáng không có đèn, ma lộ rõ mặt. Thử nhanh một khung: `node cong-cu/ve_thu.js <dự án> <đoạn.js> <ra.jpg> [giây]`.
 - **Demo trước khi làm cả tập**: dựng `chuong-00` thành `demo-mo-dau.mp4` (hình + giọng + tiếng trầm ở cú giật) cho anh xem.
-- **Máy**: bộ dựng chạy GPU (Chromium D3D11); `DN_GPU=0` để tắt. Trong `canh.js` không đặt `ctx.filter` cho từng nét — vẽ vào lớp (`lkInto`) rồi lọc 1 lần (`lkBlit`), không thì chậm gấp chục lần.
+- **Máy**: `--chuong` dựng bằng **Remotion** (`cong-cu/remotion/dung.mjs`): nạp nguyên `khung.html` + `bo-canh.js` + `canh.js` (không viết lại cảnh), vẽ bằng card (ANGLE), 6 tab song song (`DN_LUONG=n`), nén bằng NVENC của card NVIDIA (`DN_NVENC=0` = nén CPU); `DN_MAY=cu` = cách cũ một tab Playwright. Đo ở chương mở đầu Bến Đò Cũ: 48 giây so với 93 giây, hình giống bản cũ (PSNR 49 dB). Mỗi tab vẽ một đoạn khung riêng nên cảnh **không được giữ trạng thái từ khung trước** — mọi thứ tính từ `t`. Cách cũ: GPU Chromium D3D11; `DN_GPU=0` để tắt. Trong `canh.js` không đặt `ctx.filter` cho từng nét — vẽ vào lớp (`lkInto`) rồi lọc 1 lần (`lkBlit`), không thì chậm gấp chục lần.
 
 ## 1 · Chủ đề — cùng bàn
 Đọc `kenh-cua-toi.md` (chưa có → làm Mục 0 trước) + `luat/VIET.md` mục "Chọn chủ đề". Đưa **đúng 3 gợi ý** đúng hướng ngách đã chốt (có công cụ hỏi chọn thì làm đủ 3 lựa chọn — người dùng vẫn gõ được chủ đề khác), mỗi cái: 1 câu chuyện gì + điều lạ · 1 câu **vì sao người xem bấm** (loại chuyện nào đang được xem nhiều, điều cấm / nghề âm / người thân…). Người dùng đã có chủ đề → nói 1 câu chủ đề đó mạnh ở đâu, yếu ở đâu, gợi ý 1 cách làm sắc hơn. Chờ chọn. Tạo dự án `ket-qua/<tên-ngắn-không-dấu>/`, ghi `chu-de.md` + `TIEN-DO.md`.

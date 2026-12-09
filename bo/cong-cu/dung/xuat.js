@@ -1,6 +1,7 @@
 // Dựng theo CHƯƠNG. Dự án = ket-qua/<tên>/ (bo-canh.js dùng chung · chuong-01/ … · tieng.json · thumb.js).
 //   node cong-cu/dung/xuat.js --xem   <thư mục chương>   → <chương>/to-xem.jpg (khung cuối mỗi cảnh)
 //   node cong-cu/dung/xuat.js --chuong <thư mục chương>   → <chương>/hinh.mp4 (hình 1920×1080 30 khung/giây, chưa có tiếng)
+//        (mặc định dựng bằng Remotion: cong-cu/remotion/dung.mjs — vẽ bằng card, nhiều luồng, nén NVENC · DN_MAY=cu = cách cũ, DN_NVENC=0 = nén bằng CPU)
 //   node cong-cu/dung/xuat.js --ghep  <thư mục dự án>     → <dự án>/video.mp4 (nối các chương + giọng + nhạc liền + tiếng đêm + tiếng động, −14 LUFS)
 //   node cong-cu/dung/xuat.js --thumb <thư mục dự án>     → <dự án>/thumb-1.jpg, thumb-2.jpg (1280×720) + thumb-dien-thoai.jpg
 // Cảnh i của chương bắt đầu ở đầu câu i (trừ khoảng [lặng] trước câu đó) và chạy tới đầu cảnh sau.
@@ -33,6 +34,9 @@ async function mo(duAn, canh) {   // mở trang khung, nạp bộ cảnh dùng c
 const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base64'));
 
 (async () => {
+  if (CHE === '--chuong' && process.env.DN_MAY !== 'cu' && fs.existsSync(path.join(GOC, 'cong-cu', 'remotion', 'node_modules', '@remotion', 'renderer'))) {   // máy dựng mặc định: Remotion + card đồ hoạ (DN_MAY=cu để dùng cách cũ)
+    const r = spawnSync(process.execPath, [path.join(GOC, 'cong-cu', 'remotion', 'dung.mjs'), DIR], { stdio: 'inherit', cwd: GOC }); process.exit(r.status ?? 1);
+  }
   if (CHE === '--thumb') {
     const { br, pg, loi } = await mo(DIR, path.join(DIR, 'thumb.js'));
     const n = await pg.evaluate(() => (window.THUMB || []).length); if (!n) throw new Error('thumb.js chưa khai window.THUMB');
@@ -68,7 +72,7 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
     for (let f = 0; f < N; f++) { const s = f / FPS; while (i + 1 < M.moc.length && s >= M.kt[i]) i++; const t = s - M.bd[i], u = Math.min(1, t / Math.max(0.1, M.kt[i] - M.bd[i]));
       ghi(await khung(i, t, u), path.join(FR, `f${String(f).padStart(5, '0')}.jpg`)); if (loi.length) throw new Error(loi.join(' | ')); if (f % 300 === 0) process.stdout.write(`  khung ${f}/${N}\r`); }
     await br.close();
-    ff(['-framerate', String(FPS), '-i', path.join(FR, 'f%05d.jpg'), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-t', M.d.toFixed(2), path.join(DIR, 'hinh.mp4')]);
+    ff(['-framerate', String(FPS), '-i', path.join(FR, 'f%05d.jpg'), ...(process.env.DN_NVENC === '0' ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20'] : ['-c:v', 'h264_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', '21', '-b:v', '10M']), '-pix_fmt', 'yuv420p', '-t', M.d.toFixed(2), path.join(DIR, 'hinh.mp4')]);
     fs.rmSync(FR, { recursive: true, force: true }); console.log(`→ ${path.basename(DIR)}/hinh.mp4 · ${M.d.toFixed(1)} giây · ${M.moc.length} cảnh · vẽ ${((Date.now() - t0) / 1000).toFixed(0)} giây`); return;
   }
   // --ghep: nối chương + trộn tiếng cả bài
