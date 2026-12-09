@@ -30,8 +30,8 @@ Giọng kể chậm có lặng ≈ **140 chữ / phút** → chương 4 phút �
 **Khung theo % độ dài:**
 | Vị trí | Việc |
 |---|---|
-| **Mở ≤ 5 %** | Vào thẳng chuyện (không chào, không xin đăng ký). Một chuyện "người ta hay kể / có lần xảy ra" + **báo trước kết cục xấu** ("chuyện này làm một người chết tức tưởi") + hứa ("lát nữa mới biết vì sao") |
-| **Chương 1** | Người, nơi, nỗi khổ đời thường + gieo luật / lời dặn + gieo **một dấu lạ** (tiếng, vật, mùi) — gọi thẳng "chi tiết này quan trọng" |
+| **Mở ≤ 5 %** | Vào thẳng **một sự việc đáng sợ có thật trong truyện** (cảnh, tiếng, câu ma nói) — hook bằng chính chuyện, không bằng lời nhử. Rồi chuyển êm về đầu truyện bằng một câu thời gian ("Nhân về làng vào đúng tuần người ta đóng cọc làm cầu."). **Không** báo trước kết cục, **không** hứa "lát nữa mới biết", **không** "muốn biết thì xem tiếp". |
+| **Chương 1** | Người, nơi, nỗi khổ đời thường + **vì sao chuyện xảy ra đúng lúc này** (biến cố mở màn) + gieo luật / lời dặn + gieo **một dấu lạ** (tiếng, vật, mùi) — gieo tự nhiên trong cảnh, không chỉ tay "chi tiết này quan trọng" |
 | **Các chương giữa** | Mỗi chương **lên một nấc** thang sợ: NGHE → THẤY một phần → CHẠM → NHẬP / đối đầu. Dấu lạ lặp ≥ 3 lần, to dần. **Thấy rõ ma lần đầu ở ~50-55 %** |
 | **~50 %** | **Cú lật 1** (người tưởng nạn nhân / người giúp hoá ra có lỗi; ma quen hoá ra đứng về phía mình) |
 | **"Yên giả"** | Có người xử lý → yên vài tháng (nhảy thời gian 1 câu) → ma quay lại dữ hơn |
@@ -40,12 +40,14 @@ Giọng kể chậm có lặng ≈ **140 chữ / phút** → chương 4 phút �
 | **Kết ≤ 5 %** | Giải mã đủ (ma tự kể / vật chứng), kẻ ác trả giá hoặc để ngỏ, **lời dặn cụ thể**, **vòng về chi tiết mở đầu**, 1 câu bài học đời ngắn; câu cuối lửng |
 
 **Giọng kể như người thật ngồi kể (giọng miền Bắc, ngôi thứ ba):**
-- Gọi nhân vật bằng tên hoặc "ông ấy, bà ấy, cô ấy, cậu ta, hắn"; từ đệm "nhé, đấy, cơ, mà, thế"; nói thẳng với người xem ("các bạn biết không?", "lạ không?") ~1 câu hỏi mỗi phút. Người kể không xưng "tôi" (trừ trong thoại hoặc khúc nhân vật tự kể).
+- Gọi nhân vật bằng tên hoặc "ông ấy, bà ấy, cô ấy, cậu ta, hắn"; từ đệm "nhé, đấy, cơ, mà, thế". **Không hỏi người xem** ("các bạn biết không?", "theo bạn…", "lạ không?") và **không nhử** ("lát nữa mới biết", "chưa phải lạ nhất đâu", "muốn biết thì xem"). Kể mạch lạc theo thời gian, như người kể say chuyện chứ không câu khách. Người kể không xưng "tôi" (trừ trong thoại hoặc khúc nhân vật tự kể).
+- **Nhân vật chính phải có giọng**: kể ngôi thứ ba nhưng nhân vật chính nói thoại riêng (hỏi, cãi, sợ, quyết) ở mọi chương — tối thiểu 1-2 dòng `[thoại: Tên]` mỗi chương, nhiều hơn ở chỗ căng. Không để người kể nói thay hết.
 - Câu dài nối liền rồi **chốt câu cụt** ("Im bặt." "Đúng thật."). Cứ 3-4 phút một chỗ thả lỏng 20-40 giây (một câu đùa nhẹ, hoặc giải thích một luật tâm linh / tục lệ dân gian) rồi "quay lại lúc đó…".
 - **Kể lồng giọng**: người kể chính dẫn, rồi cho nhân vật **tự kể** một khúc dài (xưng "con… chú", "tôi") — mở và đóng khúc đó bằng 1 câu khung của người kể. Ma nói câu ngắn, lặp, một nỗi oán cụ thể.
 - Mỗi cảnh sợ có **≥ 2 giác quan ngoài mắt** (mùi, lạnh, ướt, tiếng) + **so sánh đồ đời thường** ("lạnh như chà cục nước đá dọc sống lưng").
 - Mỗi lần sợ kèm **một cái giá ngoài đời** (mất việc, bị chửi, không ai tin) → nhân vật càng cô độc.
-- Rải 3-4 **lời hứa nhỏ** ("lát nữa mới biết", "chưa phải lạ nhất đâu") và trả hết trong video.
+- **Mọi tình tiết phải có lý do trong truyện**: ma muốn gì, vì sao đợi đến bây giờ, vì sao người này mà không phải người khác, vật chứng từ đâu ra. Viết xong dàn ý, tự trả lời từng câu "vì sao?" (ghi vào mục **Soát logic** của dàn ý) trước khi gửi duyệt.
+- **Twist phải đổi nghĩa những gì đã thấy**: mỗi cú lật làm người xem hiểu lại một dấu lạ / một lời dặn đã gieo, không phải thêm một người mới từ trên trời rơi xuống.
 
 **Chuyển chương & móc:**
 - Chuyển bằng **một câu nhảy thời gian** ("khoảng ba tháng sau"), **đổi người kể**, hoặc trong chỗ hẹp thì **đổi hướng nhìn** ("lúc này mới ngước lên").

@@ -3,7 +3,7 @@
 // nguoi(t, x, y, s, o) — (x, y) = giữa 2 bàn chân. s = 1 → người lớn cao 330 px · 1,8–2,4 toàn thân vừa khung · cận: s 5–8 (chân tràn khung)
 // Dùng qua dàn diễn viên: nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so', goc: '3q' }))  — xem API.md "Dàn diễn viên".
 // o.goc 'thang' | '3q' | 'nghieng' | 'lung' · o.mat binh|so|kinhHai|buon|nghi|gian|cuoi|nham · o.noi 0..1 · o.nhin [-1..1, -1..1]
-// o.tay buong|chapTay|om|cheMieng|cheMat|chi|gio|cam|tui|lacChuong · o.dang dung|di (+phase)|quy · o.bong trai|phai|tren|duoi · o.flip
+// o.tay buong|chapTay|om|cheMieng|cheMat|chi|gio|cam|cheo (+o.sao)|tui|lacChuong · o.dang dung|di (+phase)|quy · o.bong trai|phai|tren|duoi · o.flip
 // o.vat(x, y) vật ở tay phải màn hình · o.vatTrai(x, y) vật ở tay trái · o.nghieng rad (nghiêng đầu)
 
 const NV2 = { vien: '#1b1519', toi: 'rgba(14,10,24,0.38)', rim: 'rgba(178,202,236,0.85)', quang: 'rgba(80,58,74,0.45)' };
@@ -101,6 +101,7 @@ const NV2_TAY = {
   gio:       (i, sx, K) => [sx * (K.sw + 14), K.yVai - 44, 28],
   vuon:      (i, sx, K) => [sx * 12, K.yVai + 8, 98],
   cam:       (i, sx, K) => i === 1 ? [sx * 14, K.yNguc + 34, 30] : [sx * (K.sw + 4), K.yVai + 98, 3],
+  cheo:      (i, sx, K) => i === 1 ? [K.sw + 6, K.yHong + 4, 36] : [K.sw * 0.3, K.yNguc - 18, 62],   // chèo đò: tay PHẢI ở trên vắt chéo qua ngực, tay TRÁI ở dưới ngang hông, cả hai cùng nắm sào; sào vẽ bằng o.sao(tayTren, tayDuoi)
   tui:       (i, sx, K) => [sx * (K.sw - 4), K.yHong + 6, 4],
   lacChuong: (i, sx, K) => i === 1 ? [sx * (K.sw + 30), K.yVai - 62, 46] : [sx * 4, K.yNguc + 26, 30],
   diTay:     (i, sx, K) => { const f = -Math.cos(K.ph + i * Math.PI - 0.45), a = 0.3 * f, r = 90 - 9 * (0.5 + 0.5 * f);   // tay đung đưa ngược chân cùng bên, thả lỏng
@@ -268,6 +269,9 @@ function nguoi(t, x, y, s, o = {}) {
       if (i === 0 && o.vatTrai && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) o.vatTrai(cot[0], cot[1] + 8);
     }]);
   }
+  if (kieu === 'cheo' && o.sao) ve.push([lung || Math.abs(sn) > 0.7 ? -60 : -2,   // nhìn nghiêng / sau lưng: sào ở phía bên kia người → thân che sào
+    () => o.sao(coTay[0], coTay[1])]);   // sào nằm giữa thân và bàn tay
+  if (kieu === 'cheo' && o.sao && !lung && Math.abs(sn) > 0.7) ve.push([90, () => o.sao(coTay[0], coTay[1], coTay[1])]);   // nhìn nghiêng: sào đè lên bàn tay trái (tay dưới)
   if (chap) ve.push([lung ? -20 : 60, () => { const m = [(coTay[0][0] + coTay[1][0]) / 2, (coTay[0][1] + coTay[1][1]) / 2], p = new Path2D();   // hai bàn tay chắp, ngón hướng lên
     if (!lung && Math.abs(sn) > 0.8) {   // nhìn nghiêng = tay chắp chính diện xoay 90°: vẫn dựng đứng, ngón chĩa lên; thấy mu bàn tay gần (4 ngón khép), ngón cái phía ngực, đầu ngón tay kia ló ra trước
       const dr = Math.sign(sn) || 1; ctx.save(); ctx.translate(m[0], m[1]); ctx.scale(dr * 0.8, 0.8); ctx.rotate(0.3);
