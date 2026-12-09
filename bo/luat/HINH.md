@@ -25,6 +25,7 @@ Kênh này dùng `nguoi()` + `vai()` theo `do-nghe/NHAN-VAT.md` (không dùng `k
 
 ### Dáng (anh chốt 2026-12-10)
 - **Ngồi = chỉ `ngoiGhe`, luôn có ghế gỗ** (`gheGo` trước người + `gheGo(..., 'truoc')` sau người, xem `do-nghe/NHAN-VAT.md`). **Không dùng `ngoiBet`** (ngồi bệt duỗi chân). Ngồi cạnh giường thì đặt ghế trên sàn trước giường, chân chạm sàn, không đặt ghế lên mặt giường. Không để người ngồi giữa không khí.
+- Ngoại lệ: người ngồi bệt dưới đất / trên ván trong cảnh ướt lạnh, sợ hãi, kiệt sức (vd. ông Lực vừa lội sông lên) dùng **`ngoiXom` (ngồi bó gối)**, không đặt ghế giữa bến hoang.
 - Các dáng khác (đứng, đi, chạy, vái, quỳ, lạy, nằm) dùng bình thường.
 
 ## Đồ vật then chốt
