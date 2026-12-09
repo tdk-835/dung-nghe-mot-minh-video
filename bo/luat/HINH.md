@@ -22,3 +22,13 @@ Phụ đề tự vẽ ở đáy: chữ trắng đậm trên nền đen mờ, t�
 
 ## Nhân vật
 Kênh này dùng `nguoi()` + `vai()` theo `do-nghe/NHAN-VAT.md` (không dùng `kdNguoi`). Khai vai 1 lần trong `kenh/nhan-vat.js` rồi dùng lại → cùng một người ở mọi cảnh.
+
+### Dáng (anh chốt 2026-12-10)
+- **Ngồi = chỉ `ngoiGhe`, luôn có ghế gỗ** (`gheGo` trước người + `gheGo(..., 'truoc')` sau người, xem `do-nghe/NHAN-VAT.md`). **Không dùng `ngoiBet`** (ngồi bệt duỗi chân). Ngồi cạnh giường thì đặt ghế trên sàn trước giường, chân chạm sàn, không đặt ghế lên mặt giường. Không để người ngồi giữa không khí.
+- Các dáng khác (đứng, đi, chạy, vái, quỳ, lạy, nằm) dùng bình thường.
+
+## Đồ vật then chốt
+- Vật xuất hiện nhiều lần (vd. chiếc guốc) phải nhìn ra ngay là vật gì: vẽ góc chéo từ trên thấy rõ hình dạng (guốc: đế hình bàn chân, mũi tròn, eo thon, đế gỗ dày có gót kê, quai vải bản to vắt ngang). Tránh góc nghiêng thẳng làm vật thành hình hộp có quai xách.
+
+## Ma
+- Ma không bao giờ rõ mặt: luôn tóc xõa che kín mặt hoặc quay lưng/nhòe. Không dùng mặt nạ trắng lộ mắt miệng.
