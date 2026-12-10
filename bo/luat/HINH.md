@@ -4,7 +4,7 @@
 **Không ô nào tối dưới 25/255**: `--xem` tự đo, báo ⚠ thì phải sửa.
 
 ## 9 luật mỗi cảnh
-1. **Rợn mà KHÔNG u ám + MỘT nguồn sáng thật** (đèn dầu · đèn pin · trăng · nến) — đêm nhưng nhìn rõ nền, người, mặt; chủ thể sáng nhất khung. Không để mảng đen kịt lớn (anh thấy u ám là khó chịu). Bộ dựng tự nâng vùng tối (`DN_NANG` 0,85 trong `khung.html`, nền đêm sáng hơn trong `kenh.js`); chỉ cảnh lặng ngay trước cú hù mới được tối hẳn: `CANH[i].nang = 0.2`. Mỗi chuyện **một tông** (`tong: 'reu'` đêm quê, `'lam'` đêm lạnh, `'do'` hồi tưởng xấu).
+1. **MỘT nguồn sáng thật** (đèn dầu · đèn pin · trăng · nến) — đêm nhưng nhìn rõ nền, người, mặt; chủ thể sáng nhất khung. Không để mảng đen kịt lớn (anh thấy u ám là khó chịu). Bộ dựng tự nâng vùng tối (`DN_NANG` 0,85 trong `khung.html`, nền đêm sáng hơn trong `kenh.js`); chỉ cảnh lặng ngay trước cú hù mới được tối hẳn: `CANH[i].nang = 0.2`. Mỗi chuyện **một tông** (`tong: 'reu'` đêm quê, `'lam'` đêm lạnh, `'do'` hồi tưởng xấu).
 2. **Người sợ theo lời**: câu bình thường → `mat: 'binh'` (tái, lo); có điềm → `'so'`; câu đáng sợ nhất → `'kinhHai'`. Đổi tay + dáng theo câu: ôm ngực, bịt miệng, lùi lại giơ tay, co rúm, ngoái nhìn. Không ai đứng như hình dán.
 3. **Ánh đèn trên người** (`bong`): đèn ở phía nào thì `bong` phía đó; đèn cầm thấp → `'duoi'` (mặt sáng từ cằm lên — rợn nhất). Có tường thì in **bóng người lên tường** (`kdBongTuong`), to hơn người.
 4. **Ma GỢI trước, hiện sau**: tiếng → một PHẦN (khe cửa, bóng nước, sau chấn song, mờ trong sương, chập chờn) → hiện rõ nhiều nhất 1-3 giây đúng câu đáng sợ → biến. Không bao giờ cho ma đứng rõ giữa cảnh ở lần đầu.
@@ -23,8 +23,17 @@ Phụ đề tự vẽ ở đáy: chữ trắng đậm trên nền đen mờ, t�
 ## Nhân vật
 Kênh này dùng `nguoi()` + `vai()` theo `do-nghe/NHAN-VAT.md` (không dùng `kdNguoi`). Khai vai 1 lần trong `kenh/nhan-vat.js` rồi dùng lại → cùng một người ở mọi cảnh.
 
-### Độ sáng (anh chốt 2026-12-10)
-- **Cảnh sáng, bật tông (màu đậm, tươi); nhân vật giữ vẻ u ám** nhưng đọc rõ mặt. Không để cảnh tối, xám xịt. Bộ vẽ đã tự làm (`do-nghe/kenh.js`, mục ĐỘ SÁNG KÊNH): nền sáng hơn, `tong` sáng lên, màu bão hoà thêm (`xam` âm), đèn phụ nhẹ theo từng người (`nguoiSang` 0.3, tắt bằng `{ nguoiSang: false }`). Rợn đến từ chuyện, tiếng, ma — không từ bóng tối.
+### Bảng màu kênh (anh chốt 2026-12-10, thay luật "cảnh sáng, bật tông" cũ)
+- Số đo chuẩn ở `luat/BANG-MAU.json`. Bộ dựng tự chỉnh màu mỗi khung (`do-nghe/bang-mau.js`, gọi trong `khung.html`): độ sáng trung bình ≈ 0,28, độ bão hoà ≈ 0,35, vùng tối sâu; không đỏ tươi, không trắng tinh trong video.
+- **Mỗi cảnh một tông**, đặt bằng `CANH[i].tong` (hoặc `window.TONG_CHUONG` cho cả chương; cảnh `C()` tự đoán):
+  | Tông | Dùng khi |
+  |---|---|
+  | `lanh_toi` (mặc định) | ngoài trời ban đêm: sông, đường, cầu, cánh đồng |
+  | `trung_tinh` | trong nhà ban đêm, cảnh kết |
+  | `lanh_sang` | nơi có đèn / ban ngày |
+  | `sepia` | hồi tưởng, kỷ niệm |
+  | `do_tram` | ma đang có mặt hoặc đang tác động; cảnh hook. Khoảng 30 % thời lượng |
+- Ảnh bìa theo mục `anh_bia` của bảng: nền đen 60–65 %, đỏ tươi 2–7 %, trắng lạnh 2–5 %; nhân vật nửa trái, chữ nửa phải, 2–3 dòng × 1–2 từ, dòng 1 trắng lạnh `#DDE5E9`, dòng 2 đỏ `#C01E24`.
 
 ### Góc nhìn (anh chốt 2026-12-10)
 - **Chọn góc theo bảng "Góc nhân vật" trong `luat/MAY-QUAY.md`**: 3/4 trước là góc mặc định của người sống; chính diện để dành cho ma / thứ bất thường; sau lưng khi sắp phát hiện; nghiêng khi đối mặt hoặc đi ngang. Chèo đò không dùng 3/4.

@@ -1,0 +1,50 @@
+{
+  "meta": { "ten": "Bang mau truyen ma (anh chot 2026-12-10)", "phien_ban": "1.0", "ngay": "2026-12-10",
+    "ghi_chu": "Moi ma mau la so do thuc (trung vi o 11x11 px tren khung 960x540). Video: 98 khung cach nhau 10 giay + 24 canh lay diem. Anh bia: 10 anh 640x360." },
+  "nguong": {
+    "video": { "do_sang_trung_binh": 0.28, "do_bao_hoa_trung_binh": 0.35,
+      "ti_le_dien_tich_phan_tram": { "den": 38.3, "do_tram": 18.2, "xam_toi": 11.4, "xanh_den": 10.8, "xam_sang": 8.9, "nau": 6.6, "trang": 3.1, "xanh_lam_xam": 2.4, "do_tuoi": 0.0 },
+      "ti_le_thoi_luong_tong_do_tram": 0.31, "cam_do_tuoi": true, "cam_trang_tinh": true },
+    "anh_bia": { "den_nen_phan_tram": [60, 65], "do_tuoi_phan_tram": [2, 7], "trang_phan_tram": [2, 5], "mau_am_toi_da_phan_tram": 1 }
+  },
+  "tong_canh": {
+    "lanh_sang": { "dung_khi": "noi cong cong co den: benh vien, trong xe, van phong", "mau_trung_binh_khung": "#656D71", "do_sang": 0.45, "do_bao_hoa": 0.22, "da": "#B2BDC2", "kieu": "mau_rieng" },
+    "lanh_toi": { "dung_khi": "ngoai troi ban dem: duong, cau, canh dong", "mau_trung_binh_khung": "#3A434A", "do_sang": 0.29, "do_bao_hoa": 0.32, "da": "#B2BDC2", "da_trong_bong": "#7F868F", "kieu": "mau_rieng" },
+    "trung_tinh": { "dung_khi": "trong nha ban dem, canh ket", "mau_trung_binh_khung": "#363737", "do_sang": 0.24, "do_bao_hoa": 0.26, "da": "#D6D9D4", "da_vung_sang": "#EEEEE6", "kieu": "mau_rieng" },
+    "sepia": { "dung_khi": "hoi tuong, ky uc", "mau_trung_binh_khung": "#342D21", "do_sang": 0.21, "do_bao_hoa": 0.42, "da": "#B8B19C", "da_tre_con": "#B1AB98", "kieu": "mot_mau",
+      "dai_mau_toi_den_sang": ["#3A3324", "#514332", "#615340", "#8C816F", "#9E907B", "#B8B19C"] },
+    "do_tram": { "dung_khi": "ma dang co mat hoac dang tac dong; canh hook", "mau_trung_binh_khung": "#392423", "mau_trung_binh_khung_2": "#462B2A", "do_sang": [0.23, 0.28], "do_bao_hoa": [0.46, 0.48], "da": "#B26C67", "da_vung_khuat": "#774845", "kieu": "mot_mau",
+      "dai_mau_toi_den_sang": ["#1D0B0D", "#442520", "#613A3A", "#774845", "#814F4D", "#B26C67"] }
+  },
+  "nhan_vat": {
+    "ghi_chu": "Ma mau trong tong lanh. Canh 'mot_mau' (sepia, do_tram) thi anh xa theo do sang vao dai_mau cua tong do.",
+    "da_goc": "#B2BDC2", "da_dao_dong": ["#A3B0B6", "#B7BBBE"],
+    "vai": {
+      "nhan_vat_chinh": { "ao": "#58626F", "toc": "#1E2128", "quan": "#141B20" },
+      "ban_dong_hanh_tre": { "ao": "#303D58", "toc": "#514034", "quan": "#141B20" },
+      "nguoi_co_uy": { "ao": "#5E6366", "toc": "#798286" },
+      "nguoi_sap_mat": { "ao": "#443E38", "toc": "#798286", "quan": "#3A3324", "ao_benh_nhan": "#859CAE" },
+      "me": { "ao": "#43405A", "toc": "#090D11", "quan": "#403C3A" },
+      "chu_bac_trong_nha": { "ao": "#4E5746" },
+      "hang_xom_co_bi_mat": { "ao": "#2B3F44" },
+      "dong_phuc_trang": { "ao": "#828C95" },
+      "ma": { "than": "#3B2427", "toc": "#030100", "tay": "#6C4747", "bong_den_dac": "#010507" }
+    },
+    "ao_trong_sepia": ["#594734", "#5A5337", "#7D6B45"]
+  },
+  "boi_canh": {
+    "benh_vien": { "tuong": "#515E65", "san": "#313E46" },
+    "trong_xe": { "vach": "#6E797F", "ghe": "#1D252F", "chan_goi": ["#C5CDD2", "#CED7DB"] },
+    "ngoai_troi_dem": { "troi": ["#121C25", "#303B46"], "mat_duong": "#172025", "lan_can_rao": "#29343D" },
+    "lang_que": { "tuong_nha": ["#5D5B50", "#6A6758"], "mai_ngoi": "#3A3131", "song_cong": "#1B2129" },
+    "trong_nha": { "tuong": "#57554D", "tu_tho": "#212325", "vai_trang": "#DEDCD4" },
+    "hoi_tuong": { "troi": "#9E907B", "tuong": "#615340", "duong_dat": "#514332" }
+  },
+  "dao_cu": { "than_xe_trang": "#ACB9C1", "do_da_rut_mau": ["#8A4A44", "#8C4D44", "#8F4C47"], "vang_ma": "#AD925B", "bat_xanh": "#466085", "nut_do_man_hinh": "#E2463C" },
+  "anh_bia": {
+    "den_nen": "#060A0F", "xanh_den": "#232A33", "xam_toi": "#484A4B", "xam_sang": "#969CA0", "do_tuoi": "#C01E24", "do_tuoi_dao_dong": ["#AB161D", "#E42E36"],
+    "trang_lanh": "#DDE5E9", "do_tram": "#41151A",
+    "chu": { "dong_1": "#DDE5E9", "dong_2": "#C01E24", "vien": "#000000" },
+    "bo_cuc": { "nhan_vat": "nua_trai", "chu": "nua_phai", "so_dong": [2, 3], "so_tu_moi_dong": [1, 2] }
+  }
+}
