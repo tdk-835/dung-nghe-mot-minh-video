@@ -89,7 +89,15 @@ Lần lượt từng chương 1 → N, mỗi chương xong thì ghi `TIEN-DO.md`
 1. **Lời**: `<dự án>/chuong-0N/loi.md` theo `luat/VIET.md` và đúng dàn ý đã duyệt (1 dòng = 1 câu = 1 cảnh; thoại `[thoại: bà] …`; `[lặng 3]` trước câu sợ nhất của chương; số viết bằng chữ). Không dừng hỏi.
 2. **Giọng**: `python cong-cu/doc_giong.py <dự án>/chuong-0N` (GenMax; bảo trì thì chờ rồi chạy lại). Báo dài bao nhiêu.
 3. **Hình**: `<dự án>/chuong-0N/canh.js` theo `luat/MAY-QUAY.md` + `luat/HINH.md` + `do-nghe/API.md` — dùng lại `bo-canh.js`, mỗi cảnh 1 nguồn sáng, ma gợi trước hiện sau, mỗi chương ≥ 1 cận mặt, **nhân vật cử động theo lời** (đi vào / ra, đổi tay, quay đầu — `NHAN-VAT.md` mục "Cử động"; thở, chớp, nhép miệng theo thoại là tự có). `node cong-cu/dung/xuat.js --xem <dự án>/chuong-0N` → nhìn `to-xem.jpg` 1 lần, sửa chỗ hỏng (sai lời, tối hết khung, vật lơ lửng, ma lộ sớm), chạy `--xem` lại và **nhìn lại** (không báo "chưa xem lại"). Rồi `soi_canh.js` chương đó, soi che khuất người + đồ.
+   **SOÁT LỖI BẮT BUỘC — không có ngoại lệ, chưa qua thì KHÔNG được dựng video chương đó:**
+   a. `node cong-cu/soat_loi.js <dự án>/chuong-0N` → máy bắt: góc 3/4, chèo sai kiểu, đầu bị cắt, người lòi khung, sai tỉ lệ, lỗi chạy mã. Còn lỗi (thoát mã 1) thì sửa `canh.js` rồi chạy lại tới khi sạch.
+   b. Mở `<chương>/soat-nguoi.jpg` (ảnh phóng to từng người, từng cảnh) và soi BẰNG MẮT từng ô theo bảng "Lỗi anh từng bắt" trong `luat/HINH.md` (lơ lửng, tay thừa / nét thừa, vật che sai lớp, thấy dưới nước, đổi tay khi đổi hướng, ngồi trên đò…). Ô nào nghi thì cắt ảnh to hơn để xem. Sửa xong chạy lại a + b.
+   c. Ghi vào `TIEN-DO.md`: số khung đã soát, số ô đã mở bằng mắt, lỗi đã sửa. Không báo "sạch" khi chưa mở hết các ô.
+   d. Qua a-b-c thì dựng ngay video chương đó (`xuat.js --chuong`) và GỬI ANH video chương để anh xem lần cuối. Anh duyệt hết các chương mới `--ghep`.
+   e. Anh bắt được lỗi mới → thêm ngay một dòng vào bảng "Lỗi anh từng bắt" (và vào `soat_loi.js` nếu máy đo được), để lần sau tự bắt.
 4. Xong chương cuối mới **DỪNG (lần dừng 2)**: in 3-5 dòng tóm tắt chuyện (mở · 2 cú lật · kết) + danh sách ảnh `<dự án>/chuong-0N/to-xem.jpg` của mọi chương, rồi: "Mở các ảnh trên để xem toàn bộ cảnh. Ổn thì gõ: dựng video. Muốn sửa chương / cảnh nào thì nói." Sửa xong chạy lại đúng chương đó (`--xem`), không làm lại chương khác.
+
+> Sửa mã `.js`: KHÔNG chèn chú thích `//` vào giữa một dòng mã (nó nuốt phần mã phía sau). Chú thích đặt ở cuối dòng hoặc dòng riêng; sửa xong luôn `node --check`.
 
 ## 6 · `dựng video`
 1. Viết `<dự án>/tieng.json` theo `luat/TIENG.md` (3-5 tiếng / chương, có `chuong`; 1 tiếng hù `"hu": true` ở đỉnh mỗi chương có cú hù) → `python cong-cu/tieng_dong.py <dự án>`. Muốn nhạc căng hơn: ghi `<dự án>/nhac.json` = `{"bai": "cang"}`.

@@ -44,6 +44,9 @@ Kênh này dùng `nguoi()` + `vai()` theo `do-nghe/NHAN-VAT.md` (không dùng `k
 - **Góc chèo: nghiêng (`nghieng`, có thể `flip`), chính diện (`thang`), sau lưng (`lung`)**. Không có góc 3/4.
 - Sào **cắt ở mặt nước**, không bao giờ thấy sào dưới nước.
 
+## Soát lỗi bắt buộc (anh chốt 2026-12-10)
+Mọi chương, trước khi dựng video: chạy `node cong-cu/soat_loi.js <chương>` tới khi máy không bắt lỗi nào, rồi soi bằng mắt HẾT các ô trong `soat-nguoi.jpg` theo bảng dưới. Chưa qua thì không dựng. Qua rồi dựng video chương đó và gửi anh xem lần cuối. Lỗi mới anh bắt → thêm vào bảng dưới ngay.
+
 ## Lỗi anh từng bắt — soát từng cảnh trước khi gửi
 | Lỗi | Soát thế nào |
 |---|---|

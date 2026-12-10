@@ -22,7 +22,8 @@ Quy trình chung mới (25-35 phút, móc mở đầu, mỗi người một gi�
 2. **Nhân vật**: vẽ người bằng `nguoi()` + `vai()` theo `bo/do-nghe/NHAN-VAT.md`. Không dùng `kdNguoi`. Ánh sáng, ma, nơi chốn, máy quay xem `bo/do-nghe/API.md`. Không đọc mã `.js` trong `do-nghe/` trừ khi đang sửa chính bộ vẽ.
 3. **Không thêm quảng cáo** hay lời mời cộng đồng nào vào video hoặc `dang-youtube.md`. Gói gốc có một bước như vậy, đã gỡ.
 4. **Ghi công nhạc** trong `dang-youtube.md` đúng theo `bo/nhac/GHI-CONG.txt` (Kevin MacLeod, CC BY 4.0).
-5. Mỗi khâu nói ngắn "làm gì + vì sao", đưa lựa chọn, chờ anh quyết. Sau khi anh duyệt dàn ý thì làm liền các chương, chỉ dừng một lần cho anh xem ảnh toàn bộ cảnh.
+5. **Soát lỗi hình bắt buộc** trước khi dựng mỗi chương: `node cong-cu/soat_loi.js <chương>` sạch + soi bằng mắt hết `soat-nguoi.jpg` theo bảng "Lỗi anh từng bắt" (`bo/luat/HINH.md`); rồi dựng video chương đó, gửi anh xem lần cuối. Xem `bo/CLAUDE.md` khâu 5.3.
+6. Mỗi khâu nói ngắn "làm gì + vì sao", đưa lựa chọn, chờ anh quyết. Sau khi anh duyệt dàn ý thì làm liền các chương, chỉ dừng một lần cho anh xem ảnh toàn bộ cảnh.
 
 ## Tiền, key, đăng tải — hỏi trước
 - **Credit**: hỏi anh trước mỗi lần tiêu credit, nói rõ tốn bao nhiêu (`python cong-cu/uoc.py <phút>`). Các lệnh tiêu credit: đọc giọng GenMax (`doc_giong.py`) và mọi công cụ AI vẽ / làm video.
