@@ -1,7 +1,7 @@
 # NHÂN VẬT CỦA KÊNH — cách gọi (đọc tờ này, KHÔNG đọc mã `nguoi-kenh.js`)
 
 Kênh "Đừng Nghe Một Mình" dùng **`nguoi()` + dàn diễn viên `vai()`**, không dùng `kdNguoi` (đầu tròn, bản gói cũ).
-18 vai × 14 dáng × 4 góc (chính diện, 3/4, nghiêng, sau lưng) đã soát. Kênh dùng chủ yếu 3 góc chính diện / nghiêng / sau lưng; góc 3/4 giữ trong bộ vẽ, chỉ dùng khi anh yêu cầu. Bảng duyệt: `<thư mục kênh>/kenh/bang-nhan-vat/`.
+18 vai × 14 dáng × 4 góc (chính diện, 3/4, nghiêng, sau lưng) đã soát. Góc mặc định là 3/4; chọn góc theo bảng "Góc nhân vật" trong `luat/MAY-QUAY.md` (chính diện để dành cho ma / thứ bất thường). Bảng duyệt: `<thư mục kênh>/kenh/bang-nhan-vat/`.
 
 ## Gọi một nhân vật
 ```js
@@ -27,7 +27,7 @@ nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so', goc: 'nghieng', dang: 'di', 
 | `NONG_DAN` | người làm ruộng | nón lá, chân trần |
 
 ## Tuỳ chọn hay dùng (`vai(ma, { … })`)
-- `goc`: `'thang'` · `'3q'` (3/4, chỉ khi anh yêu cầu) · `'nghieng'` · `'lung'` · hoặc số radian (0 = thẳng, π/2 = nghiêng, π = lưng) cho máy xoay dần. `flip: true` = quay sang trái.
+- `goc`: `'thang'` · `'3q'` (3/4 — góc mặc định) · `'nghieng'` · `'lung'` · hoặc số radian (0 = thẳng, π/2 = nghiêng, π = lưng) cho máy xoay dần. `flip: true` = quay sang trái.
 - `dang` (14 dáng): `dung` · `di` (+`phase`) · `chay` (+`phase`) · `vaiDung` (vái đứng, tay chắp) · `ngoiGhe` · `ngoiBet` · `ngoiXom` (ôm gối) · `quy` (ngồi trên gót) · `quyKhan` (quỳ chắp tay khấn) · `quyLay` (lạy sát đất; `lay: 0..1` để diễn từ chắp tay tới cúi hẳn) · `quyThang` · `quyMotGoi` · `ngoiThien` · `nam` (nằm ngửa; `namCo` = nằm co).
 - `mat`: `binh` · `so` · `kinhHai` · `buon` · `nghi` · `gian` · `cuoi` · `nham` · `noi: 0..1` (miệng mở khi nói) · `nhin: [x, y]` (−1..1) · `nghieng` (rad, nghiêng đầu) · `nuocMat: true`.
 - `tay` (đứng / đi): `buong` · `chapTay` · `om` · `cheMieng` · `cheMat` · `chi` · `gio` · `vuon` · `cam` · `cheo` · `tui` · `lacChuong`. **`cheo`** = chèo đò (tay phải trên vắt ngực, tay trái dưới bị sào che; chỉ góc `nghieng` (± `flip`) và `lung`); sào vẽ qua `o.sao` — chép `bo/mau/cheo-sao.js` vào `bo-canh.js` là tự có. Dáng ngồi / quỳ / lạy tự chọn tay riêng — đừng truyền `tay` cho các dáng đó.

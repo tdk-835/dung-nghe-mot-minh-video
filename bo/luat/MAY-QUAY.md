@@ -11,6 +11,19 @@
 - Mỗi bối cảnh 4 góc cố định: Wide (cao, như camera giám sát) · Side 90° (người đi ngang khung) · TopDown (nhìn thẳng xuống) · qua vai / qua khe cửa.
 - Câu so sánh, ví von KHÔNG vẽ. Cận chỉ cho manh mối / đồ vật chính, ≤ ~6 lần / chương.
 - Máy ngang tầm mắt, người cao 1/2–2/3 khung. Không người nào đè lên người khác.
+## Góc nhân vật (anh chốt 2026-12-10) — chọn góc theo việc cảnh cần
+| Góc | Dùng khi | Ghi chú |
+|---|---|---|
+| **3/4 trước** (`goc: '3q'`) | **Góc mặc định**: thoại, kể chuyện thường, cảm xúc nhân vật | Khoảng 60–70 % thời lượng. Người sống gần như luôn ở góc này |
+| **3/4 cận mặt** (`'3q'`, khung cận) | Nhân vật bắt đầu nghi, sợ; mắt liếc sang một bên (`nhin`) | Cận theo luật "Cắt & nhịp": cắt thẳng sang, không zoom |
+| **Chính diện thẳng** (`'thang'`) | **Để dành cho thứ không bình thường**: ma, mặt trong gương / nước, người lạ mặt tái, bóng đi thẳng tới máy | Vì người sống luôn ở 3/4 nên một mặt nhìn thẳng vào máy lập tức thấy sai. Mỗi tập chỉ 2–3 cú hù dùng góc này; KHÔNG dùng cho thoại thường |
+| **Sau lưng / 3/4 sau** (`'lung'`, hoặc số khoảng `2.3`) | Đặt người xem đứng sau nhân vật lúc sắp thấy điều gì; lúc nhân vật yếu thế | Cảnh qua vai: người quay lưng ở tiền cảnh che bớt khung, người kia quay mặt ở hậu cảnh |
+| **Nghiêng hẳn** (`'nghieng'`) | Hai người đối mặt nhau; người đi ngang màn hình; khoảnh khắc khép kín | Đi bộ ngang luôn nghiêng |
+| **Toàn cảnh rộng** | Mở chương, đổi nơi, cảm giác trống trải; người nhỏ hoặc vắng | |
+- Mở truyện bằng sau lưng rồi cắt sang cận mặt (ví dụ: nhân vật quay lưng nhìn mặt nước, rồi cắt cận bóng mặt dưới nước).
+- Góc cao nhìn xuống chỉ dùng lúc nhân vật bất lực, không dùng tràn lan.
+- Cao trào có thể trộn ba góc trong một khung: người 3/4 phản ứng, người quay lưng che tiền cảnh, ma chính diện.
+- Ngoại lệ đã chốt: **chèo đò** chỉ nghiêng / chính diện / sau lưng (dáng chèo khoá, không 3/4).
 ## Che khuất
 - Gần máy che xa: người, chân, đồ. Không nhìn "xuyên" vật gần.
 - Chỗ chạm đất thấp hơn trong khung = gần máy hơn → vẽ sau, đè lên vật xa.

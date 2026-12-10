@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   // 1) soát mã
   const ma = fs.readFileSync(path.join(CH, 'canh.js'), 'utf8').split(/\r?\n/);
   ma.forEach((d, k) => { const n = `canh.js dòng ${k + 1}`;
-    if (/goc\s*:\s*['"]3q['"]/.test(d)) canhBao.push(`${n} · dùng góc 3/4 (kênh dùng 3 góc chính — giữ chỉ khi anh yêu cầu)`);
+    if (/goc\s*:\s*['"]thang['"]/.test(d) && !/tay\s*:\s*['"]cheo/.test(d) && !/VAI_MA\.THAM|VAI_MA\.MA|['\x22]MA_/.test(d)) canhBao.push(`${n} · người ở góc chính diện — chính diện để dành cho ma / thứ bất thường, người sống dùng 3/4 (MAY-QUAY.md)`);
     if (/tay\s*:\s*['"]cam['"]/.test(d) && /vat\s*:\s*[^,}]*(cheo|Cheo|maiCheo)/.test(d)) loi.push(`${n} · chèo bằng tay 'cam' + mái chèo (phải dùng tay: 'cheo')`); });
   // 2) vẽ + đo
   const moc = JSON.parse(fs.readFileSync(path.join(CH, 'giong', 'moc.json'), 'utf8'));

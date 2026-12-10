@@ -2,7 +2,7 @@
 // NHÂN VẬT 2D CỦA KÊNH — dáng người thật (không đầu tròn), phẳng, nét mảnh đều, bóng cứng 2 tông, da tái, viền sáng lạnh ở tóc.
 // nguoi(t, x, y, s, o) — (x, y) = giữa 2 bàn chân. s = 1 → người lớn cao 330 px · 1,8–2,4 toàn thân vừa khung · cận: s 5–8 (chân tràn khung)
 // Dùng qua dàn diễn viên: nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so', goc: 'thang' }))  — xem API.md "Dàn diễn viên".
-// o.goc 'thang' | '3q' | 'nghieng' | 'lung' (kênh dùng chủ yếu 3 góc chính diện / nghiêng / sau lưng; góc 3/4 vẫn còn trong bộ vẽ, chỉ dùng khi anh yêu cầu) · o.mat binh|so|kinhHai|buon|nghi|gian|cuoi|nham · o.noi 0..1 · o.nhin [-1..1, -1..1]
+// o.goc 'thang' | '3q' | 'nghieng' | 'lung' (góc mặc định là 3/4; chọn góc theo bảng "Góc nhân vật" trong luat/MAY-QUAY.md) · o.mat binh|so|kinhHai|buon|nghi|gian|cuoi|nham · o.noi 0..1 · o.nhin [-1..1, -1..1]
 // o.tay buong|chapTay|om|cheMieng|cheMat|chi|gio|cam|cheo (+o.sao)|tui|lacChuong · o.dang dung|di (+phase)|quy · o.bong trai|phai|tren|duoi · o.flip
 // o.vat(x, y) vật ở tay phải màn hình · o.vatTrai(x, y) vật ở tay trái · o.nghieng rad (nghiêng đầu)
 
@@ -139,9 +139,9 @@ function _tayNV2(kieu, o, i, sx, K) { const f = (kk) => (NV2_TAY[kk] || NV2_TAY.
 
 function nguoi(t, x, y, s, o = {}) {
   o = _songNV2(t, x, o);
-  const T = NV2_TUOI[o.tuoi || 'tre'], nu = o.gioi === 'nu', goc0 = o.goc ?? 'thang', L0 = _L2(o.bong), may = o.may || 'ngang';
+  const T = NV2_TUOI[o.tuoi || 'tre'], nu = o.gioi === 'nu', goc0 = o.goc ?? '3q', L0 = _L2(o.bong), may = o.may || 'ngang';
   const dangG = o.dang || 'dung', nam = dangG === 'nam' || dangG === 'namCo', dang = dangG === 'namCo' ? 'ngoiXom' : dangG === 'nam' ? 'dung' : dangG;
-  const goc = goc0;   // góc 3/4 ('3q') vẫn vẽ được; kênh dùng chủ yếu 3 góc chính diện / nghiêng / sau lưng; góc 3/4 vẫn còn trong bộ vẽ, chỉ dùng khi anh yêu cầu
+  const goc = goc0;   // góc mặc định là 3/4; chọn góc theo bảng "Góc nhân vật" trong luat/MAY-QUAY.md
   let D = NV2_DANG[dang] || NV2_DANG.dung;
   const layDong = dang === 'quyLay' || dang === 'quyKhan';
   if (layDong) {   // LẠY (khể thủ): quỳ ngồi gót → chắp tay ngang trán → cúi, lưng cong tròn, trán chạm sàn trước gối, 2 tay úp sàn 2 bên đầu, ngón hướng trước

@@ -116,7 +116,7 @@ function dnMieng(t) {   // độ mở miệng 0..1 theo giọng đọc ở thờ
 function dnDi(t, x0, x1, t0, t1, o = {}) {
   const k = Math.max(0, Math.min(1, (t - t0) / Math.max(0.1, t1 - t0))), e = k * k * (3 - 2 * k), di = t > t0 && t < t1, x = x0 + (x1 - x0) * e;
   const y = o.y0 != null ? o.y0 + ((o.y1 ?? o.y0) - o.y0) * e : undefined, s = o.s0 != null ? o.s0 + ((o.s1 ?? o.s0) - o.s0) * e : undefined;
-  return { x, y, s, k: e, dang: di ? 'di' : 'dung', phase: t * 6.5, flip: x1 < x0, goc: di ? (o.goc ?? 'nghieng') : (o.gocDung ?? o.goc ?? 'thang') };   // mặc định 3 góc chính; truyền goc: '3q' nếu anh muốn 3/4
+  return { x, y, s, k: e, dang: di ? 'di' : 'dung', phase: t * 6.5, flip: x1 < x0, goc: di ? (o.goc ?? 'nghieng') : (o.gocDung ?? o.goc ?? '3q') };   // đứng: 3/4 (góc mặc định), đi: nghiêng
 }
 // Đổi tay mượt: Object.assign(o, dnTay(t, 1.2, 'buong', 'chi'))  → từ giây 1,2 tay buông giơ lên chỉ trong 0,6 giây
 function dnTay(t, t0, tu, den, dai = 0.6) { const k = Math.max(0, Math.min(1, (t - t0) / dai)); return k >= 1 ? { tay: den } : { tay: den, tayTu: tu, tayK: k }; }
