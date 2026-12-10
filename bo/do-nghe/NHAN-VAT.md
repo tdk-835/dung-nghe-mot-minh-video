@@ -44,6 +44,12 @@ gheGo(x, y, s, goc, undefined, h, 'truoc');      // 2. hai chân ghế gần má
 ```
 Ghế đẩu không tựa (cố ý). Thiếu lượt 2 thì nhìn từ sau người như ngồi lơ lửng trước ghế.
 
+## Màu theo bảng màu kênh (bắt buộc, `luat/BANG-MAU.json`)
+- Da mọi vai `#B2BDC2` (sẵn trong `DAN_GOC`). Không dùng `da: 'sang'/'tai'…` cũ.
+- Kiểu vai → màu áo: nhân vật chính `#58626F` (`THANH_NIEN_NAM`) · bạn đồng hành trẻ `#303D58` (`THANH_NIEN_NU`, trẻ con) · người có uy `#5E6366` (`TRUNG_NIEN_NAM`, `THAY_CUNG_GIA`) · người sắp mất `#443E38` (`ONG_GIA`) · mẹ `#43405A` (`TRUNG_NIEN_NU`) · hàng xóm có bí mật `#2B3F44` (`BA_GIA`) · chú bác `#4E5746` (`NONG_DAN`) · đồng phục `#828C95` (`THIEU_NIEN_NAM`, `BAC_SI`) · tu sĩ nâu sepia · áo đỏ (bà đồng, gấu thầy pháp) `#8A4A44`.
+- Truyện mới đổi vai sang kiểu khác (ví dụ ông già là người có uy) thì đè màu trong `kenh/nhan-vat.js`, chỉ lấy màu trong bảng.
+- Ma: thân `#3B2427`, tóc `#030100`, tay `#6C4747`, không áo trắng sáng, không lọc trắng xám.
+
 ## Luật đã chốt — không đổi
 - **Tay chắp** (vái, khấn, tu sĩ): dáng đã duyệt, không sửa. Khi chắp tay thì không cầm vật — bộ vẽ tự bỏ `vat`.
 - Nằm: không cầm vật, tay buông. Nhìn từ `lung` vẫn thấy nghiêng mặt (cố ý). `nam` + `thang` = nhìn từ trên xuống.

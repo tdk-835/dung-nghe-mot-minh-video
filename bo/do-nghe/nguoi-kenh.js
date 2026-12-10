@@ -7,7 +7,7 @@
 // o.vat(x, y) vật ở tay phải màn hình · o.vatTrai(x, y) vật ở tay trái · o.nghieng rad (nghiêng đầu)
 
 const NV2 = { vien: '#1b1519', toi: 'rgba(14,10,24,0.38)', rim: 'rgba(178,202,236,0.85)', quang: 'rgba(80,58,74,0.45)' };
-const NV2_DA = { sang: '#d8c0a8', tai: '#c9b19d', vang: '#cbb08f', ngam: '#a8876a', gia: '#c0a590' };
+const NV2_DA = { sang: '#B7BBBE', tai: '#B2BDC2', vang: '#B2BDC2', ngam: '#A3B0B6', gia: '#A3B0B6' };   /* bảng màu kênh (luat/BANG-MAU.json): da_goc + da_dao_dong; tên cũ giữ để mã cũ không vỡ */
 const NV2_TUOI = {   // h: chiều cao · dau: phóng to đầu (trẻ con đầu to) · vai, eo: bề ngang
   be: { h: 0.56, dau: 1.5, vai: 0.8, eo: 0.92 }, thieu: { h: 0.86, dau: 1.18, vai: 0.9, eo: 0.94 },
   tre: { h: 1.0, dau: 1.1, vai: 1, eo: 1 }, trung: { h: 0.99, dau: 1.1, vai: 1.03, eo: 1.14 }, gia: { h: 0.93, dau: 1.08, vai: 0.97, eo: 1.08 },
@@ -506,7 +506,7 @@ const RAU_NV = {
 const MU_NV = {
   khanDong: (o, c) => { const p = new Path2D(), d = c.dx, mau = o.muMau || '#2a1c1e'; p.moveTo(-22, -6); p.quadraticCurveTo(-23, -32, d, -32); p.quadraticCurveTo(23, -32, 22, -6); p.quadraticCurveTo(d, -12, -22, -6); p.closePath(); _to2(p, mau, c.L, { sau: 4 });
     _net(1, 'rgba(255,255,255,0.2)'); for (let yy = -26; yy < -8; yy += 5) { ctx.beginPath(); ctx.moveTo(-20, yy + 3); ctx.quadraticCurveTo(d, yy - 3, 20, yy + 3); ctx.stroke(); } },
-  khanVan: (o, c) => MU_NV.khanDong(Object.assign({}, o, { muMau: o.muMau || '#7a1e22' }), c),
+  khanVan: (o, c) => MU_NV.khanDong(Object.assign({}, o, { muMau: o.muMau || '#8F4C47' }), c),
   khanTang: (o, c) => { const p = new Path2D(); p.moveTo(-22, -4); p.quadraticCurveTo(-23, -31, c.dx, -31); p.quadraticCurveTo(23, -31, 22, -4); p.lineTo(18, -12); p.lineTo(-18, -12); p.closePath(); _to2(p, '#e6e2d6', c.L, { sau: 4 }); },
   nonLa: (o, c) => { const p = new Path2D(); p.moveTo(-40, -14); p.lineTo(c.dx, -44); p.lineTo(40, -14); p.quadraticCurveTo(0, -8, -40, -14); p.closePath(); _to2(p, '#c9b07a', c.L, { sau: 5 }); },
 };
@@ -525,25 +525,25 @@ const VAT = {
 // ---------------------------------------------------------------- DÀN DIỄN VIÊN (dùng lại mọi truyện — truyện mới chỉ đổi tên)
 // Trong truyện: nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so' })) — tên nhân vật nằm trong lời, không nằm trong hình.
 // Kênh thêm / đè vai ở kenh/nhan-vat.js: const DAN = { MA_MOI: { …trường như dưới… } }
-const DAN_GOC = {
-  BE_TRAI:        { ten: 'bé trai ~7 tuổi', gioi: 'nam', tuoi: 'be', toc: 'nam', ao: 'thun', aoMau: '#6a7c5a', quanMau: '#3c4a5c', tayNgan: true, da: 'sang', net: 1 },
-  BE_GAI:         { ten: 'bé gái ~7 tuổi', gioi: 'nu', tuoi: 'be', toc: 'bim', ao: 'dam', aoMau: '#8a5a62', da: 'sang', net: 2 },
-  THIEU_NIEN_NAM: { ten: 'nam sinh 15', gioi: 'nam', tuoi: 'thieu', toc: 'ngan', ao: 'dongPhuc', aoMau: '#d4d6d8', quanMau: '#2c3a52', net: 4 },
-  THIEU_NIEN_NU:  { ten: 'nữ sinh 15 (áo dài)', gioi: 'nu', tuoi: 'thieu', toc: 'buoc', ao: 'aoDai', aoMau: '#e2e0da', quanMau: '#e2e0da', net: 5 },
-  THANH_NIEN_NAM: { ten: 'thanh niên 25', gioi: 'nam', tuoi: 'tre', toc: 'ngan', ao: 'khoac', aoMau: '#3c434c', quanMau: '#262a31', net: 0 },
-  THANH_NIEN_NU:  { ten: 'cô gái 24', gioi: 'nu', tuoi: 'tre', toc: 'dai', ao: 'ngu', aoMau: '#56677a', quanMau: '#4a5a6c', net: 7 },
-  TRUNG_NIEN_NAM: { ten: 'đàn ông 45', gioi: 'nam', tuoi: 'trung', toc: 'vuot', ao: 'somi', aoMau: '#7a7462', quanMau: '#2e2c2a', rau: 'lun', net: 3 },
-  TRUNG_NIEN_NU:  { ten: 'phụ nữ 45', gioi: 'nu', tuoi: 'trung', toc: 'ngang', ao: 'baBa', aoMau: '#5a4a5e', quanMau: '#1f1c20', net: 6 },
-  ONG_GIA:        { ten: 'ông 70', gioi: 'nam', tuoi: 'gia', toc: 'hoi', ao: 'baBa', aoMau: '#6c6458', quanMau: '#2a2624', rau: 'de', net: 8 },
-  BA_GIA:         { ten: 'bà 70', gioi: 'nu', tuoi: 'gia', toc: 'bui', ao: 'baBa', aoMau: '#3e3a44', quanMau: '#141214', net: 9 },
-  NHA_SU:         { ten: 'sư thầy', gioi: 'nam', tuoi: 'trung', toc: 'troc', ao: 'caSa', aoMau: '#8a5a2a', ao2Mau: '#b07a2a', quanMau: '#6e4a22', tay: 'chapTay', net: 2 },
-  CHU_TIEU:       { ten: 'chú tiểu', gioi: 'nam', tuoi: 'be', toc: 'troc', ao: 'lam', aoMau: '#7a6a52', quanMau: '#6a5a44', tay: 'chapTay', da: 'sang', net: 3 },
-  NI_CO:          { ten: 'ni cô', gioi: 'nu', tuoi: 'tre', toc: 'troc', ao: 'lam', aoMau: '#6a6e74', quanMau: '#5a5e64', tay: 'chapTay', net: 4 },
-  THAY_PHAP:      { ten: 'thầy pháp', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'khanDong', muMau: '#2a1416', ao: 'aoDai', aoMau: '#1e1a1e', ao2Mau: '#8a1a1e', quanMau: '#d8d2c4', rau: 'de', rauMau: '#2a2426', tay: 'lacChuong', vat: VAT.chuong, vatTrai: VAT.bua, net: 5 },
-  BA_DONG:        { ten: 'bà đồng', gioi: 'nu', tuoi: 'trung', toc: 'bui', mu: 'khanVan', ao: 'aoDai', aoMau: '#8a2024', ao2Mau: '#d4a43a', quanMau: '#d8d2c4', tay: 'cam', vat: VAT.nhang, net: 1 },
-  THAY_CUNG_GIA:  { ten: 'ông thầy cúng già', gioi: 'nam', tuoi: 'gia', toc: 'hoi', mu: 'khanDong', ao: 'aoDai', aoMau: '#3a2a22', quanMau: '#d8d2c4', rau: 'de', tay: 'cam', vat: VAT.nhang, net: 6 },
-  BAC_SI:         { ten: 'bác sĩ trực đêm', gioi: 'nam', tuoi: 'tre', toc: 'ngan', ao: 'blouse', aoMau: '#d6d8da', quanMau: '#2f3640', kinh: true, net: 8 },
-  NONG_DAN:       { ten: 'người làm ruộng', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'nonLa', ao: 'baBa', aoMau: '#5a5040', quanMau: '#2a2620', chanTran: true, net: 7 },
+const DAN_GOC = {   // màu theo bảng màu kênh (luat/BANG-MAU.json, anh chốt 2026-12-10): da #B2BDC2, áo theo kiểu vai — xem do-nghe/NHAN-VAT.md
+  BE_TRAI:        { ten: 'bé trai ~7 tuổi', gioi: 'nam', tuoi: 'be', toc: 'nam', ao: 'thun', tocMau: '#514034', aoMau: '#303D58', quanMau: '#141B20', tayNgan: true, net: 1 },
+  BE_GAI:         { ten: 'bé gái ~7 tuổi', gioi: 'nu', tuoi: 'be', toc: 'bim', ao: 'dam', tocMau: '#1E2128', aoMau: '#303D58', net: 2 },
+  THIEU_NIEN_NAM: { ten: 'nam sinh 15', gioi: 'nam', tuoi: 'thieu', toc: 'ngan', ao: 'dongPhuc', tocMau: '#1E2128', aoMau: '#828C95', quanMau: '#141B20', net: 4 },
+  THIEU_NIEN_NU:  { ten: 'nữ sinh 15 (áo dài)', gioi: 'nu', tuoi: 'thieu', toc: 'buoc', ao: 'aoDai', tocMau: '#1E2128', aoMau: '#DEDCD4', quanMau: '#DEDCD4', net: 5 },
+  THANH_NIEN_NAM: { ten: 'thanh niên 25', gioi: 'nam', tuoi: 'tre', toc: 'ngan', ao: 'khoac', tocMau: '#1E2128', aoMau: '#58626F', quanMau: '#141B20', net: 0 },
+  THANH_NIEN_NU:  { ten: 'cô gái 24', gioi: 'nu', tuoi: 'tre', toc: 'dai', ao: 'ngu', tocMau: '#514034', aoMau: '#303D58', quanMau: '#141B20', net: 7 },
+  TRUNG_NIEN_NAM: { ten: 'đàn ông 45', gioi: 'nam', tuoi: 'trung', toc: 'vuot', ao: 'somi', tocMau: '#1E2128', aoMau: '#5E6366', quanMau: '#141B20', rau: 'lun', net: 3 },
+  TRUNG_NIEN_NU:  { ten: 'phụ nữ 45', gioi: 'nu', tuoi: 'trung', toc: 'ngang', ao: 'baBa', tocMau: '#090D11', aoMau: '#43405A', quanMau: '#403C3A', net: 6 },
+  ONG_GIA:        { ten: 'ông 70', gioi: 'nam', tuoi: 'gia', toc: 'hoi', ao: 'baBa', tocMau: '#798286', aoMau: '#443E38', quanMau: '#3A3324', rau: 'de', net: 8 },
+  BA_GIA:         { ten: 'bà 70', gioi: 'nu', tuoi: 'gia', toc: 'bui', ao: 'baBa', tocMau: '#798286', aoMau: '#2B3F44', quanMau: '#141B20', net: 9 },
+  NHA_SU:         { ten: 'sư thầy', gioi: 'nam', tuoi: 'trung', toc: 'troc', ao: 'caSa', aoMau: '#594734', ao2Mau: '#7D6B45', quanMau: '#5A5337', tay: 'chapTay', net: 2 },
+  CHU_TIEU:       { ten: 'chú tiểu', gioi: 'nam', tuoi: 'be', toc: 'troc', ao: 'lam', aoMau: '#594734', quanMau: '#5A5337', tay: 'chapTay', net: 3 },
+  NI_CO:          { ten: 'ni cô', gioi: 'nu', tuoi: 'tre', toc: 'troc', ao: 'lam', aoMau: '#5E6366', quanMau: '#4E5746', tay: 'chapTay', net: 4 },
+  THAY_PHAP:      { ten: 'thầy pháp', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'khanDong', muMau: '#3A3131', ao: 'aoDai', tocMau: '#798286', aoMau: '#1D252F', ao2Mau: '#8A4A44', quanMau: '#DEDCD4', rau: 'de', rauMau: '#798286', tay: 'lacChuong', vat: VAT.chuong, vatTrai: VAT.bua, net: 5 },
+  BA_DONG:        { ten: 'bà đồng', gioi: 'nu', tuoi: 'trung', toc: 'bui', mu: 'khanVan', ao: 'aoDai', tocMau: '#1E2128', aoMau: '#8A4A44', ao2Mau: '#AD925B', quanMau: '#DEDCD4', tay: 'cam', vat: VAT.nhang, net: 1 },
+  THAY_CUNG_GIA:  { ten: 'ông thầy cúng già', gioi: 'nam', tuoi: 'gia', toc: 'hoi', mu: 'khanDong', ao: 'aoDai', tocMau: '#798286', aoMau: '#5E6366', quanMau: '#DEDCD4', rau: 'de', tay: 'cam', vat: VAT.nhang, net: 6 },
+  BAC_SI:         { ten: 'bác sĩ trực đêm', gioi: 'nam', tuoi: 'tre', toc: 'ngan', ao: 'blouse', tocMau: '#1E2128', aoMau: '#828C95', quanMau: '#141B20', kinh: true, net: 8 },
+  NONG_DAN:       { ten: 'người làm ruộng', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'nonLa', ao: 'baBa', tocMau: '#1E2128', aoMau: '#4E5746', quanMau: '#3A3324', chanTran: true, net: 7 },
 };
 function vai(ma, them) {
   const bang = Object.assign({}, DAN_GOC, (typeof DAN !== 'undefined') ? DAN : {});

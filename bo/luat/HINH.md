@@ -1,7 +1,7 @@
 # LUẬT VẼ — 2D kinh dị dân gian, nhân vật đầu tròn (học sẵn; cách gọi hàm ở `do-nghe/API.md`)
 
 **Máy quay, góc, nhịp cắt, che khuất: theo `luat/MAY-QUAY.md` — luật đó đè lên mọi chỗ dưới đây.**
-**Không ô nào tối dưới 25/255**: `--xem` tự đo, báo ⚠ thì phải sửa.
+**Bảng màu bắt buộc**: theo mục "Bảng màu kênh" dưới đây và `luat/BANG-MAU.json`. Ô tối dưới 25/255 không còn là lỗi (bảng màu cần vùng đen sâu); chỉ sửa khi người hay vật chính bị chìm mất.
 
 ## 9 luật mỗi cảnh
 1. **MỘT nguồn sáng thật** (đèn dầu · đèn pin · trăng · nến) — đêm nhưng nhìn rõ nền, người, mặt; chủ thể sáng nhất khung. Không để mảng đen kịt lớn (anh thấy u ám là khó chịu). Bộ dựng tự nâng vùng tối (`DN_NANG` 0,85 trong `khung.html`, nền đêm sáng hơn trong `kenh.js`); chỉ cảnh lặng ngay trước cú hù mới được tối hẳn: `CANH[i].nang = 0.2`. Mỗi chuyện **một tông** (`tong: 'reu'` đêm quê, `'lam'` đêm lạnh, `'do'` hồi tưởng xấu).
@@ -33,6 +33,9 @@ Kênh này dùng `nguoi()` + `vai()` theo `do-nghe/NHAN-VAT.md` (không dùng `k
   | `lanh_sang` | nơi có đèn / ban ngày |
   | `sepia` | hồi tưởng, kỷ niệm |
   | `do_tram` | ma đang có mặt hoặc đang tác động; cảnh hook. Khoảng 30 % thời lượng |
+- **Người**: da mọi vai `#B2BDC2`; áo / tóc / quần theo kiểu vai của bảng (bảng chia vai ở `do-nghe/NHAN-VAT.md`). **Ma**: thân `#3B2427`, tóc `#030100`, tay `#6C4747`, không áo trắng sáng; lúc còn sống (hồi tưởng) mặc vải trắng `#DEDCD4`.
+- **Đồ vật**: đỏ dùng "đỏ đã rút màu" `#8A4A44`, vàng dùng vàng mã `#AD925B`. Nền theo mục `boi_canh` (tường trong nhà `#57554D`, mái ngói `#3A3131`, sông `#1B2129`…).
+- **Máy chặn** (`soat_loi.js`, khung 90 % mỗi cảnh): cảnh chưa gắn `tong` · độ sáng trung bình ngoài 0,15–0,40 · đỏ tươi > 0,3 % khung · trắng tinh (≥ 245) > 1 % khung (trăng, đèn cháy loá cũng tính). Báo thêm tỉ lệ thời lượng cảnh `do_tram` của chương (đích cả video ≈ 31 %).
 - Ảnh bìa theo mục `anh_bia` của bảng: nền đen 60–65 %, đỏ tươi 2–7 %, trắng lạnh 2–5 %; nhân vật nửa trái, chữ nửa phải, 2–3 dòng × 1–2 từ, dòng 1 trắng lạnh `#DDE5E9`, dòng 2 đỏ `#C01E24`.
 
 ### Góc nhìn (anh chốt 2026-12-10)

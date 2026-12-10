@@ -34,7 +34,7 @@
     const loc = (f) => { b.globalCompositeOperation = 'copy'; b.filter = f; b.drawImage(cv, 0, 0); b.filter = 'none'; g.globalCompositeOperation = 'copy'; g.drawImage(ban, 0, 0); };
     loc('contrast(1.2)');   // sâu vùng tối: bảng màu đo 38 % diện tích đen
     for (let lan = 0; lan < 4; lan++) {   // đo → kéo về đích, tối đa bốn lượt (các lượt sau sửa phần lệch do vùng cháy sáng / sát đen)
-      const [v, s] = doKhung(cv), kb = kep(P.v / Math.max(v, 0.02), 0.4, 2.5), ks = kep(P.s / Math.max(s, 0.02), 0.2, 2);
+      const [v, s] = doKhung(cv), kb = kep(P.v / Math.max(v, 0.02), 0.4, 1.5), ks = kep(P.s / Math.max(s, 0.02), 0.2, 2);
       if (Math.abs(kb - 1) < 0.02 && Math.abs(ks - 1) < 0.02) break;
       loc(`saturate(${ks.toFixed(3)}) brightness(${kb.toFixed(3)})`);
     }

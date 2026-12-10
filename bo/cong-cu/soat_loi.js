@@ -4,6 +4,7 @@
 //   1. Soát mã canh.js: góc 3/4, chèo sai kiểu (tay 'cam' + mái chèo), ngồi ghế trên đò.
 //   2. Vẽ từng cảnh ở 40 % và 90 %, đo khung thật của từng người (vẽ riêng lên tấm nháp):
 //      đầu bị cắt mép trên · người lòi ra ngoài khung · hai người đứng cùng tầm mà cao thấp lệch (sai tỉ lệ) · lỗi chạy mã.
+//      BẢNG MÀU (luat/BANG-MAU.json, khung 90 %): chưa gắn tông · độ sáng ngoài 0,15–0,40 · đỏ tươi > 0,3 % · trắng tinh > 1 %.
 //   3. Cắt ảnh phóng to quanh từng người (có cả khoảng dưới chân để xem lơ lửng) → <chương>/soat-nguoi.jpg để soi bằng mắt
 //      theo bảng "Lỗi anh từng bắt" (tay thừa / nét thừa / vật che sai lớp / lơ lửng / thấy dưới nước).
 // Ra: <chương>/soat-loi.txt (danh sách lỗi máy bắt, mỗi dòng: cảnh · % · lỗi) + soat-nguoi.jpg. Còn lỗi máy bắt → thoát mã 1.
@@ -35,19 +36,33 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       window.SOAT.push({ x0, y0, x1, y1, chan: [p.x, p.y], s: s * Math.hypot(m.a, m.b), ten, dang: o && o.dang, goc: o && o.goc });
       return goc.call(this, t, x, y, s, o); };
   });
+  const daiTong = {};
   const tam = path.join(CH, '_soat'); fs.rmSync(tam, { recursive: true, force: true }); fs.mkdirSync(tam); let nAnh = 0, nNguoi = 0;
   for (let i = a; i <= b; i++) for (const f of [0.4, 0.9]) { const m = moc[i], d = kt[i] - bd[i];
     const r = await pg.evaluate(([i, t, u, mm]) => { window.SOAT = []; const c = window.CANH[i]; if (c) c._m = mm; let e = null, img = null;
       try { img = window.veKhung(i, t, u, { text: '' }); } catch (x) { e = x.message; return { e }; }
-      const cv = document.getElementById('c'), cat = window.SOAT.filter(p => p.x1 > p.x0).map((p, k) => {   // ảnh phóng to: khung người + 25 % hai bên + 80 px dưới chân
+      const cv = document.getElementById('c'), nh = document.createElement('canvas'); nh.width = 192; nh.height = 108;
+      const gn = nh.getContext('2d', { willReadFrequently: true }); gn.drawImage(cv, 0, 0, 192, 108); const px = gn.getImageData(0, 0, 192, 108).data;
+      let V = 0, S = 0, nDo = 0, nTrang = 0; const N = px.length / 4;
+      for (let k = 0; k < px.length; k += 4) { const r = px[k] / 255, g = px[k + 1] / 255, b = px[k + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), sa = mx ? (mx - mn) / mx : 0;
+        V += mx; S += sa; if (px[k] >= 245 && px[k + 1] >= 245 && px[k + 2] >= 245) nTrang++;
+        if (mx === r && sa > 0.65 && mx > 0.55 && (g - b) / Math.max(1e-6, mx - mn) < 0.25 && (b - g) / Math.max(1e-6, mx - mn) < 0.5) nDo++; }
+      const mau = { v: V / N, s: S / N, doTuoi: nDo / N, trang: nTrang / N, tong: (c && c.tong) || window.TONG_CHUONG || '' };
+      const cat = window.SOAT.filter(p => p.x1 > p.x0).map((p, k) => {   // ảnh phóng to: khung người + 25 % hai bên + 80 px dưới chân
         const w = p.x1 - p.x0, x0 = Math.max(0, p.x0 - w * 0.25), y0 = Math.max(0, p.y0 - 20), x1 = Math.min(1920, p.x1 + w * 0.25), y1 = Math.min(1080, p.y1 + 80);
         const o = document.createElement('canvas'); o.width = 300; o.height = 380; const g = o.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, 300, 380);
         const k2 = Math.min(300 / (x1 - x0), 350 / (y1 - y0)); g.drawImage(cv, x0, y0, x1 - x0, y1 - y0, (300 - (x1 - x0) * k2) / 2, 0, (x1 - x0) * k2, (y1 - y0) * k2);
         g.fillStyle = '#ffd76a'; g.font = '700 20px sans-serif'; g.fillText(`cảnh ${i + 1} · ${Math.round(u * 100)}% · người ${k + 1}`, 8, 372); return o.toDataURL('image/jpeg', 0.85); });
-      return { e, img, ds: window.SOAT, cat }; }, [i, d * f, f, { loiTu: m.bat_dau - bd[i], dai: d, lang: m.lang_truoc || 0 }]);
+      return { e, img, ds: window.SOAT, cat, mau }; }, [i, d * f, f, { loiTu: m.bat_dau - bd[i], dai: d, lang: m.lang_truoc || 0 }]);
     const c = `cảnh ${i + 1} · ${Math.round(f * 100)}%`;
     if (r.e) { loi.push(`${c} · lỗi chạy mã: ${r.e}`); continue; }
     const anh = path.join(tam, `c${String(i + 1).padStart(3, '0')}-${Math.round(f * 100)}.jpg`); fs.writeFileSync(anh, Buffer.from(r.img.split(',')[1], 'base64')); nAnh++;
+    if (f > 0.5) { const M = r.mau, pc = (x) => (x * 100).toFixed(1) + ' %'; daiTong[M.tong || '?'] = (daiTong[M.tong || '?'] || 0) + (kt[i] - bd[i]);
+      if (!M.tong) loi.push(`${c} · bảng màu: chưa gắn tông (CANH[i].tong = lanh_toi / trung_tinh / lanh_sang / sepia / do_tram)`);
+      else if (!['lanh_sang', 'lanh_toi', 'trung_tinh', 'sepia', 'do_tram'].includes(M.tong)) loi.push(`${c} · bảng màu: tông lạ '${M.tong}'`);
+      if (M.v < 0.15 || M.v > 0.40) loi.push(`${c} · bảng màu: độ sáng ${M.v.toFixed(2)} ngoài 0,15–0,40 (đích 0,28)`);
+      if (M.doTuoi > 0.003) loi.push(`${c} · bảng màu: đỏ tươi ${pc(M.doTuoi)} khung (cấm, dùng đỏ đã rút màu #8A4A44)`);
+      if (M.trang > 0.01) loi.push(`${c} · bảng màu: trắng tinh ${pc(M.trang)} khung (cấm; thu nhỏ quầng trăng / đèn, dùng trắng lạnh #DDE5E9)`); }
     const ds = r.ds.filter(p => p.x1 > p.x0);
     ds.forEach((p, k) => { const w = p.x1 - p.x0, h = p.y1 - p.y0, ai = `người ${k + 1}${p.ten ? ' (' + p.ten + ')' : ''}`;
       if (p.y0 <= 0 && p.y1 < 1070) loi.push(`${c} · ${ai} · đầu bị cắt ở mép trên`);
@@ -60,8 +75,9 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
         loi.push(`${c} · người ${p + 1} và ${q + 1} đứng cùng tầm mà cao lệch ${Math.round((Math.max(ha, hb) / Math.min(ha, hb) - 1) * 100)}% (kiểm: có phải trẻ con không, không thì sai tỉ lệ)`); }
   }
   await br.close(); for (const e of new Set(loiJs)) loi.push(`lỗi trang: ${e}`);
+  const tongDai = Object.values(daiTong).reduce((x, y) => x + y, 0) || 1, dongTong = 'Tông màu theo thời lượng: ' + Object.entries(daiTong).map(([k, v]) => `${k} ${Math.round(v / tongDai * 100)} %`).join(' · ') + ' (đích cả video: do_tram ≈ 31 %)';
   if (nNguoi) execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '1', '-i', path.join(tam, 'n%04d.jpg'), '-vf', `tile=8x${Math.ceil(nNguoi / 8)}:padding=4`, '-frames:v', '1', path.join(CH, 'soat-nguoi.jpg')]);
-  const bc = [`Soát lỗi ${path.basename(CH)} · cảnh ${a + 1}-${b + 1} · ${nAnh} khung · ${nNguoi} ảnh người phóng to (soat-nguoi.jpg)`, loi.length ? `MÁY BẮT ${loi.length} LỖI:` : 'Máy không bắt lỗi nào — vẫn phải soi soat-nguoi.jpg bằng mắt theo bảng "Lỗi anh từng bắt".', ...loi, ...(canhBao.length ? ['CẦN KIỂM (không chặn):', ...canhBao] : [])];
+  const bc = [`Soát lỗi ${path.basename(CH)} · cảnh ${a + 1}-${b + 1} · ${nAnh} khung · ${nNguoi} ảnh người phóng to (soat-nguoi.jpg)`, loi.length ? `MÁY BẮT ${loi.length} LỖI:` : 'Máy không bắt lỗi nào — vẫn phải soi soat-nguoi.jpg bằng mắt theo bảng "Lỗi anh từng bắt".', ...loi, ...(canhBao.length ? ['CẦN KIỂM (không chặn):', ...canhBao] : []), dongTong];
   fs.writeFileSync(path.join(CH, 'soat-loi.txt'), bc.join('\n') + '\n', 'utf8'); console.log(bc.join('\n'));
   if (!process.env.GIU) fs.rmSync(tam, { recursive: true, force: true });
   process.exit(loi.length ? 1 : 0);

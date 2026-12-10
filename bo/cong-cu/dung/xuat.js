@@ -62,7 +62,7 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
       for (let i = 0; i < M.moc.length; i++) { const f = path.join(tam, `x${String(i + 1).padStart(3, '0')}.jpg`); ghi(await khung(i, (M.kt[i] - M.bd[i]) * 0.96, 0.96), f); if (loi.length) throw new Error(loi.join(' | '));
         const sang = await pg.evaluate(() => { const g = document.getElementById('c').getContext('2d'), d = g.getImageData(0, 0, 1920, 860).data; let s = 0, n = 0; for (let k = 0; k < d.length; k += 4 * 97) { s += 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]; n++; } return s / n; });
         if (sang < 25) toi.push(`${i + 1} (${sang.toFixed(0)})`); }
-      if (toi.length) console.log(`⚠ ô tối dưới 25/255 (phải sửa): cảnh ${toi.join(', ')}`); else console.log('✓ không ô nào tối dưới 25/255');
+      if (toi.length) console.log(`· ô tối dưới 25/255 ở cảnh ${toi.join(', ')} (bảng màu cần vùng đen sâu, chỉ sửa khi người / vật chính chìm mất)`); else console.log('✓ không ô nào tối dưới 25/255');
       await br.close(); const n = M.moc.length, cot = n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5, hang = Math.ceil(n / cot);
       ff(['-i', path.join(tam, 'x%03d.jpg'), '-vf', `scale=${cot >= 5 ? 384 : 640}:-2,tile=${cot}x${hang}:padding=8`, '-frames:v', '1', path.join(DIR, 'to-xem.jpg')]); fs.rmSync(tam, { recursive: true, force: true });
       console.log(`→ ${path.basename(DIR)}/to-xem.jpg (khung cuối ${n} cảnh)`); return;
