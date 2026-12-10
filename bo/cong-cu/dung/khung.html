@@ -32,7 +32,7 @@ function vePhuDe(p) {   // phụ đề cháy sẵn: chữ trắng đậm, nền 
   const lh = co * 1.32, w = Math.min(1840, Math.max(...dong.map(s => ctx.measureText(s).width)) + 64), h = dong.length * lh + 28, yb = 1052 - h;
   ctx.fillStyle = 'rgba(0,0,0,0.62)'; _hcn(960 - w / 2, yb, w, h, 12); ctx.fill();
   ctx.fillStyle = '#DDE5E9'; dong.forEach((s, k) => ctx.fillText(s, 960, yb + 14 + lh * (k + 0.5)));
-  if (p.thoai && p.ai) { ctx.font = '800 30px BeVietnam, sans-serif'; const ten = p.ai.toUpperCase(), tw = ctx.measureText(ten).width + 36;
+  if (window.DN_TEN_NOI === true && p.thoai && p.ai) { ctx.font = '800 30px BeVietnam, sans-serif'; const ten = p.ai.toUpperCase(), tw = ctx.measureText(ten).width + 36;
     ctx.fillStyle = 'rgba(0,0,0,0.75)'; _hcn(960 - tw / 2, yb - 50, tw, 42, 8); ctx.fill(); ctx.fillStyle = '#ffd76a'; ctx.fillText(ten, 960, yb - 29); }
   ctx.restore();
 }

@@ -15,9 +15,10 @@
   const nho = document.createElement('canvas'); nho.width = 64; nho.height = 36;
   const gn = nho.getContext('2d', { willReadFrequently: true }), ban = document.createElement('canvas');
   function doKhung(cv) {
-    gn.clearRect(0, 0, 64, 36); gn.drawImage(cv, 0, 0, 64, 36); const d = gn.getImageData(0, 0, 64, 36).data; let V = 0, S = 0, n = 0;
-    for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); V += mx / 255; S += mx ? (mx - mn) / mx : 0; n++; }
-    return [V / n, S / n];
+    gn.clearRect(0, 0, 64, 36); gn.drawImage(cv, 0, 0, 64, 36); const d = gn.getImageData(0, 0, 64, 36).data; let V = 0, S = 0, n = 0; const h = new Uint32Array(256);
+    for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); V += mx / 255; S += mx ? (mx - mn) / mx : 0; n++; h[mx]++; }
+    let dem = 0, p97 = 255; for (let k = 255; k >= 0; k--) { dem += h[k]; if (dem > n * 0.03) { p97 = k; break; } }   // 3 % sáng nhất: không được thành trắng tinh
+    return [V / n, S / n, p97 / 255];
   }
   const kep = (x, a, b) => Math.max(a, Math.min(b, x));
   window.toMau = function (c) {
@@ -34,10 +35,11 @@
     const loc = (f) => { b.globalCompositeOperation = 'copy'; b.filter = f; b.drawImage(cv, 0, 0); b.filter = 'none'; g.globalCompositeOperation = 'copy'; g.drawImage(ban, 0, 0); };
     loc('contrast(1.2)');   // sâu vùng tối: bảng màu đo 38 % diện tích đen
     for (let lan = 0; lan < 4; lan++) {   // đo → kéo về đích, tối đa bốn lượt (các lượt sau sửa phần lệch do vùng cháy sáng / sát đen)
-      const [v, s] = doKhung(cv), kb = kep(P.v / Math.max(v, 0.02), 0.4, 1.5), ks = kep(P.s / Math.max(s, 0.02), 0.2, 2);
+      const [v, s, p97] = doKhung(cv), kb = Math.min(kep(P.v / Math.max(v, 0.02), 0.4, 1.5), 0.9 / Math.max(p97, 0.05)), ks = kep(P.s / Math.max(s, 0.02), 0.2, 2);
       if (Math.abs(kb - 1) < 0.02 && Math.abs(ks - 1) < 0.02) break;
       loc(`saturate(${ks.toFixed(3)}) brightness(${kb.toFixed(3)})`);
     }
+    g.globalCompositeOperation = 'darken'; g.fillStyle = '#DDE5E9'; g.fillRect(0, 0, W, H);   // trần sáng: không điểm nào sáng hơn trắng lạnh của bảng (cấm trắng tinh)
     g.restore(); return true;
   };
 })();

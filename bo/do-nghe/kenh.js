@@ -163,3 +163,44 @@ lkBlit = function (b, o = {}) {
   c.clearRect(0, 0, W, H); c.imageSmoothingQuality = 'high'; c.drawImage(_mnA, 0, 0, W, H);
   ctx.filter = 'none'; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(_mnB, 0, 0, b.width, b.height); ctx.restore();
 };
+
+// BẾN ĐÒ CÓ BỜ (thay kdBen của bộ vẽ: bến cũ chỉ là ván + chân cọc cao, trông lơ lửng giữa nước — anh bắt lỗi 2026-12-10).
+// (x, y) = giữa mặt ván; w = dài cầu ván (đơn vị trước khi nhân k). Một đầu bám vào BỜ ĐẤT (o.bo: 'phai' mặc định | 'trai'), đầu kia chìa ra sông.
+// Cọc chỉ lộ một đoạn ngắn rồi cắm xuống nước (gợn quanh chân + bóng mờ dưới nước). o.sap: ván mục, hụt hai tấm, tấm cuối chúc xuống nước.
+kdBen = function (x, y, w = 600, k = 1, o = {}) {
+  const d = o.bo === 'trai' ? -1 : 1, sap = o.sap, N = 40;   // N: mặt nước nằm dưới mặt ván 40 đơn vị
+  ctx.save(); ctx.translate(x, y); ctx.scale(k * d, k); ctx.lineJoin = 'round';
+  // bờ đất: từ đầu cầu phía bờ chạy ra ngoài khung, mặt bờ cao ngang ván, mái đất dốc xuống nước
+  const b0 = w / 2 - 20;
+  ctx.fillStyle = '#1e1c18'; ctx.strokeStyle = '#0b0a08'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(b0, -6); ctx.quadraticCurveTo(b0 + 80, -50, b0 + 220, -62); ctx.lineTo(b0 + 2400, -70); ctx.lineTo(b0 + 2400, N + 12); ctx.lineTo(b0 - 40, N + 12); ctx.quadraticCurveTo(b0 - 30, N, b0 - 10, 18); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(b0 - 30, N + 6); ctx.quadraticCurveTo(b0 - 26, N - 6, b0 - 10, 18); ctx.lineTo(b0, -6); ctx.quadraticCurveTo(b0 + 80, -50, b0 + 220, -62); ctx.lineTo(b0 + 2400, -70); ctx.stroke();   // chỉ viền mép trên + mái bờ, chân bờ tan vào nước
+  ctx.strokeStyle = 'rgba(120,110,90,0.35)'; ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(b0 + 10 + i * 40, N + 20); ctx.lineTo(b0 + 60 + i * 70, -20 - i * 8); ctx.stroke(); }   // vệt đất mái bờ
+  ctx.fillStyle = '#3a3a2e'; ctx.beginPath(); ctx.moveTo(b0, -6); ctx.quadraticCurveTo(b0 + 80, -50, b0 + 220, -62); ctx.lineTo(b0 + 2400, -70); ctx.lineTo(b0 + 2400, -56); ctx.lineTo(b0 + 210, -50); ctx.quadraticCurveTo(b0 + 80, -40, b0 + 4, 6); ctx.closePath(); ctx.fill();   // mép cỏ trên bờ
+  ctx.strokeStyle = '#2f3a2c'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i = 0; i < 26; i++) { const gx = b0 + 30 + i * 34 + (i % 3) * 7, gy = i < 6 ? -10 - i * 9 : -62 - Math.min(8, (i - 6) * 0.4), h = 18 + (i * 37 % 22); ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx - 4, gy - h * 0.6, gx - 8 + (i % 2) * 14, gy - h); ctx.stroke(); }   // cỏ lau
+  if (o.tre !== false) { ctx.lineCap = 'round'; for (let i = 0; i < 7; i++) { const tx = b0 + 300 + i * 26, cao = 420 + (i * 53 % 120), un = (i - 3) * 14;   // khóm tre trên bờ
+    ctx.strokeStyle = '#1c2219'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(tx, -64); ctx.quadraticCurveTo(tx + un * 0.3, -64 - cao * 0.6, tx + un, -64 - cao); ctx.stroke();
+    ctx.fillStyle = '#222b1f'; for (let j = 0; j < 6; j++) { const lx = tx + un * (0.5 + j * 0.09), ly = -64 - cao * (0.5 + j * 0.09); ctx.beginPath(); ctx.ellipse(lx + (j % 2 ? 22 : -22), ly, 30, 7, j % 2 ? 0.5 : -0.5, 0, Math.PI * 2); ctx.fill(); } } }
+  ctx.strokeStyle = 'rgba(160,180,200,0.22)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(b0 - 30, N + 2, 60, 6, 0, Math.PI * 0.1, Math.PI * 0.95); ctx.stroke();   // nước vỗ chân bờ
+  // cọc: từng cặp, lộ đoạn ngắn, cắm xuống nước
+  const nC = Math.max(3, Math.round(w / 130));
+  for (let i = 0; i < nC; i++) { const cx = -w / 2 + 24 + i * (w - 60) / (nC - 1), lech = sap && i === 0 ? 0.12 : 0;
+    ctx.save(); ctx.translate(cx, 0); ctx.rotate(lech);
+    ctx.fillStyle = 'rgba(10,12,14,0.35)'; ctx.fillRect(-8, N, 16, 46);   // bóng cọc dưới nước
+    ctx.fillStyle = '#3a2a1a'; ctx.strokeStyle = '#120c06'; ctx.lineWidth = 3; ctx.fillRect(-9, -10, 18, N + 10); ctx.strokeRect(-9, -10, 18, N + 10);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(170,190,210,0.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, N, 22, 4, 0, 0, Math.PI * 2); ctx.stroke(); }
+  // mặt ván: liền một dải từ bờ ra; bến mục thì hụt hai tấm và tấm ngoài cùng chúc xuống nước
+  const nV = Math.max(5, Math.round(w / 60)), vw = w / nV;
+  for (let i = 0; i < nV; i++) { if (sap && (i === 2 || i === 4)) continue;
+    const vx = -w / 2 + i * vw, chuc = sap && i === 0;
+    ctx.save(); if (chuc) { ctx.translate(vx + vw, -4); ctx.rotate(-0.32); ctx.translate(-(vx + vw), 4); }
+    ctx.fillStyle = i % 2 ? '#4a3622' : '#523c26'; ctx.strokeStyle = '#140c06'; ctx.lineWidth = 3; ctx.fillRect(vx + 1, -24, vw - 3, 20); ctx.strokeRect(vx + 1, -24, vw - 3, 20);
+    ctx.restore(); }
+  ctx.fillStyle = '#2a1e12'; ctx.fillRect(-w / 2, -4, w, 6);   // xà đỡ dưới ván
+  // cọc buộc đò ở đầu ngoài
+  ctx.fillStyle = '#33261a'; ctx.strokeStyle = '#120c06'; ctx.lineWidth = 3; ctx.fillRect(-w / 2 + 6, -70, 16, 70 + N); ctx.strokeRect(-w / 2 + 6, -70, 16, 70 + N);
+  ctx.strokeStyle = 'rgba(170,190,210,0.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(-w / 2 + 14, N, 26, 5, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+};

@@ -64,6 +64,7 @@ Mọi chương, trước khi dựng video: chạy `node cong-cu/soat_loi.js <ch�
 |---|---|
 | Người / đồ **lơ lửng** (đứng trên đò mà chân không chạm sàn, bát hương bay trên thuyền) | Chân / đáy đồ phải chạm đúng mặt sàn, mặt ván. Đặt `y` bằng mép sàn đò, không ước chừng. |
 | **Sai tỉ lệ** (guốc to bằng nửa người, bến trơ trọi giữa hồ) | So vật với người đứng cạnh; bến phải nối vào bờ. |
+| **Bến đò lơ lửng giữa sông** (chỉ có ván + chân cọc cao, không bờ — anh bắt lại 2026-12-10) | `kdBen` (bộ vẽ, `do-nghe/kenh.js`) nay tự vẽ bờ đất + khóm tre ở một đầu (`bo: 'phai' \| 'trai'`), cọc lộ ngắn cắm xuống nước có gợn. Đặt bến sao cho **thấy được bờ trong khung**; nhìn cảnh có bến phải thấy đầu ván chạm bờ. |
 | **Tay thừa / tay rời / tay bị cắt** (ma vẫy tay mà tay đứt khúc, tay như mọc thêm khi chèo) | Phóng to mọi cảnh có tay cầm vật / vẫy / đưa đồ: tay liền vai, đúng số tay, không cắt ngang. |
 | **Thấy vật dưới nước** (mái chèo, sào, chân) | Mọi thứ dưới mặt nước phải bị cắt hoặc mờ hẳn. |
 | **Đổi tay khi đổi hướng** | Dáng đã chốt (chèo, chắp tay) giữ đúng tay ở mọi góc — xem 6 góc cả `flip`. |
