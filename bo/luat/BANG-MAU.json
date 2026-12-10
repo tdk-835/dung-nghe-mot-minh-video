@@ -1,5 +1,5 @@
 {
-  "meta": { "ten": "Bang mau truyen ma (anh chot 2026-12-10)", "phien_ban": "1.0", "ngay": "2026-12-10",
+  "meta": { "ten": "Bang mau truyen ma (anh chot 2026-12-10)", "phien_ban": "1.1", "ngay": "2026-12-10",
     "ghi_chu": "Moi ma mau la so do thuc (trung vi o 11x11 px tren khung 960x540). Video: 98 khung cach nhau 10 giay + 24 canh lay diem. Anh bia: 10 anh 640x360." },
   "nguong": {
     "video": { "do_sang_trung_binh": 0.28, "do_bao_hoa_trung_binh": 0.35,
@@ -41,6 +41,16 @@
     "hoi_tuong": { "troi": "#9E907B", "tuong": "#615340", "duong_dat": "#514332" }
   },
   "dao_cu": { "than_xe_trang": "#ACB9C1", "do_da_rut_mau": ["#8A4A44", "#8C4D44", "#8F4C47"], "vang_ma": "#AD925B", "bat_xanh": "#466085", "nut_do_man_hinh": "#E2463C" },
+  "phong_cach_canh": {
+    "ghi_chu": "Them 2026-12-10 theo tai lieu mau anh dua: nen lanh tram, sang am gom vao vai vung nho dan mat, do chi danh cho do tam linh. Ma mau la mau VE (truoc lop to mau kenh).",
+    "nen_lanh": { "xam_than": "#2E3033", "oliu_am": "#4F5638", "nau_dat": "#5E4C3E", "voi_bac_mau": "#7C7A6C", "tuong_ben_toi": "#6E6B5E", "vet_nuoc_tham": "#303424", "chan_tuong_moc": "#323824" },
+    "go_va_san": { "go_toi": "#3B2C1F", "go_vua": "#4A3622", "rui_me": "#2E241C", "gach_tau": "#6A5040" },
+    "sang_am": { "quang_den": "#FFC27A", "vet_sang_hep": "#FFC878", "ngon_lua": "#FFCF7A", "tam_lua": "#FFF3C8", "ambient_phong_dem": "#12141A" },
+    "diem_nhan_do": { "chi_dung_cho": "do tam linh: khan ban tho, nhang, nen, goi giay do, phong bao", "khan_ban_tho": "#6B3F39", "giay_do": "#8A4A44", "do_thuong_doi_sang_nau": "#5E4C3E" },
+    "vien": "#15110E",
+    "nam_lop": ["1 nen tinh: tuong, san, kien truc, do dac co vien toi", "2 sang cuc bo: quang den/nen nho + vet sang hep hat ngang nen", "3 nhan vat", "4 dao cu truyen (diem nhan do)", "5 khi quyen va may: bui, toi ria, nhap nhay, day/lia cham"],
+    "cam": ["chieu sang deu ca phong", "quang den chay trang", "do tuoi tren do thuong", "nen nhoi hoa van roi mat"]
+  },
   "anh_bia": {
     "den_nen": "#060A0F", "xanh_den": "#232A33", "xam_toi": "#484A4B", "xam_sang": "#969CA0", "do_tuoi": "#C01E24", "do_tuoi_dao_dong": ["#AB161D", "#E42E36"],
     "trang_lanh": "#DDE5E9", "do_tram": "#41151A",
