@@ -79,9 +79,14 @@ Sửa `nguoi-kenh.js` xong: chép bản cũ ra trước, sửa, `node --check`, 
 - Ma đứng im: truyền `song: false` (bộ cảnh `maTham` đã làm sẵn) — không thở, không chớp, rợn hơn.
 
 **Gọi trong cảnh** (hàm ở `kenh.js`; trong `C({ ng: [...] })` thì x / y / s / o đều được là hàm `(t, u) => …`):
-- Đi vào / đi ra / đi ngang: `const d = dnDi(t, x0, x1, t0, t1, { y0, y1, s0, s1 })` → dùng `d.x` (và `d.y`, `d.s` nếu đi xa / lại gần máy), `dang: d.dang, phase: d.phase, flip: d.flip`. Trước t0 đứng ở x0, sau t1 đứng ở x1.
+- Đi vào / đi ra / đi ngang: `const d = dnDi(t, x0, x1, t0, t1, { y0, y1, s0, s1 })` → dùng `d.x` (và `d.y`, `d.s` nếu đi xa / lại gần máy), `dang: d.dang, phase: d.phase, diK: d.diK, flip: d.flip, goc: d.goc`. Có tăng/giảm tốc, quay người vào/ra góc nghiêng (đã chốt). Trước t0 đứng ở x0, sau t1 đứng ở x1.
 - Đổi tay mượt: `Object.assign(o, dnTay(t, 1.2, 'buong', 'chi'))` → từ giây 1,2 tay buông giơ lên chỉ trong 0,6 giây (mọi dáng tay đứng; không áp cho chắp tay / lạy).
 - Quay đầu / quay người dần: `goc: dnQuay(t, 0.4, 'lung', 'thang')`.
+- Đổi tư thế mượt (đã chốt): `Object.assign(o, dnDoiDang(t, 2, 'dung', 'ngoiGhe'))` hoặc chuỗi `dnChuoi(t, [[0,'dung'],[1,'ngoiXom',0.8],[1.8,'ngoiBet',0.9],[3,'namNgua',1.3]])` (số thứ 3 = thời gian đổi). Đứng ↔ ngồi bệt / nằm luôn đi qua `ngoiXom`. Quỳ hạ từng gối. Dáng mới `namNgua` (nằm ngửa trên sàn, tay duỗi dọc thân).
+- Thắp hương / vái đứng (đã chốt): `Object.assign({ dang: 'dung', vat: VAT.nhang }, dnVai(t, 1, { lan: 3, kieu: 'huong' }))` — nén hương kẹp trong tay chắp đã chốt; `kieu: 'chap'` = chắp tay vái.
+- Quỳ khấn → lạy (đã chốt, theo mẫu quyKhan/quyLay): `dnChuoi(t, [[0,'dung'],[0.6,'quyKhan',1.6]])` rồi `dnLay(t, 3.4, { lan: 3 })`.
+- Niệm Phật (đã chốt): `Object.assign(o, dnNiem(t))` — chắp tay, mắt nhắm, gật nhẹ, môi mấp máy.
+- Soi lại: `node cong-cu/soi_dong_tac.js` · `soi_quy.js` · `soi_vai.js` · `soi_di_vao.js` `"<kênh>"` (60 khung/giây, ra `kenh/bang-nhan-vat/`).
 
 ```js
 ['TOI', (t) => dnDi(t, 300, 760, 0.2, 2.4).x, 900, 2.3, (t) => { const d = dnDi(t, 300, 760, 0.2, 2.4); return Object.assign({ dang: d.dang, phase: d.phase }, dnTay(t, 2.6, 'buong', 'cam')); }]

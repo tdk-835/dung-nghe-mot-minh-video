@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path'), { execFileSync, spawnSync } = require('child_process'), { pathToFileURL } = require('url');
 const GOC = path.resolve(__dirname, '..', '..');
 const { chromium } = require(path.join(GOC, 'node_modules', 'playwright'));
-const A = process.argv.slice(2), CHE = ['--xem', '--chuong', '--ghep', '--thumb'].find(x => A.includes(x)), DIR = CHE ? path.resolve(A[A.indexOf(CHE) + 1] || '') : null, FPS = 30;
+const A = process.argv.slice(2), CHE = ['--xem', '--chuong', '--ghep', '--thumb'].find(x => A.includes(x)), DIR = CHE ? path.resolve(A[A.indexOf(CHE) + 1] || '') : null, FPS = Number(process.env.DN_FPS || 30);   // DN_FPS=60: chuyển động mượt gấp đôi (dựng lâu gấp đôi)
 if (!CHE || !DIR || !fs.existsSync(DIR)) { console.error('dùng: --xem|--chuong <thư mục chương>  ·  --ghep|--thumb <thư mục dự án>'); process.exit(2); }
 function tim(ten) {
   try { const p = JSON.parse(fs.readFileSync(path.join(GOC, 'cau-hinh', 'may.json'), 'utf8').replace(/^﻿/, ''))[ten]; if (p && fs.existsSync(p)) return p; } catch (e) { }

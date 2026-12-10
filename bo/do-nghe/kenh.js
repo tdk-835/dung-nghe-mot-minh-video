@@ -111,18 +111,58 @@ function dnMieng(t) {   // độ mở miệng 0..1 theo giọng đọc ở thờ
 }
 
 // ---- CỬ ĐỘNG TRONG CẢNH (dùng trong canh.js) ----
-// Đi vào / đi ra / đi ngang: const d = dnDi(t, x0, x1, t0, t1); nguoi(t, d.x, y, s, vai(MA, { dang: d.dang, phase: d.phase, flip: d.flip, goc: d.goc ?? 'nghieng' }))
-//   trước t0 đứng ở x0, sau t1 đứng ở x1; đi với tốc bước theo quãng đường. y1 (tuỳ chọn) = đi xa / lại gần máy (đổi cả y, và nhân cỡ người o.k).
+// Đi vào / đi ra / đi ngang: const d = dnDi(t, x0, x1, t0, t1, { s }); nguoi(t, d.x, y, s, vai(MA, { dang: d.dang, phase: d.phase, diK: d.diK, flip: d.flip, goc: d.goc }))
+//   trước t0 đứng ở x0, sau t1 đứng ở x1. MƯỢT: tăng tốc / hãm dần (o.tang giây), bước to dần rồi nhỏ dần (diK),
+//   nhịp bước tính theo quãng đường nên chân không trượt; xoay người từ góc đứng sang nghiêng trước khi đi và quay lại sau khi dừng (o.quay giây).
+//   o.s = cỡ người truyền cho nguoi() (để khớp sải bước) · o.tuoi nếu là trẻ con / người già · y1 (tuỳ chọn) = đi xa / lại gần máy (đổi cả y, và nhân cỡ người o.k).
 function dnDi(t, x0, x1, t0, t1, o = {}) {
-  const k = Math.max(0, Math.min(1, (t - t0) / Math.max(0.1, t1 - t0))), e = k * k * (3 - 2 * k), di = t > t0 && t < t1, x = x0 + (x1 - x0) * e;
+  const D = Math.max(0.1, t1 - t0), ta = Math.min(o.tang ?? 0.45, D / 2);       // thời gian tăng tốc = hãm
+  const vf = 1 / (D - ta);                                                       // tốc phẳng (phần quãng / giây) để đi hết đúng lúc t1
+  const tt = Math.max(0, Math.min(D, t - t0));
+  const pos = (u) => u < ta ? vf * u * u / (2 * ta) : u > D - ta ? 1 - vf * (D - u) * (D - u) / (2 * ta) : vf * (u - ta / 2);
+  const e = pos(tt), vk = tt < ta ? tt / ta : tt > D - ta ? (D - tt) / ta : 1, diK = Math.max(0, Math.min(1, vk)) ** 0.8;
+  const x = x0 + (x1 - x0) * e, di = t > t0 && t < t1;
   const y = o.y0 != null ? o.y0 + ((o.y1 ?? o.y0) - o.y0) * e : undefined, s = o.s0 != null ? o.s0 + ((o.s1 ?? o.s0) - o.s0) * e : undefined;
-  return { x, y, s, k: e, dang: di ? 'di' : 'dung', phase: t * 6.5, flip: x1 < x0, goc: di ? (o.goc ?? 'nghieng') : (o.gocDung ?? o.goc ?? '3q') };   // đứng: 3/4 (góc mặc định), đi: nghiêng
+  // nhịp bước theo quãng đường: một chu kỳ (2 bước) đi được 2S/st đơn vị người × cỡ người (ở góc nghiêng). Biên độ nhỏ thì bước ngắn -> nhịp giữ đều.
+  const B = typeof NV2_BUOC !== 'undefined' ? NV2_BUOC : { S: 30, st: 0.6 }, h = (typeof NV2_TUOI !== 'undefined' && NV2_TUOI[o.tuoi || 'tre'] || { h: 1 }).h;
+  const chuKyPx = 2 * B.S / B.st * (o.s ?? s ?? 1) * h * Math.abs(Math.sin(o.gocDi ?? Math.PI / 2)) || 1;
+  const vMax = Math.abs(x1 - x0) * vf, w = 2 * Math.PI * vMax / chuKyPx;        // rad / giây khi đi đều
+  let tich = 0; const nb = 48; for (let k = 0; k < nb; k++) { const u = (k + 0.5) / nb * tt, v = u < ta ? u / ta : u > D - ta ? (D - u) / ta : 1, a = Math.max(0.05, v) ** 0.8; tich += v / a * tt / nb; }   // bước ngắn lại theo biên độ -> nhịp = tốc / (sải × biên độ)
+  const phase = (o.phase0 ?? 0) + w * tich;
+  const G = { thang: 0, '3q': 0.66, nghieng: Math.PI / 2, lung: Math.PI }, gd = o.gocDung ?? o.goc ?? '3q', gD = typeof gd === 'number' ? gd : G[gd], gi = o.goc ?? 'nghieng', gI = typeof gi === 'number' ? gi : G[gi];
+  const q = o.quay ?? 0.45, sm = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * k * (k * (6 * k - 15) + 10); };
+  const kq = t <= t0 ? sm(1 - (t0 - t) / q) : t >= t1 ? sm(1 - (t - t1) / q) : 1;    // xoay sang nghiêng trong q giây trước khi bước, quay lại sau khi dừng
+  const goc = kq <= 0 ? gd : kq >= 1 && di ? gi : gD + (gI - gD) * kq;
+  return { x, y, s, k: e, dang: di ? 'di' : 'dung', phase, diK: di ? diK : 0, flip: x1 < x0, goc };
 }
 // Đổi tay mượt: Object.assign(o, dnTay(t, 1.2, 'buong', 'chi'))  → từ giây 1,2 tay buông giơ lên chỉ trong 0,6 giây
 function dnTay(t, t0, tu, den, dai = 0.6) { const k = Math.max(0, Math.min(1, (t - t0) / dai)); return k >= 1 ? { tay: den } : { tay: den, tayTu: tu, tayK: k }; }
+// VÁI (thắp hương / chắp tay vái): Object.assign(o, dnVai(t, 3.0, { lan: 3, kieu: 'huong' }))  → từ giây 3: nâng tay lên trán, vái 3 lần, hạ tay
+//   kieu 'huong' (cầm nén hương, nhớ truyền vat: VAT.nhang) | 'chap' (chắp tay). Dùng được khi đứng hoặc quỳ (dang: 'quy'). nhip = giây mỗi lần vái.
+function dnVai(t, t0, o = {}) {
+  const n = o.lan ?? 3, nhip = o.nhip ?? 1.7, len = o.len ?? 0.8, goc = o.kieu === 'huong' ? 'huong' : 'chapTay', tren = o.kieu === 'huong' ? 'huongTran' : 'chapTran', sau = (o.sau ?? 0.8);
+  const u = t - t0, T1 = len + n * nhip, e5 = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * k * (k * (6 * k - 15) + 10); };
+  if (u <= 0) return { tay: goc }; if (u >= T1 + sau) return { tay: goc };
+  if (u < len) return { tay: tren, tayTu: goc, tayK: u / len };
+  if (u > T1) return { tay: goc, tayTu: tren, tayK: (u - T1) / sau };
+  const k = ((u - len) / nhip) % 1, c = k < 0.45 ? e5(k / 0.45) : k < 0.6 ? 1 : 1 - e5((k - 0.6) / 0.4);   // cúi xuống êm — dừng một nhịp — ngẩng lên êm
+  return { tay: tren, khom: (o.sau0 ?? 0) + (o.sau1 ?? 0.5) * c, cuiDau: 0.08 * c, lui: 14 * c };
+}
+// LẠY (quỳ, theo mẫu quyKhan/quyLay đã duyệt): Object.assign(o, dnLay(t, 4.0, { lan: 3 })) → từ giây 4 lạy 3 lạy (chắp tay → cúi trán sát sàn → ngẩng về chắp)
+//   trước đó cho quỳ xuống: dnChuoi(t, [[0, 'dung'], [1, 'quyKhan', 1.4]])
+function dnLay(t, t0, o = {}) { const n = o.lan ?? 3, nhip = o.nhip ?? 2.6, u = t - t0; if (u <= 0 || u >= n * nhip) return { dang: 'quyKhan' };
+  const k = (u / nhip) % 1, e5 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (6 * x - 15) + 10); };
+  return { dang: 'quyLay', lay: k < 0.42 ? e5(k / 0.42) : k < 0.58 ? 1 : 1 - e5((k - 0.58) / 0.42) }; }
+// NIỆM PHẬT: Object.assign(o, dnNiem(t)) → chắp tay trước ngực, đầu hơi cúi, mắt rũ, môi lẩm nhẩm, gật rất nhẹ theo nhịp niệm
+function dnNiem(t, o = {}) { const nh = o.nhip ?? 1.4, k = (t / nh) % 1; return { tay: 'chapTay', cuiDau: 0.16 + 0.05 * Math.sin(2 * Math.PI * t / nh), noi: 0.04 + 0.09 * Math.max(0, Math.sin(2 * Math.PI * k * 2)) * (k < 0.7 ? 1 : 0), mat: o.mat ?? 'nham' }; }
+// Đổi tư thế mượt: Object.assign(o, dnDoiDang(t, 2.0, 'dung', 'ngoiGhe'))  → từ giây 2 ngồi xuống ghế trong 1,1 giây (hông hạ dần, chúi người lấy đà, tay về đùi)
+//   chuỗi: dnChuoi(t, [[0, 'dung'], [2, 'ngoiXom', 0.8], [2.8, 'ngoiBet', 0.9], [4, 'namNgua', 1.3]]) → đứng, ngồi xổm, ngồi bệt, ngả lưng nằm ngửa
+//   (đứng <-> ngồi bệt / nằm: luôn đi qua ngoiXom như người thật; số thứ 3 = thời gian đổi)
+function dnDoiDang(t, t0, tu, den, dai = 1.1) { const k = Math.max(0, Math.min(1, (t - t0) / dai)); return k >= 1 ? { dang: den } : k <= 0 ? { dang: tu } : { dang: den, dangTu: tu, dangK: k }; }
+function dnChuoi(t, ds, dai = 1.1) { let r = { dang: ds[0][1] }; for (let j = 1; j < ds.length; j++) if (t >= ds[j][0]) r = dnDoiDang(t, ds[j][0], ds[j - 1][1], ds[j][1], ds[j][2] ?? dai); return r; }
 // Quay đầu / quay người dần: goc: dnQuay(t, t0, 'lung', 'thang')  → số radian, bộ vẽ xoay dần
 function dnQuay(t, t0, tu, den, dai = 0.8) { const G = { thang: 0, '3q': 0.66, nghieng: Math.PI / 2, lung: Math.PI }, a = typeof tu === 'number' ? tu : G[tu], b = typeof den === 'number' ? den : G[den];
-  const k = Math.max(0, Math.min(1, (t - t0) / dai)), e = k * k * (3 - 2 * k); return a + (b - a) * e; }
+  const k = Math.max(0, Math.min(1, (t - t0) / dai)), e = k * k * k * (k * (6 * k - 15) + 10); return a + (b - a) * e; }
 
 // ---- ĐỘ SÁNG KÊNH: rợn mà KHÔNG u ám — nền sáng, người sáng (anh chốt lại 10/12/2026) ----
 // Nền đêm / đèn dầu sáng lên, bớt xám, viền tối nhẹ. Một cảnh muốn tối hẳn (cảnh lặng trước cú hù) thì truyền { toi: 0.4 } vào kdSang hoặc sp.sang < 1.
