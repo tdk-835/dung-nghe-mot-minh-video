@@ -59,7 +59,7 @@ Nói 1 câu vì sao: chọn hướng trước thì chủ đề, tiêu đề, thu
 Từ đó mọi khâu (chủ đề, tiêu đề, thumbnail, giọng kể trong lời, `dang-youtube.md`) **bám `kenh-cua-toi.md`**.
 
 ## Quy trình chung (chốt 2026-12-10) — đè lên các khâu dưới khi khác nhau
-- **Độ dài 25-35 phút, 8-9 chương.** Mở bằng `chuong-00` = **móc**: cảnh đáng sợ nhất truyện (30-45 s), rồi "Ba tuần trước…" quay về đầu. **Không thẻ tiêu đề** trong video. Kết bằng **cliffhanger** cho tập sau.
+- **Độ dài 25-35 phút, 8-9 chương.** Mở bằng `chuong-00` = **móc**: cảnh đáng sợ nhất truyện (30-45 s), rồi "Ba tuần trước…" quay về đầu. **Không thẻ tiêu đề** trong video. Kết theo `luat/HOOK-TWIST.md`: dừng ở một lựa chọn bỏ ngỏ, ưu tiên truyện lẻ trọn một tập. **Hook, tờ luật, ba tầng lật: làm đủ 6 bước và soát đủ 11 ô kiểm của `luat/HOOK-TWIST.md` trước khi gửi anh duyệt truyện.**
 - **Chỉ 2 lần dừng chờ duyệt**: (1) dàn ý + tiêu đề + 2 thumbnail + bảng giọng; (2) ảnh soi toàn bộ cảnh. Ngoài ra làm liền.
 - **Mỗi người một giọng**: `<dự án>/bang-giong.json` = `{"người kể": {"ma","toc","ten"}, "<Tên>": {…}}` — không ai trùng giọng ai; mọi lời nhân vật là dòng `[thoại: Tên]` riêng (xem `luat/TIENG.md`).
 - **Máy quay + che khuất**: `luat/MAY-QUAY.md` (cắt dứt khoát, shot 3-6 s, chỉ Static / Slow_Zoom_In / Jump_Punch_Shake, 4 góc cố định mỗi nơi, gần che xa, nhìn ngang 1 chân).

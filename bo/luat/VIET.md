@@ -25,6 +25,7 @@
 Chuyện dài (≥ 8 phút) nên chọn loại có **người gây ra** (bùa ngải, oan khuất, lời nguyền) — đủ chất cho 2 cú lật.
 
 ## Chuyện dài (> 2 phút) — chia chương 3-5 phút
+> **Hook, twist, kết: theo `HOOK-TWIST.md` (anh chốt 2026-12-10) — tệp đó đứng trên bảng dưới đây ở chỗ nào khác nhau** (lật 1 ở 55–70 %, lật 2 ở 75–85 % kèm phát lại cảnh hook, kết dừng ở một lựa chọn bỏ ngỏ, tờ luật 4–5 điều, lỗi nhỏ của nhân vật chính, ma hiện qua thiết bị, giờ chính xác đến phút).
 Giọng kể chậm có lặng ≈ **140 chữ / phút** → chương 4 phút ≈ 560 chữ ≈ 30-40 câu (câu 12-20 chữ; 1 câu = 1 cảnh — cảnh dùng lại `bo-canh.js` nên không phải vẽ mới từng câu).
 
 **Khung theo % độ dài:**
