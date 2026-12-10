@@ -32,6 +32,7 @@ Quy trình chung mới (25-35 phút, móc mở đầu, mỗi người một gi�
 - **GitHub / đăng YouTube**: hỏi anh trước khi push, tạo release hay đăng bất cứ thứ gì. `gh auth login` để anh tự làm. Không bao giờ đưa `cau-hinh/API-KEY.txt` hay `genmax_key.txt` lên.
 
 ## Sửa / thêm nhân vật
+- **Bảng nhân vật đã duyệt** (màu theo bảng màu kênh) lưu ở `bo/bang-nhan-vat/` (`dan-dien-vien.jpg`, từng vai, tư thế). Vẽ lại thì chép đè vào đó; bảng màu cũ không lưu.
 - **Thêm hoặc đổi vai**: khai trong `<thư mục kênh>/kenh/nhan-vat.js` (`const DAN = { … }`), rồi chạy `node cong-cu/bang_nhan_vat.js "<thư mục kênh>"` và `node cong-cu/bang_tu_the.js "<thư mục kênh>" <MA>`. Gửi bảng cho anh duyệt.
 - **Sửa bộ vẽ** (`bo/do-nghe/nguoi-kenh.js`) làm theo trình tự:
   1. Chép bản cũ ra trước khi sửa.
