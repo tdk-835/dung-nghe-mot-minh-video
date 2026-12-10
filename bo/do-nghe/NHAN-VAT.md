@@ -85,6 +85,10 @@ Sửa `nguoi-kenh.js` xong: chép bản cũ ra trước, sửa, `node --check`, 
 - Đổi tư thế mượt (đã chốt): `Object.assign(o, dnDoiDang(t, 2, 'dung', 'ngoiGhe'))` hoặc chuỗi `dnChuoi(t, [[0,'dung'],[1,'ngoiXom',0.8],[1.8,'ngoiBet',0.9],[3,'namNgua',1.3]])` (số thứ 3 = thời gian đổi). Đứng ↔ ngồi bệt / nằm luôn đi qua `ngoiXom`. Quỳ hạ từng gối. Dáng mới `namNgua` (nằm ngửa trên sàn, tay duỗi dọc thân).
 - Thắp hương / vái đứng (đã chốt): `Object.assign({ dang: 'dung', vat: VAT.nhang }, dnVai(t, 1, { lan: 3, kieu: 'huong' }))` — nén hương kẹp trong tay chắp đã chốt; `kieu: 'chap'` = chắp tay vái.
 - Quỳ khấn → lạy (đã chốt, theo mẫu quyKhan/quyLay): `dnChuoi(t, [[0,'dung'],[0.6,'quyKhan',1.6]])` rồi `dnLay(t, 3.4, { lan: 3 })`.
+- Giật mình (đã chốt): `const g = dnGiatMinh(t, 2, { s })` → vẽ ở `x + g.dx`, `Object.assign(o, g)` — nảy người ra sau, tay phải bịt miệng, mắt trợn.
+- Run sợ (đã chốt): `Object.assign(o, dnRun(t))` — khoanh tay ôm mình (`tay: 'omMinh'`), run nhẹ.
+- Ngã ngồi lết lùi (đã chốt): `const n = dnNgaLui(t, 2, { s })` → `x + n.dx`.
+- Cúi nhặt đồ (đã chốt): `const n = dnNhat(t, 2); if (n.coVat) n.vat = VAT.den;` — tay phải nhặt, xong xách thả dọc người (`tay: 'xach'`).
 - Niệm Phật (đã chốt): `Object.assign(o, dnNiem(t))` — chắp tay, mắt nhắm, gật nhẹ, môi mấp máy.
 - Soi lại: `node cong-cu/soi_dong_tac.js` · `soi_quy.js` · `soi_vai.js` · `soi_di_vao.js` `"<kênh>"` (60 khung/giây, ra `kenh/bang-nhan-vat/`).
 

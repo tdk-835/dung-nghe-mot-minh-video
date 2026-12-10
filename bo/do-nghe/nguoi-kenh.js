@@ -116,6 +116,9 @@ const NV2_TAY = {
   chay:      (i, sx, K) => { const f = -Math.cos(K.ph + i * Math.PI - 0.35), a = 0.2 + 0.8 * f, r = 62 + 4 * f;   // khuỷu gập ~90°, vung quanh vai
                return [sx * (K.sw - 1 + 3 * Math.max(0, f)), K.yVai + 6 + r * Math.cos(a), r * Math.sin(a)]; },
   dauGoi:    (i, sx, K) => [sx * (K.hw * 0.5 + 3), K.hy - 13, 40],   // bàn tay đặt nhẹ giữa đùi, khuỷu chùng tự nhiên (không duỗi thẳng tới gối)
+  nhat:      (i, sx, K) => i === 0 ? [sx * 12, -6, 80] : [sx * (K.hw * 0.5 + 8), -62, 34],   // ngồi xổm nhặt đồ: tay phải với chạm đất TRƯỚC mũi chân, tay trái thả trên đùi
+  omMinh:    (i, sx, K) => [-sx * (K.sw + 1), K.yVai + 34 + i * 10, 10 + i * 5],   // sợ: khoanh tay ôm lấy mình, bàn tay nắm bắp tay bên kia, khuỷu khép trước bụng
+  xach:      (i, sx, K) => i === 0 ? [sx * (K.sw + 5), K.yVai + 92, 9] : [sx * (K.sw + 4), K.yVai + 98, 3],   // xách đồ (đèn, giỏ) thả dọc người, hai tay dài đều
   datBung:   (i, sx, K) => [sx * (K.sw + 6), K.yVai + 100, 4],   // nằm ngửa: hai tay duỗi thả lỏng dọc thân, bàn tay úp cạnh đùi
   chongTay:  (i, sx, K) => [sx * (K.sw + 10), -14, -26],
   omGoi:     (i, sx, K) => [-sx * 4, -74, 60],
@@ -123,7 +126,7 @@ const NV2_TAY = {
   lay:       (i, sx, K) => [sx * 24, -9, 128],
   motGoi:    (i, sx, K) => i === 1 ? [sx * 24, -93, 64] : [sx * (K.sw + 8), K.yVai + 94, 8],
 };
-const NV2_TAY_NEO = ['dauGoi', 'chongTay', 'omGoi', 'thien', 'lay', 'motGoi'];
+const NV2_TAY_NEO = ['nhat', 'dauGoi', 'chongTay', 'omGoi', 'thien', 'lay', 'motGoi'];
 // mặt khác nhau giữa các người cùng tuổi: net 0..9 → hàm, mũi, mày, mắt, miệng
 const NV2_NET = [[0, 0, 0, 0, 0, 0], [1.5, 1, 0.4, -0.3, 0.8, 1], [-1, -1, -0.3, 0.4, -0.6, -0.5], [2, 2, 0.6, -0.5, 0.3, 0.5], [-1.5, 0.5, -0.4, 0.2, 1, -1],
   [0.5, -1.5, 0.8, 0.3, -1, 0.8], [-0.5, 1.5, -0.6, -0.2, 0.5, 0], [1, -0.5, 0.2, 0.5, -0.4, -0.8], [-2, 1, 0.5, -0.4, 0.8, 1.2], [0.8, 0, -0.2, 0.1, -0.8, -0.3]];   // [hàm, mũi, mày, mắt to, mắt xếch, miệng]
@@ -202,7 +205,7 @@ function nguoi(t, x, y, s, o = {}) {
     const raSau = A3[2] < G3[2] - 25, ngangTruoc = !raSau && Math.abs(A3[1] - G3[1]) < Math.abs(A3[2] - G3[2]);
     const T3 = J.ban || (raSau ? [A3[0], A3[1] + 5, A3[2] - 17] : ngangTruoc ? [A3[0], A3[1] - 15, A3[2] + 4] : [A3[0], A3[1], A3[2] + 17]);
     const h = pj(H3), g = pj(G3), a = pj(A3), bc = pj(T3), zT = sau(G3), zS = (sau(G3) + sau(A3)) / 2, duiTruoc = Math.abs(G3[2]) > 25, thang = !duiTruoc && !raSau && G3[1] < -40;
-    const diDung = dang === 'di' || dang === 'dung';   // đi / đứng: đùi + cẳng LUÔN nằm sau vạt áo, không lòi chân ra trước áo
+    const diDung = (dang === 'di' || dang === 'dung') && !(dK0 < 1 && D.hy > -132);   /* đang ngồi xổm đứng dậy: gối còn co ra trước thì chân vẽ trước áo như dáng ngồi */   // đi / đứng: đùi + cẳng LUÔN nằm sau vạt áo, không lòi chân ra trước áo
     const aoDai = !sit && (dai > -60 || o.ao === 'dam'), oT = !diDung && duiTruoc && zT > (lung ? 22 : -5) && !aoDai && (dang !== 'chay' || G3[1] < -70) && !(layDong && D.layK > 0.5) ? 0.55 + zT * 0.01 : -40 + zT * 0.1, oS = !diDung && zS > 20 && !aoDai && (dang !== 'chay' || (G3[1] < -70 && !thang)) ? 0.5 + zS * 0.01 : -41 + zS * 0.1;   // áo dài/áo the: chân luôn nằm trong vạt áo
     ve.push([oS, () => {
       if (coChan) _to2(thang ? _chi2([dang === 'vaiDung' && aoDai ? [h[0] + (g[0] - h[0]) * 0.35, h[1] + (g[1] - h[1]) * 0.35] : h, g, a], [nu ? 12.5 : 13.5, 10, 7.5]) : _chi2([g, a], [10.5, 7.5]), mauQ(sau(A3) < -4), L, { sau: 4 });   // chân gần thẳng: 1 khối liền
@@ -298,16 +301,16 @@ function nguoi(t, x, y, s, o = {}) {
     if ((camHuong || kc === 'chapTran') && !lung && Math.abs(c) > 0.2) D3[0] -= 0.55 * D3[2] * sn / c;   // 3/4: dời đôi tay về giữa người trên màn hình -> tay gần không vắt ngang ngực
     const P3 = kieu === 'layDong' && D.layK > 0.5 ? [sx * (hw * 0.62 + 18), -7, S3[2] - 26].map((v, j) => v - S3[j]) : rot(Sb.map((v, j) => v + vP[j] * 40)).map((v, j) => v - S3[j]);   // lạy: khuỷu hạ xuống sàn cạnh gối
     const [K3, W3] = _ik3(S3, D3, 52, 47, P3), S = pj(S3), khuyu = pj(K3), cot = pj(W3); coTay.push(cot); { const dx = cot[0] - khuyu[0], dy = cot[1] - khuyu[1], l = Math.hypot(dx, dy) || 1; longTay.push([cot[0] + dx / l * 8, cot[1] + dy / l * 8]); }   // giữa lòng bàn tay: sào chèo đi qua đây
-    const dz = kieu === 'layDong' && D.layK > 0.5 ? (lung ? -30 : 8) + sau(S3) * 0.01 : (sau(S3) + sau(D3)) / 2 + (D3[2] > 14 ? (lung ? -24 : 24) : 0), xa = sau(S3) < -6, ma = xa ? _toi2(ao, 0.8) : ao, md = xa ? _toi2(da, 0.82) : da;
+    const dz = kieu === 'layDong' && D.layK > 0.5 ? (lung ? -30 : 8) + sau(S3) * 0.01 : (sau(S3) + sau(D3)) / 2 + (D3[2] > 14 && !(sau(S3) < -6 && D3[1] > hy - 30) ? (lung ? -24 : 24) : 0), xa = sau(S3) < -6,   /* tay XA với xuống thấp (nhặt đồ, tì đùi): nằm sau chân gần, không đè lên chân */ ma = xa ? _toi2(ao, 0.8) : ao, md = xa ? _toi2(da, 0.82) : da;
     if (lung && c < -0.6 && kieu === 'omGoi') ve.push([50, () => _to2(_chi2([S, khuyu], [10, 8.6]), ma, L, { sau: 4 })]);   // ôm gối nhìn từ sau: thấy bắp tay + khuỷu ôm hai bên lưng
     const xaCheo = kieu === 'cheo' && o.flip && !lung && sx === K.xa;   // chèo quay ngược: tay trái là tay xa → cả cánh tay nằm sau thân, chỉ bàn tay ló ra ở hông
     ve.push([xaCheo ? -50 : lung ? (sau(S3) > 6 && D3[2] < 14 ? dz : dz - 20) : ['cheMat', 'cheMieng'].includes(kieu) ? dz : Math.min(dz, 11), () => {   // tay không đè lên mặt, trừ khi che mặt/miệng
       if (xaCheo) return;   // chèo quay ngược: không vẽ ống tay xa (nét thừa anh khoanh), chỉ vẽ bàn tay ở hông
       if (ao2.tayNgan || o.tayNgan) { const giua = [(S[0] + khuyu[0]) / 2, (S[1] + khuyu[1]) / 2]; _to2(_chi2([S, khuyu, cot], [7.5, 6.2, 4.8]), md, L, { sau: 3 }); _to2(_chi2([S, giua], [10.5, 9]), ma, L, { sau: 4 }); }
       else _to2(_chi2([S, khuyu, cot], [10, 8.2, ao2.tayRong ? 9.5 : 6.6]), ma, L, { sau: 4 });
-      if (!chap && !xaCheo) banTay(cot, tayUp ? [cot[0] - sn * 12, cot[1] - (1 - Math.abs(sn)) * 7] : khuyu, md, L, [-sx * c + sn, 0], tayUp ? 0.75 + 0.25 * Math.abs(sn) : 1);   // úp sàn: ngón hướng trước
+      if (!chap && !xaCheo) banTay(cot, tayUp ? [cot[0] - sn * 12, cot[1] - (1 - Math.abs(sn)) * 7] : khuyu, md, L, kc === 'cheMieng' && i === 0 ? [sx * c - sn, 0] : [-sx * c + sn, 0], tayUp ? 0.75 + 0.25 * Math.abs(sn) : 1);   // úp sàn: ngón hướng trước
       const tayDat = kieu === 'lay' || kieu === 'chongTay' || kieu === 'layDong';   // tay úp/chống sàn: không cầm đồ
-      if (i === 1 && o.vat && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) o.vat(cot[0], cot[1] + 8);
+      if (i === (kc === 'xach' || kc === 'nhat' ? 0 : 1) && o.vat && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) o.vat(cot[0], cot[1] + 8);
       if (i === 0 && o.vatTrai && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) o.vatTrai(cot[0], cot[1] + 8);
     }]);
     if (xaCheo) ve.push([20, () => banTay(cot, khuyu, md, L, [-sx * c + sn, 0], 1)]);

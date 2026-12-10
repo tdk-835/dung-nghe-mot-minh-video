@@ -153,6 +153,24 @@ function dnVai(t, t0, o = {}) {
 function dnLay(t, t0, o = {}) { const n = o.lan ?? 3, nhip = o.nhip ?? 2.6, u = t - t0; if (u <= 0 || u >= n * nhip) return { dang: 'quyKhan' };
   const k = (u / nhip) % 1, e5 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (6 * x - 15) + 10); };
   return { dang: 'quyLay', lay: k < 0.42 ? e5(k / 0.42) : k < 0.58 ? 1 : 1 - e5((k - 0.58) / 0.42) }; }
+// GIẬT MÌNH (thấy ma): const g = dnGiatMinh(t, 2.0, { s }) → x + g.dx; Object.assign(o, g)
+//   giật nảy người ra sau rất nhanh (0,15 s), tay vụt lên che miệng, mắt trợn; rồi còn run, mặt sợ. Muốn lùi xa thì nối dnDi sau đó. o.huong: -1 lùi sang trái, 1 lùi sang phải (mặc định -1)
+function dnGiatMinh(t, t0, o = {}) { const u = t - t0, s = o.s ?? 1, h = o.huong ?? -1, e5 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (6 * x - 15) + 10); };
+  if (u <= 0) return { dx: 0 };
+  const giat = u < 0.15 ? Math.sin(Math.PI / 2 * u / 0.15) : Math.max(0, 1 - e5((u - 0.15) / 0.9)), lui = e5((u - 0.1) / 0.9), run = u > 0.3 ? Math.max(0.35, 1 - (u - 0.3) / 3) : 0;
+  return Object.assign({ dx: h * s * (8 * lui + 7 * giat),   /* nảy người ra sau tại chỗ, không trượt chân */ khom: -0.22 * giat + 0.08 * lui + 0.01 * run * Math.sin(t * 47), cuiDau: -0.12 * giat, lui: 0, mat: u < 1.2 ? 'kinhHai' : 'so', noi: u < 0.4 ? 0.7 : 0 }, dnTay(t, t0 + 0.02, 'buong', 'cheMieng', 0.16)); }
+// RUN SỢ: Object.assign(o, dnRun(t)) → khom co người, hai tay ôm lấy mình, run bần bật nhẹ, đầu rụt, mắt sợ. muc 0..1 = mức run
+function dnRun(t, o = {}) { const m = o.muc ?? 0.7, j = (a) => Math.sin(t * 53 + a) * 0.5 + Math.sin(t * 31 + a * 2) * 0.5;
+  return { dx: 1.4 * m * j(0), khom: 0.14 + 0.025 * m * j(1), cuiDau: 0.12 + 0.03 * m * j(2), tay: 'omMinh', mat: 'so', noi: 0.08 * Math.max(0, j(3)) }; }
+// NGÃ NGỒI vì sợ rồi lết lùi: const n = dnNgaLui(t, 2.0, { s }) → x + n.dx; Object.assign(o, n)  (sợ quá khuỵu xuống ngồi bệt, chống tay lết ra sau)
+function dnNgaLui(t, t0, o = {}) { const u = t - t0, s = o.s ?? 1, h = o.huong ?? -1, e5 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (6 * x - 15) + 10); };
+  if (u <= 0) return { dx: 0 }; const nga = dnDoiDang(t, t0, 'dung', 'ngoiBet', 0.45), k = Math.max(0, u - 0.6), buoc = Math.min(o.lan ?? 3, k / 0.55), f = buoc % 1;
+  const lui = (Math.floor(buoc) + e5(f / 0.6)) * 22 * s;   // mỗi lần chống tay lết: nhích nhanh rồi dừng
+  return Object.assign(nga, { dx: h * (8 * s * e5(u / 0.45) + lui), mat: 'kinhHai', khom: u > 0.6 ? 0.05 * Math.sin(Math.PI * Math.min(1, f / 0.6)) : 0 }); }
+// CÚI NHẶT ĐỒ: Object.assign(o, dnNhat(t, 2.0)) → ngồi xổm xuống, tay với xuống đất, cầm lên, đứng dậy (từ giây t0, ~2,4 s). Sau khi nhặt: o.vat là đồ cầm tay.
+function dnNhat(t, t0, o = {}) { const u = t - t0; if (u <= 0) return { dang: 'dung' };
+  const d = dnChuoi(t, [[t0, 'dung'], [t0, 'ngoiXom', 0.9], [t0 + 1.5, 'dung', 0.9]]); if (u < 0.5) return Object.assign(d, { tay: 'buong' });
+  if (u < 1.5) return Object.assign(d, dnTay(t, t0 + 0.5, 'buong', 'nhat', 0.5)); return Object.assign(d, dnTay(t, t0 + 1.5, 'nhat', 'xach', 0.7), { coVat: true }); }
 // NIỆM PHẬT: Object.assign(o, dnNiem(t)) → chắp tay trước ngực, đầu hơi cúi, mắt rũ, môi lẩm nhẩm, gật rất nhẹ theo nhịp niệm
 function dnNiem(t, o = {}) { const nh = o.nhip ?? 1.4, k = (t / nh) % 1; return { tay: 'chapTay', cuiDau: 0.16 + 0.05 * Math.sin(2 * Math.PI * t / nh), noi: 0.04 + 0.09 * Math.max(0, Math.sin(2 * Math.PI * k * 2)) * (k < 0.7 ? 1 : 0), mat: o.mat ?? 'nham' }; }
 // Đổi tư thế mượt: Object.assign(o, dnDoiDang(t, 2.0, 'dung', 'ngoiGhe'))  → từ giây 2 ngồi xuống ghế trong 1,1 giây (hông hạ dần, chúi người lấy đà, tay về đùi)
