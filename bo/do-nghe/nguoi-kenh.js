@@ -420,24 +420,37 @@ function tocSau(o, L, m) {   // tóc sau lưng: vẽ SAU thân áo
   const tocMau = o.tocMau || (gia ? '#a7a3a0' : trung ? '#2a2526' : '#181517');
   TOC_SAU[toc]?.(o, { ngh: m.ngh, lung: m.lung, q: m.q, tocMau, rim: { rim: true, sau: 4 }, L, nu, be: tuoi === 'be', gia, dx: m.ngh ? 0 : m.q * 7 });
 }
+// khuôn cằm-quai hàm: (bề ngang w) → [y bắt đầu quai hàm, điểm uốn x, y, góc hàm x, y cằm, nửa bề ngang cằm]
+const KHUON_NV2 = {   // nửa phải khuôn mặt, đi từ thái dương xuống cằm — toàn ĐƯỜNG THẲNG vát góc (nét kênh: mặt góc cạnh như mặt ma avatar), không tròn
+  vuong:    (w) => [[w, 9], [w - 1.5, 19], [w * 0.5, 27], [w * 0.28, 28]],
+  dai:      (w) => [[w - 0.3, 12], [w * 0.62, 25.5], [w * 0.26, 30], [w * 0.1, 30.5]],
+  nhon:     (w) => [[w - 0.4, 6], [w * 0.62, 20], [w * 0.16, 29], [w * 0.05, 29.5]],
+  traiXoan: (w) => [[w - 0.2, 8], [w * 0.7, 21], [w * 0.24, 28.2], [w * 0.1, 28.5]],
+  gay:      (w) => [[w - 0.4, 4], [w - 2.8, 14], [w * 0.6, 24.5], [w * 0.22, 29.5], [w * 0.08, 29.8]],
+  luc:      (w) => [[w + 0.4, 9], [w * 0.74, 21.5], [w * 0.34, 26], [w * 0.15, 26.3]],
+};
 function dauNguoi(t, o, L, m) {
   const nu = o.gioi === 'nu', tuoi = o.tuoi || 'tre', be = tuoi === 'be', gia = tuoi === 'gia', trung = tuoi === 'trung';
   const toc = o.toc || (nu ? 'dai' : 'ngan'), tocMau = o.tocMau || (gia ? '#a7a3a0' : trung ? '#2a2526' : '#181517'), q = m.q, ngh = m.ngh, lung = m.lung;
-  const dx = ngh ? 0 : q * 7, net = o.net || 0, V = NV2_NET[net % 10];
+  const dx = ngh ? 0 : q * 7, net = o.net || 0, V = NV2_NET[net % 10], F = o.mt || {};
   const rim = { rim: true, sau: 4 }, c = { ngh, lung, q, tocMau, rim, L, nu, be, gia, dx };
   const dauP = () => { const p = new Path2D();
     if (ngh) {
       p.moveTo(-17, -6); p.quadraticCurveTo(-19, -25, 2, -25); p.quadraticCurveTo(17, -24, 18, -8); p.lineTo(19, -2);
-      p.quadraticCurveTo(22, 4, 24.5, 7); p.lineTo(19.5, 9.5); p.quadraticCurveTo(20.5, 12, 19.5, 14); p.quadraticCurveTo(21, 16, 19, 18.5);
-      p.quadraticCurveTo(be ? 18 : 17, gia ? 24 : 23, nu ? 10 : 12, 24); p.quadraticCurveTo(nu ? 2 : 0, 24, -6, 17); p.quadraticCurveTo(-15, 12, -17, -6); }
+      const nm = (F.mui || 0) * 0.7 * (F.muiKieu === 'nut' ? 0.5 : 1), cy = ({ dai: 4, nhon: 3, gay: 3.5, traiXoan: 2, vuong: 2.5, luc: 0 }[F.khuon] ?? 1.5) * (be ? 0.5 : 1), cn = F.khuon === 'nhon' || F.khuon === 'traiXoan' ? -1.5 : F.khuon === 'vuong' ? 1 : 0;   // nghiêng: mũi, cằm theo khuôn riêng
+      p.quadraticCurveTo(22 + nm * 0.5, 4, 24.5 + nm, 7 + nm * 0.3); p.lineTo(19.5, 9.5); p.quadraticCurveTo(20.5, 12, 19.5, 14); p.quadraticCurveTo(21, 16, 19, 18.5);
+      p.quadraticCurveTo((be ? 18 : 17) + cn, (gia ? 24 : 23) + cy, (nu ? 10 : 12) + cn, 24 + cy); p.quadraticCurveTo(nu ? 2 : 0, 24 + cy, -6, 17 + cy * 0.6); p.quadraticCurveTo(-15, 12, -17, -6); }
     else if (lung) { const w = (be ? 20.5 : nu ? 18 : 19) + V[0] * 0.35;   // nhìn từ sau: sọ tròn, thu vào gáy
       p.moveTo(-w, -4); p.quadraticCurveTo(-w, -25, 0, -25); p.quadraticCurveTo(w, -25, w, -4); p.quadraticCurveTo(w + 0.5, 8, w - 4, 15); p.quadraticCurveTo(w - 9, 20, w - 11, 26);
       p.lineTo(-(w - 11), 26); p.quadraticCurveTo(-(w - 9), 20, -(w - 4), 15); p.quadraticCurveTo(-w - 0.5, 9, -w, -4); }
-    else { const w = (be ? 20.5 : nu ? 18 : 19) + V[0] * 0.35, cx = (v) => v + (v > 0 ? -q * 2.5 : 0);
-      p.moveTo(cx(-w), -4); p.quadraticCurveTo(cx(-w), -25, 0, -25); p.quadraticCurveTo(cx(w), -25, cx(w), -4);
-      if (be) { p.quadraticCurveTo(cx(w), 22, 0, 23); p.quadraticCurveTo(cx(-w), 22, cx(-w), -4); }
-      else if (nu) { p.quadraticCurveTo(cx(w - 0.5), 12, cx(10), 19); p.quadraticCurveTo(cx(4), 24.5, 0, 24.5); p.quadraticCurveTo(cx(-4), 24.5, cx(-10), 19); p.quadraticCurveTo(cx(-w + 0.5), 12, cx(-w), -4); }
-      else { const ham = (gia ? 17 : 15.5) + V[0]; p.lineTo(cx(w - 0.5), 9); p.quadraticCurveTo(cx(w - 1), ham + 3, cx(ham - 3), ham + 5 + (gia ? 2 : 0)); p.quadraticCurveTo(cx(6), 25, 0, 25); p.quadraticCurveTo(cx(-6), 25, cx(-ham + 3), ham + 5 + (gia ? 2 : 0)); p.quadraticCurveTo(cx(-w + 1), ham + 3, cx(-w + 0.5), 9); } }
+    else { const w = (be ? 20.5 : nu ? 18 : 19) + V[0] * 0.35 + (F.rong || 0) * (be ? 0.5 : 1), cx = (v) => v + (v > 0 ? -q * 2.5 : 0);
+      const kh = KHUON_NV2[F.khuon] ? F.khuon : be ? 'luc' : nu ? 'traiXoan' : 'vuong', ds = KHUON_NV2[kh](w).map(([x, y]) => [x, be ? y * 0.9 : y]);
+      if (typeof NV2_KIEU_MAT === 'undefined' || NV2_KIEU_MAT !== 'vat') { const [a1, a2, a3, a4] = [ds[0], ds[ds.length - 3] || ds[0], ds[ds.length - 2], ds[ds.length - 1]];   // mặt thon: cùng khung xương nhưng đường cong mềm
+        p.moveTo(cx(-w), -4); p.quadraticCurveTo(cx(-w), -25, 0, -25); p.quadraticCurveTo(cx(w), -25, cx(w), -4); p.lineTo(cx(a1[0]), a1[1]); p.quadraticCurveTo(cx(a2[0] + 1.5), a2[1] + 2, cx(a3[0]), a3[1]); p.quadraticCurveTo(cx(a4[0] + 2), a4[1] + 0.8, 0, a4[1] + 0.6);
+        p.quadraticCurveTo(cx(-a4[0] - 2), a4[1] + 0.8, cx(-a3[0]), a3[1]); p.quadraticCurveTo(cx(-a2[0] - 1.5), a2[1] + 2, cx(-a1[0]), a1[1]); p.lineTo(cx(-w), -4); p.closePath(); }
+      else {
+      p.moveTo(cx(-w), -4); p.lineTo(cx(-w * 0.86), -18); p.lineTo(cx(-w * 0.42), -24.5); p.lineTo(cx(w * 0.42), -24.5); p.lineTo(cx(w * 0.86), -18); p.lineTo(cx(w), -4);   // sọ vát: trán phẳng, hai góc thái dương
+      ds.forEach(([x, y]) => p.lineTo(cx(x), y)); [...ds].reverse().forEach(([x, y]) => p.lineTo(cx(-x), y)); p.closePath(); } }
     p.closePath(); return p; };
   if (m.dinh) {   // cúi lạy nhìn từ trước: thấy ĐỈNH ĐẦU, tóc dài xõa xuống sàn
     const coToc = toc !== 'troc' && toc !== 'hoi';
@@ -485,17 +498,21 @@ function dauNguoi(t, o, L, m) {
 }
 
 function _matNV2(t, o, m) {
-  const bc = o.mat || 'binh', nh = o.nhin || [0, 0], { ngh, q, dx, nu, be, gia, trung, net } = m, V = NV2_NET[net % 10];
-  const lechMat = (net % 3 - 1) * 0.6, rongMat = (be ? 6 : nu ? 5.4 : gia ? 4.6 : 5) * (1 + V[3] * 0.15), caoMat = (be ? 4.2 : nu ? 3.3 : gia ? 2.4 : 3) * (1 + V[3] * 0.15) * ({ so: 1.35, kinhHai: 1.6, nghi: 0.6, gian: 0.75, nham: 0, cuoi: 0.7 }[bc] ?? 1);
+  const bc = o.mat || 'binh', nh = o.nhin || [0, 0], { ngh, q, dx, nu, be, gia, trung, net } = m, V = NV2_NET[net % 10], F = o.mt || {}, mT = F.matTo ?? 1, hip = F.matHip || 0;
+  const lechMat = (net % 3 - 1) * 0.6 + (F.matCach || 0), rongMat = (be ? 6 : nu ? 5.4 : gia ? 4.6 : 5) * (1 + V[3] * 0.15) * mT, caoMat = (be ? 4.2 : nu ? 3.3 : gia ? 2.4 : 3) * (1 + V[3] * 0.15) * mT * (1 - 0.35 * hip) * ({ so: 1.35, kinhHai: 1.6, nghi: 0.6, gian: 0.75, nham: 0, cuoi: 0.7 }[bc] ?? 1);
   const eyes = ngh ? [[13.5, -1, 0.72]] : [[-8.5 - lechMat + dx * (1 - q * 0.3), -1, 1 - q * 0.3], [8.5 + lechMat + dx * (1 + q * 0.1), -1, 1]];
+  if (F.goMa && !be) { _net(0.9, 'rgba(50,30,30,0.32)'); ctx.beginPath(); for (const sd of ngh ? [1] : [-1, 1]) { const gx = (ngh ? 9 : sd * 12.5) + dx * (sd > 0 ? 1.1 : 0.8); ctx.moveTo(gx - sd * 1.5, 5); ctx.quadraticCurveTo(gx + sd * 0.8, 9, gx - sd * 0.6, 12.5); } ctx.stroke(); }   // gò má
+  if (F.tham && !be) eyes.forEach(([ex, ey, sc]) => { ctx.fillStyle = 'rgba(70,45,70,0.22)'; ctx.beginPath(); ctx.ellipse(ex, ey + caoMat + 2.6, rongMat * sc * 0.9, 2, 0, 0, 7); ctx.fill(); });   // quầng thâm
+  if (F.nep && !be) { _net(0.8, `rgba(50,30,30,${0.3 * F.nep})`); ctx.beginPath(); for (const k of [0, 1, 2]) { const yy = -13.5 - k * 3, ww = 7 - k * 1.2; ctx.moveTo(dx - ww, yy); ctx.quadraticCurveTo(dx, yy - 1.4, dx + ww, yy); } ctx.stroke(); }   // nếp trán
+  if (F.ruoi) { const [rx, ry] = F.ruoi; if (!ngh || rx > 0) { ctx.fillStyle = '#2a1c1c'; ctx.beginPath(); ctx.arc((ngh ? rx * 0.8 + 6 : rx) + dx * 1.1, ry, 0.95, 0, 7); ctx.fill(); } }   // nốt ruồi
   eyes.forEach(([ex, ey, sc]) => {
     const r = rongMat * sc;
-    if (!be) { _net(1.6, 'rgba(90,62,80,0.28)'); ctx.beginPath(); ctx.moveTo(ex - r * 0.75, ey + caoMat + 1.4); ctx.quadraticCurveTo(ex, ey + caoMat + 3, ex + r * 0.75, ey + caoMat + 1.2); ctx.stroke(); }
+    if (!be && (gia || trung || F.tham)) { _net(1.6, 'rgba(90,62,80,0.28)'); ctx.beginPath(); ctx.moveTo(ex - r * 0.75, ey + caoMat + 1.4); ctx.quadraticCurveTo(ex, ey + caoMat + 3, ex + r * 0.75, ey + caoMat + 1.2); ctx.stroke(); }
     if (gia) { _net(0.9, 'rgba(60,40,40,0.55)'); ctx.beginPath(); ctx.arc(ex, ey + 4.8, r * 0.85, 0.35, Math.PI - 0.35); ctx.stroke(); const ra = ex > dx ? 1 : -1; ctx.beginPath(); ctx.moveTo(ex + ra * (r + 1.5), ey - 1); ctx.lineTo(ex + ra * (r + 4), ey - 2.5); ctx.moveTo(ex + ra * (r + 1.5), ey + 1); ctx.lineTo(ex + ra * (r + 4), ey + 2); ctx.stroke(); }
     if (caoMat < 0.3) { _net(1.4); ctx.beginPath(); ctx.moveTo(ex - r, ey); ctx.quadraticCurveTo(ex, ey + 2.2, ex + r, ey); ctx.stroke(); }
     else {
-      const xe = V[4] * 0.6, ngo = ex > dx ? 1 : -1, yl = ey + 0.4 + (ngo < 0 ? -xe : 0), yr = ey - 0.3 + (ngo > 0 ? -xe : 0);
-      const e = new Path2D(); e.moveTo(ex - r, yl); e.quadraticCurveTo(ex - r * 0.2, ey - caoMat * 1.25, ex + r, yr); e.quadraticCurveTo(ex + r * 0.1, ey + caoMat, ex - r, yl); e.closePath();
+      const xe = F.matXech ?? V[4] * 0.6, ngo = ex > dx ? 1 : -1, cup = F.matKieu === 'cup' ? 1.4 : 0, yl = ey + 0.4 + (ngo < 0 ? cup - xe : 0), yr = ey - 0.3 + (ngo > 0 ? cup - xe : 0), duoi = F.matKieu === 'tron' ? 1.4 : F.matKieu === 'hip' ? 0.7 : 1;
+      const e = new Path2D(); e.moveTo(ex - r, yl); e.quadraticCurveTo(ex - r * 0.2, ey - caoMat * 1.25, ex + r, yr); e.quadraticCurveTo(ex + r * 0.1, ey + caoMat * duoi, ex - r, yl); e.closePath();
       ctx.fillStyle = '#ece8e0'; ctx.fill(e);
       ctx.save(); ctx.clip(e); const ir = (be ? 3.1 : 2.4) * ({ so: 0.75, kinhHai: 0.55 }[bc] ?? 1) * (ngh ? 0.9 : 1), ix = ex + nh[0] * r * 0.45 + (ngh ? 1.2 : 0), iy = ey + nh[1] * 1.2;
       ctx.fillStyle = '#2b2220'; ctx.beginPath(); ctx.arc(ix, iy, ir + 0.8, 0, 7); ctx.fill();
@@ -503,23 +520,25 @@ function _matNV2(t, o, m) {
       if (bc !== 'kinhHai') { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(ix + 0.9, iy - 0.9, 0.7, 0, 7); ctx.fill(); }
       ctx.restore();
       _net(nu ? 1.9 : 1.4); ctx.beginPath(); ctx.moveTo(ex - r - (nu ? 0.8 : 0), ey + 0.6); ctx.quadraticCurveTo(ex - r * 0.2, ey - caoMat * 1.25, ex + r + (nu ? 1 : 0), ey - 0.6); ctx.stroke();
+      if (hip > 0.1) { _net(1.1 + hip, 'rgba(40,25,25,0.55)'); ctx.beginPath(); ctx.moveTo(ex - r * 1.05, ey - caoMat * 0.6); ctx.quadraticCurveTo(ex, ey - caoMat * 1.5 - 1.2 * hip, ex + r * (ex > dx && q > 0 && !ngh ? 0.8 : 1.05), ey - caoMat * 0.7); ctx.stroke(); }   // mí trên sụp
       _net(0.9); ctx.beginPath(); ctx.moveTo(ex - r * 0.7, ey + caoMat * 0.75); ctx.quadraticCurveTo(ex, ey + caoMat * 1.05, ex + r * 0.75, ey + caoMat * 0.55); ctx.stroke();
       if (!be && !gia && !nu) { _net(0.8, 'rgba(30,20,20,0.45)'); ctx.beginPath(); ctx.moveTo(ex - r * 0.6, ey - caoMat * 1.25 - 1.6); ctx.quadraticCurveTo(ex, ey - caoMat * 1.6 - 1.8, ex + r * 0.8, ey - caoMat * 1.1 - 1.4); ctx.stroke(); }
     }
-    const mayY = ey - (be ? 8.5 : 7.5) - ({ so: 1.8, kinhHai: 2.6, buon: 0.6 }[bc] ?? 0), trong = ngh ? -1 : (ex < dx ? 1 : -1);
-    const ng = { so: [-1.6, 1], kinhHai: [-2.2, 1.4], buon: [-2.4, 1.6], nghi: [0.8, -1], gian: [2.6, -1.4], cuoi: [0, 0.4] }[bc] || [0, 0];
-    ctx.lineWidth = Math.max(1, (nu ? 1.5 : be ? 1.3 : gia ? 1.6 : 2.3) + V[2]); ctx.strokeStyle = gia ? '#7d7570' : '#1d1719'; ctx.lineCap = 'round';
-    ctx.beginPath(); const xi = ex + trong * r * 0.9, xo = ex - trong * (r + 1.2); ctx.moveTo(xi, mayY + ng[0]); ctx.quadraticCurveTo(ex, mayY - (nu ? 2.2 : 1.2) + ng[0] * 0.4, xo, mayY + 1 + ng[1]); ctx.stroke();
+    const mayY = ey - (be ? 8.5 : 7.5) - (F.mayCao || 0) - ({ so: 1.8, kinhHai: 2.6, buon: 0.6 }[bc] ?? 0), trong = ngh ? -1 : (ex < dx ? 1 : -1);
+    const ng0 = { so: [-1.6, 1], kinhHai: [-2.2, 1.4], buon: [-2.4, 1.6], nghi: [0.8, -1], gian: [2.6, -1.4], cuoi: [0, 0.4] }[bc] || [0, 0], ng = [ng0[0] + 1.2 * (F.mayXech || 0), ng0[1] - 1.4 * (F.mayXech || 0)];
+    ctx.lineWidth = Math.max(1, (nu ? 1.5 : be ? 1.3 : gia ? 1.6 : 2.3) + V[2] + (F.may || 0)); ctx.strokeStyle = gia ? '#7d7570' : '#1d1719'; ctx.lineCap = 'round';
+    ctx.beginPath(); const thu = !ngh && ex > dx && q > 0 ? 1 - 0.45 * q : 1, xi = ex + trong * r * 0.9, xo = ex - trong * (r + 1.2) * thu;   // mắt xa ở góc 3/4: đuôi mày thu vào, không lòi ra ngoài má ctx.moveTo(xi, mayY + ng[0]); ctx.quadraticCurveTo(ex, mayY - (nu ? 2.2 : 1.2) + ng[0] * 0.4, xo, mayY + 1 + ng[1]); ctx.stroke();
   });
-  const mui = (be ? 6 : nu ? 8 : 10) + V[1];
-  if (!ngh) { _net(1.25); const nx = dx * 1.35 + 0.5; ctx.beginPath(); ctx.moveTo(nx + 1, 0.5); ctx.quadraticCurveTo(nx + 2.8, mui * 0.7, nx + 2.4, mui); ctx.stroke(); ctx.beginPath(); ctx.moveTo(nx - 3.2, mui + 0.6); ctx.quadraticCurveTo(nx, mui + 2.4, nx + 3, mui + 0.6); ctx.stroke(); }
+  const mui = (be ? 6 : nu ? 8 : 10) + V[1] + (F.mui || 0), mT2 = F.muiTo ?? 1;
+  if (!ngh) { _net(1.25); const nx = dx * 1.35 + 0.5; ctx.beginPath(); const nut = F.muiKieu === 'nut'; ctx.moveTo(nx + (nut ? 1.8 : 1), nut ? mui * 0.5 : 0.5); ctx.quadraticCurveTo(nx + 2.8, mui * 0.75, nx + 2.4, mui); ctx.stroke(); ctx.beginPath(); ctx.moveTo(nx - 3.2 * mT2, mui + 0.6); ctx.quadraticCurveTo(nx, mui + 2.4, nx + 3 * mT2, mui + 0.6); ctx.stroke(); }
   if (trung || gia) { _net(gia ? 1.1 : 0.8, 'rgba(50,30,30,0.5)'); if (!ngh) { ctx.beginPath(); ctx.moveTo(dx - 6, 10); ctx.quadraticCurveTo(dx - 9, 15, dx - 7.5, 19); ctx.moveTo(dx + 8, 10); ctx.quadraticCurveTo(dx + 11, 15, dx + 9.5, 19); ctx.stroke(); }
     if (gia) { ctx.beginPath(); ctx.moveTo(dx - 9, -15); ctx.quadraticCurveTo(dx, -17, dx + 9, -15); ctx.moveTo(dx - 6, -18.5); ctx.quadraticCurveTo(dx, -20, dx + 6, -18.5); ctx.stroke(); } }
-  const noi = Math.max(o.noi || 0, bc === 'kinhHai' ? 0.9 : bc === 'so' ? 0.3 : 0), my = be ? 15 : 16.5, mx = ngh ? 17 : dx * 1.2, mw = (ngh ? 3 : nu ? 5.6 : be ? 4.5 : 6.5) + (ngh ? 0 : V[5] * 0.6);
+  const noi = Math.max(o.noi || 0, bc === 'kinhHai' ? 0.9 : bc === 'so' ? 0.3 : 0), my = be ? 15 : 16.5, mx = ngh ? 17 : dx * 1.2, mw = (ngh ? 3 : nu ? 5.6 : be ? 4.5 : 6.5) + (ngh ? 0 : V[5] * 0.6 + (F.mieng || 0)), my2 = my + Math.max(0, (F.mui || 0) * 0.35);
   if (noi > 0.1) { const mo = new Path2D(); mo.ellipse(mx, my + 1, mw * 0.82, 1 + 4.6 * noi, 0, 0, 7); ctx.fillStyle = '#3a1a1c'; ctx.fill(mo); _net(1.2); ctx.stroke(mo);
     if (noi > 0.5) { ctx.save(); ctx.clip(mo); ctx.fillStyle = '#e8e2d8'; ctx.fillRect(mx - mw, my - 4.6 * noi, mw * 2, 2.2); ctx.restore(); } }
   else { _net(1.3); ctx.beginPath(); const cong = { cuoi: -1.8, buon: 1.6, gian: 1, nghi: 0.6 }[bc] ?? 0; ctx.moveTo(mx - mw, my + cong * 0.5); ctx.quadraticCurveTo(mx, my - cong, mx + mw, my + cong * 0.5 - (bc === 'nghi' ? 1.2 : 0)); ctx.stroke();
-    if (nu && !ngh) { ctx.fillStyle = 'rgba(150,80,80,0.35)'; ctx.beginPath(); ctx.ellipse(mx, my + 2, mw * 0.6, 1.4, 0, 0, 7); ctx.fill(); } }
+    if (F.miengKieu === 'day' && !ngh) { _net(1, 'rgba(40,20,20,0.6)'); ctx.beginPath(); ctx.moveTo(mx - mw * 0.45, my + 3.2); ctx.quadraticCurveTo(mx, my + 5, mx + mw * 0.45, my + 3.2); ctx.stroke(); }   // môi dưới
+    if ((nu || F.moi) && !ngh) { ctx.fillStyle = `rgba(150,80,80,${nu ? 0.35 + 0.2 * (F.moi || 0) : 0.18 * F.moi})`; ctx.beginPath(); ctx.ellipse(mx, my + 2, mw * 0.6, 1.4 + 0.6 * (F.moi || 0), 0, 0, 7); ctx.fill(); } }
   if (o.rau) RAU_NV[o.rau]?.(o, { ngh, dx, mx, my });
   if (bc === 'so' || bc === 'kinhHai') { ctx.fillStyle = 'rgba(200,222,240,0.85)'; const gx = (ngh ? -2 : 15) + dx, gy = -14; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx + 2.6, gy + 5, gx, gy + 6); ctx.quadraticCurveTo(gx - 2.6, gy + 5, gx, gy); ctx.fill(); }
   if (o.nuocMat) { ctx.fillStyle = 'rgba(200,222,240,0.8)'; ctx.fillRect(-9 + dx, 2, 1.4, 10); }
@@ -567,7 +586,7 @@ const TOC_TRUOC = {
 const RAU_NV = {
   de: (o, c) => { const p = new Path2D(), x = c.mx; p.moveTo(x - 4, c.my + 5); p.quadraticCurveTo(x, c.my + 18, x + 1, c.my + 22); p.quadraticCurveTo(x + 3, c.my + 14, x + 4, c.my + 5); p.closePath(); ctx.fillStyle = o.rauMau || o.tocMau || '#9a9592'; ctx.fill(p); _net(1); ctx.stroke(p); },
   mep: (o, c) => { ctx.strokeStyle = o.rauMau || o.tocMau || '#2a2426'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(c.mx - 7, c.my - 0.5); ctx.quadraticCurveTo(c.mx, c.my - 4, c.mx + 7, c.my - 0.5); ctx.stroke(); },
-  lun: (o, c) => { ctx.fillStyle = 'rgba(40,36,40,0.22)'; ctx.beginPath(); if (c.ngh) ctx.ellipse(c.mx - 6, c.my + 3, 8, 7, 0, 0, Math.PI); else ctx.ellipse(c.mx, c.my + 3, 13, 8, 0, 0, Math.PI); ctx.fill(); },
+  lun: (o, c) => { ctx.fillStyle = 'rgba(40,36,40,0.2)'; ctx.beginPath(); if (c.ngh) ctx.ellipse(c.mx - 6, c.my + 3, 8, 7, 0, 0, Math.PI); else { const x = c.mx; ctx.moveTo(x - 12, c.my - 2); ctx.quadraticCurveTo(x - 11, c.my + 9, x, c.my + 12.5); ctx.quadraticCurveTo(x + 11, c.my + 9, x + 12, c.my - 2); ctx.quadraticCurveTo(x, c.my + 3, x - 12, c.my - 2); } ctx.fill(); },   // râu lún ôm theo cằm thon
 };
 const MU_NV = {
   khanDong: (o, c) => { const p = new Path2D(), d = c.dx, mau = o.muMau || '#2a1c1e'; p.moveTo(-22, -6); p.quadraticCurveTo(-23, -32, d, -32); p.quadraticCurveTo(23, -32, 22, -6); p.quadraticCurveTo(d, -12, -22, -6); p.closePath(); _to2(p, mau, c.L, { sau: 4 });
@@ -611,10 +630,35 @@ const DAN_GOC = {   // màu theo bảng màu kênh (luat/BANG-MAU.json, anh ch�
   BAC_SI:         { ten: 'bác sĩ trực đêm', gioi: 'nam', tuoi: 'tre', toc: 'ngan', ao: 'blouse', ongNghe: true, tocMau: '#1E2128', aoMau: '#DEDCD4', quanMau: '#141B20', kinh: true, net: 8 },
   NONG_DAN:       { ten: 'người làm ruộng', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'nonLa', ao: 'baBa', tocMau: '#1E2128', aoMau: '#4E5746', quanMau: '#3A3324', chanTran: true, net: 7 },
 };
+// KHUÔN MẶT RIÊNG TỪNG VAI (o.mt): khuon tron|vuong|dai|nhon|traiXoan|gay · rong (bề ngang mặt) · matTo (cỡ mắt) · matHip (mí sụp 0..1) · matCach (mắt xa/gần)
+//   matXech · may (mày dày +/-) · mayCao · mayXech (mày xếch) · mui (mũi dài) · muiTo (cánh mũi) · mieng (miệng rộng) · moi (môi dày 0..1) · goMa (gò má) · nep (nếp nhăn trán 0..1)
+//   tham (quầng thâm mắt 0..1) · ruoi [x, y] (nốt ruồi). Vai mới trong kenh/nhan-vat.js khai thêm mt: {...}; không khai thì tự sinh theo tên vai (vẫn khác nhau).
+const NV2_MAT = {
+  BE_TRAI:        { matKieu: 'tron', muiKieu: 'nut', khuon: 'luc', rong: 0.6, matTo: 1.08, mui: -1, mieng: -0.4, may: 0.1 },
+  BE_GAI:         { matKieu: 'tron', muiKieu: 'nut', khuon: 'luc', rong: -0.4, matTo: 1.18, matCach: -0.4, mieng: -0.9, may: -0.3, mayCao: 0.5 },
+  THIEU_NIEN_NAM: { khuon: 'dai', rong: -0.8, matTo: 0.92, may: 0.4, mui: 0.6, mieng: -0.3, mayXech: 0.4 },
+  THIEU_NIEN_NU:  { matKieu: 'tron', muiKieu: 'nut', miengKieu: 'day', khuon: 'traiXoan', matTo: 1.12, matXech: 0.5, mieng: -0.6, may: -0.2, moi: 0.6 },
+  THANH_NIEN_NAM: { khuon: 'vuong', may: 0.4, mieng: 0.3 },
+  THANH_NIEN_NU:  { miengKieu: 'day', khuon: 'nhon', rong: -0.5, matTo: 1.04, matXech: 0.8, moi: 1, mayCao: 0.4, mui: -0.4 },
+  TRUNG_NIEN_NAM: { matKieu: 'hip', miengKieu: 'day', khuon: 'vuong', rong: 1.6, matTo: 0.85, may: 0.9, mayCao: -0.9, mui: 1, muiTo: 1.35, mieng: 0.6, goMa: 1, nep: 0.5 },
+  TRUNG_NIEN_NU:  { matKieu: 'cup', khuon: 'luc', rong: 0.9, matTo: 0.92, matHip: 0.2, mieng: 0.4, moi: 0.5, ruoi: [7, 13] },
+  ONG_GIA:        { matKieu: 'cup', khuon: 'gay', rong: -0.8, matTo: 0.9, matHip: 0.6, may: -0.3, mui: 2, muiTo: 1.2, mieng: -0.3, goMa: 1, nep: 1 },
+  BA_GIA:         { matKieu: 'cup', khuon: 'luc', rong: -0.3, matTo: 0.85, matHip: 0.45, mui: -0.6, mieng: -0.8, nep: 1, matCach: 0.4 },
+  NHA_SU:         { matKieu: 'hip', khuon: 'luc', rong: 1.2, matTo: 0.9, matHip: 0.3, may: -0.4, mayCao: 0.5, mieng: 0.3, mui: 0.4, muiTo: 1.2 },
+  CHU_TIEU:       { matKieu: 'tron', muiKieu: 'nut', khuon: 'luc', rong: 0.3, matTo: 1.22, matCach: 0.3, mieng: -0.7, mui: -1.2 },
+  NI_CO:          { matKieu: 'hip', muiKieu: 'nut', khuon: 'traiXoan', rong: -0.6, matTo: 0.96, matXech: -0.4, matHip: 0.25, may: -0.5, mayCao: 0.4, mieng: -0.5 },
+  THAY_PHAP:      { matKieu: 'hip', khuon: 'gay', rong: -1, matTo: 0.88, matXech: 1, mayXech: 1.2, may: 0.5, mui: 1.6, goMa: 1, nep: 0.6, mieng: -0.6 },
+  BA_DONG:        { miengKieu: 'day', khuon: 'vuong', rong: 0.4, matTo: 1.02, matXech: 0.7, mayXech: 0.9, may: 0.4, moi: 1, ruoi: [-6, 15], mieng: 0.5 },
+  THAY_CUNG_GIA:  { matKieu: 'cup', khuon: 'dai', rong: 0.2, matTo: 0.86, matHip: 0.5, may: 0.9, mui: 1.2, muiTo: 1.3, nep: 1, mieng: 0.2 },
+  BAC_SI:         { matKieu: 'hip', khuon: 'dai', rong: -0.6, matTo: 0.92, tham: 1, matHip: 0.25, may: 0.1, mui: 0.8, mieng: -0.2 },
+  NONG_DAN:       { miengKieu: 'day', khuon: 'vuong', rong: 1.1, matTo: 0.9, may: 0.7, goMa: 1, mieng: 0.8, mui: 0.4, muiTo: 1.3, nep: 0.4 },
+};
+function _matTuDong(ma) { let h = 7; for (const ch of String(ma)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const r = (k) => ((h >>> (k * 3)) % 1000) / 1000 - 0.5;   // vai chưa khai mt: sinh khuôn mặt cố định theo tên
+  return { khuon: ['luc', 'vuong', 'dai', 'nhon', 'traiXoan', 'gay'][h % 6], rong: r(1) * 2.4, matTo: 1 + r(2) * 0.25, matXech: r(3) * 1.4, may: r(4) * 1.2, mui: r(5) * 2.2, mieng: r(6) * 1.4, mayCao: r(7) * 1, matCach: r(8) * 0.8 }; }
 function vai(ma, them) {
   const bang = Object.assign({}, DAN_GOC, (typeof DAN !== 'undefined') ? DAN : {});
   if (!bang[ma]) throw new Error(`chưa có vai ${ma} — xem DAN_GOC trong do-nghe/nguoi-kenh.js hoặc khai trong kenh/nhan-vat.js`);
-  const o = Object.assign({}, bang[ma], them || {}); delete o.ten; return o;
+  const o = Object.assign({}, bang[ma], them || {}); delete o.ten; if (!o.mt) o.mt = NV2_MAT[ma] || _matTuDong(ma); return o;
 }
 function dsVai() { return Object.assign({}, DAN_GOC, (typeof DAN !== 'undefined') ? DAN : {}); }
 

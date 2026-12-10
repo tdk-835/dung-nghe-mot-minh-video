@@ -95,3 +95,12 @@ Sửa `nguoi-kenh.js` xong: chép bản cũ ra trước, sửa, `node --check`, 
 ```js
 ['TOI', (t) => dnDi(t, 300, 760, 0.2, 2.4).x, 900, 2.3, (t) => { const d = dnDi(t, 300, 760, 0.2, 2.4); return Object.assign({ dang: d.dang, phase: d.phase }, dnTay(t, 2.6, 'buong', 'cam')); }]
 ```
+
+
+## Khuôn mặt riêng từng vai (đã chốt)
+Nét kênh: mặt thon dài, cằm và xương hàm rõ, đường cong mềm (không tròn, không vát góc). Mỗi vai có `mt` riêng — bảng `NV2_MAT` trong `do-nghe/nguoi-kenh.js`; vai mới khai trong `kenh/nhan-vat.js` thêm `mt: { ... }` (không khai thì tự sinh theo tên, vẫn khác nhau).
+- `khuon`: `luc` (trẻ con) | `vuong` | `dai` | `nhon` | `traiXoan` | `gay` · `rong` bề ngang mặt
+- mắt: `matTo`, `matKieu` (`tron` | `hip` | `cup`), `matHip` (mí sụp 0..1), `matXech`, `matCach`
+- mày: `may` (dày +/-), `mayCao`, `mayXech` · mũi: `mui` (dài), `muiTo`, `muiKieu: 'nut'` (mũi nhỏ)
+- miệng: `mieng` (rộng), `miengKieu: 'day'` (môi dưới), `moi` · khác: `goMa`, `nep` (nếp trán), `tham` (quầng thâm), `ruoi: [x, y]` (nốt ruồi)
+- Quầng thâm chỉ vẽ cho trung niên, người già, hoặc vai có `tham`. Nhìn nghiêng: mũi, cằm theo `mui` và `khuon`.
