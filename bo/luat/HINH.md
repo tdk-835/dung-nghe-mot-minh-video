@@ -69,6 +69,26 @@ Mọi chương, trước khi dựng video: chạy `node cong-cu/soat_loi.js <ch�
 | **Thấy vật dưới nước** (mái chèo, sào, chân) | Mọi thứ dưới mặt nước phải bị cắt hoặc mờ hẳn. |
 | **Đổi tay khi đổi hướng** | Dáng đã chốt (chèo, chắp tay) giữ đúng tay ở mọi góc — xem 6 góc cả `flip`. |
 | **Vật bị che sai lớp** (sào xuyên người, tay trước/sau sai) | Vật người cầm nằm giữa thân và bàn tay; tay nào bị che theo dáng đã chốt. |
+| **Hai nhân vật trông như một người** (bạn Nhân ở quán và ông Lực; người làng đội nón đóng nhiều vai — anh bắt 2026-12-10) | Mở `VAI.md` của dự án: mỗi nhân vật một mã vai riêng. Soát mỗi cảnh: mã vai đúng nhân vật trong lời; quần chúng chỉ đứng xa / mờ / quay lưng. |
+| **Đội nón trong nhà** | Cảnh trong nhà (nhà, giường, vựa, quán): không ai có nón lá. |
+| **Mảng đỏ lạ** (gối đỏ đầu giường — thật ra là khăn bàn thờ vẽ lạc chỗ) | Đỏ chỉ cho guốc đỏ và ma. Soát mọi mảng đỏ trong khung: là gì, có đúng chỗ không. Gối, chăn, phong bì: màu trung tính. |
+| **Chú thích `//` nuốt mất lệnh** (sàn nhà không vẽ, khăn bàn thờ lơ lửng, thiếu `ctx.restore()`) | Không chèn `//` giữa dòng JS có lệnh phía sau; ghi chú giữa dòng dùng `/* … */`. Sửa xong dựng thử, nhìn đúng chỗ. |
+| **Bác sĩ không ra bác sĩ** (áo xám, không ống nghe) | Áo blouse trắng ngà + ống nghe quàng cổ thấy được ở góc đang dùng. |
+| **Nằm chéo khó hiểu** (`namCo` + 3/4 ở bến) | Ngã quỵ: nằm ngửa ngang sát đất có bóng đổ, hoặc ngồi ôm gối. |
+| **Đồ trôi trước bụng / tay vươn thẳng cứng** (tờ giấy hình chữ nhật lơ lửng, cụng chén tay thẳng đơ) | Phóng to bàn tay: vật đi theo tay, ngón cái đè mép vật; cụng chén khuỷu còn gập, chén ở giữa hai người. |
+| **Thắp hương cúi gập** (`vaiDung`) | Đứng thẳng, tay `'huong'` cầm nén hương trước ngực. |
+| **Tay giơ / chỉ vô cớ, khoanh tay gượng** | Mỗi tay không buông phải có chữ trong lời ứng với nó; còn lại `buong` (hoặc nhích nhẹ khi nói). |
+| **Đứng trên đò như đứng dưới nước** (máy thấp, sau chân chỉ có sông) | Sau chân thấy mạn xa + sàn ván; trước gối là mạn gần. |
+
+### Diễn viên, nón, tay (anh chốt 2026-12-10, sau khi xem chương 1 "Bến Đò Cũ")
+- **Mỗi nhân vật một diễn viên**: một mã vai chỉ cho MỘT nhân vật trong cả video. Mỗi dự án có `VAI.md` (nhân vật → mã vai + vai quần chúng). Thiếu người thì khai vai mới trong `kenh/nhan-vat.js` (kiểu tóc / màu áo khác hẳn), không mượn vai của nhân vật khác, kể cả khi bỏ nón hay đổi màu.
+- **Trong nhà không ai đội nón** (nón lá). Khăn vấn / khăn đóng của bà đồng, thầy cúng thì giữ. Bộ cảnh dự án nên tự bỏ `mu: 'nonLa'` trong cảnh trong nhà (mẫu: `trongNha()` trong `ket-qua/cheo-do-dem/bo-canh.js`).
+- **Tay mặc định `buong`**. Chỉ `chi` / `gio` / `vuon` khi lời nói đúng hành động đó (chỉ, giơ, với lấy). Không cho tay giơ vô cớ. `om` (khoanh tay) trông gượng — chỉ khi lời nói ôm ngực / co ro. Người đang nói muốn có chút sống thì cho tay nhích nhẹ quanh hông (pha `buong` → `cam` dưới 0,5, mẫu `tayNoi(t)`).
+- **Đạo cụ phải nằm trong tay**: cầm vật dùng `vat` của `nguoi()` (vật đi theo bàn tay, ngón cái đè lên mép vật), không vẽ vật trôi trước bụng. Đưa ra giữa vừa phải dùng tay `'nang'` (cụng chén) / `'dua'` (trao đồ); cầm nén hương đứng thẳng dùng `'huong'`. Đồ không đỏ (đỏ chỉ dành cho guốc đỏ và ma).
+- **Thắp hương**: đứng thẳng, hai tay cầm nén hương trước ngực (tay `'huong'`), đầu cúi nhẹ. Không dùng `vaiDung` cúi gập cho cảnh thắp hương. Tay chắp (vái, khấn) giữ nguyên dáng đã chốt.
+- **Ngã quỵ / nằm dưới đất**: nằm ngửa (`dang: 'nam'`, `goc: '3q'`) sát mặt đất có bóng đổ, hoặc ngồi bệt ôm gối (`ngoiXom`). Không dùng `namCo` + `'3q'` ngoài giường (ra hình nằm chéo khó hiểu).
+- **Người đứng trên đò** nhìn máy thấp: sau chân phải thấy lòng đò (mạn xa + sàn ván), trước gối là mạn gần — không để sau chân chỉ có mặt sông.
+- **Bác sĩ**: áo blouse trắng ngà + ống nghe quàng cổ (có sẵn ở vai `BAC_SI`).
 
 ## Đồ vật then chốt
 - Guốc gỗ: dùng mẫu đã chốt `bo/mau/guoc.js`.

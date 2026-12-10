@@ -23,14 +23,14 @@ nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so', goc: 'nghieng', dang: 'di', 
 | `THAY_PHAP` | thầy pháp | khăn đóng, áo dài đen viền gấu đỏ |
 | `BA_DONG` | bà đồng | khăn vấn, áo dài đỏ viền gấu vàng, cầm nhang |
 | `THAY_CUNG_GIA` | thầy cúng già | khăn đóng, cầm nhang |
-| `BAC_SI` | bác sĩ trực đêm | áo blouse, kính |
+| `BAC_SI` | bác sĩ trực đêm | áo blouse trắng ngà, kính, ống nghe quàng cổ (`ongNghe: true`, có ở 4 góc) |
 | `NONG_DAN` | người làm ruộng | nón lá, chân trần |
 
 ## Tuỳ chọn hay dùng (`vai(ma, { … })`)
 - `goc`: `'thang'` · `'3q'` (3/4 — góc mặc định) · `'nghieng'` · `'lung'` · hoặc số radian (0 = thẳng, π/2 = nghiêng, π = lưng) cho máy xoay dần. `flip: true` = quay sang trái.
 - `dang` (14 dáng): `dung` · `di` (+`phase`) · `chay` (+`phase`) · `vaiDung` (vái đứng, tay chắp) · `ngoiGhe` · `ngoiBet` · `ngoiXom` (ôm gối) · `quy` (ngồi trên gót) · `quyKhan` (quỳ chắp tay khấn) · `quyLay` (lạy sát đất; `lay: 0..1` để diễn từ chắp tay tới cúi hẳn) · `quyThang` · `quyMotGoi` · `ngoiThien` · `nam` (nằm ngửa; `namCo` = nằm co).
 - `mat`: `binh` · `so` · `kinhHai` · `buon` · `nghi` · `gian` · `cuoi` · `nham` · `noi: 0..1` (miệng mở khi nói) · `nhin: [x, y]` (−1..1) · `nghieng` (rad, nghiêng đầu) · `nuocMat: true`.
-- `tay` (đứng / đi): `buong` · `chapTay` · `om` · `cheMieng` · `cheMat` · `chi` · `gio` · `vuon` · `cam` · `cheo` · `tui` · `lacChuong`. **`cheo`** = chèo đò (tay phải trên vắt ngực, tay trái dưới bị sào che; chỉ góc `nghieng` (± `flip`) và `lung`); sào vẽ qua `o.sao` — chép `bo/mau/cheo-sao.js` vào `bo-canh.js` là tự có. Dáng ngồi / quỳ / lạy tự chọn tay riêng — đừng truyền `tay` cho các dáng đó.
+- `tay` (đứng / đi): `buong` (mặc định — chỉ đổi khi lời nói đúng hành động) · `chapTay` · `om` · `cheMieng` · `cheMat` · `chi` · `gio` · `vuon` · `cam` · `cheo` · `tui` · `lacChuong` · **`nang`** (nâng chén / đưa tay ra giữa vừa phải, khuỷu gập — cụng chén) · **`dua`** (đưa đồ ngang bụng — trao phong bì, giấy) · **`huong`** (hai tay cầm nén hương trước ngực, đứng thẳng — thắp hương; không phải tay chắp, vật `vat` vẫn hiện). **`cheo`** = chèo đò (tay phải trên vắt ngực, tay trái dưới bị sào che; chỉ góc `nghieng` (± `flip`) và `lung`); sào vẽ qua `o.sao` — chép `bo/mau/cheo-sao.js` vào `bo-canh.js` là tự có. Dáng ngồi / quỳ / lạy tự chọn tay riêng — đừng truyền `tay` cho các dáng đó.
 - `vat(x, y)` vật ở tay phải màn hình · `vatTrai(x, y)`. Vật có sẵn: `VAT.chuong` · `VAT.bua` · `VAT.trangHat` · `VAT.den` · `VAT.dienThoai` · `VAT.nhang` · `VAT.kiemGo`.
 - `bong`: `'trai'` · `'phai'` · `'tren'` · `'duoi'` (đèn hắt từ dưới cằm — rợn nhất).
 - `may`: `'ngang'` (mặc định) · `'tren'` (máy cao nhìn xuống) · `'duoi'` (máy thấp nhìn lên).
