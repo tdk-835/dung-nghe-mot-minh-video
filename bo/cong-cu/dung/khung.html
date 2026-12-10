@@ -25,7 +25,7 @@ html,body{margin:0;background:#000}canvas{display:block}
 function vePhuDe(p) {   // phụ đề cháy sẵn: chữ trắng đậm, nền đen mờ, giữa dưới, TỐI ĐA 2 DÒNG; câu thoại có nhãn TÊN NHÂN VẬT
   if (!p || !p.text) return;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const maxW = 1560; let co = 48, dong = [];
+  const maxW = 1560; let co = window.DN_CO_CHU || 42, dong = [];   // anh: chữ nhỏ hơn 1 xíu (48 → 42, 2026-12-10)
   const ngat = () => { ctx.font = `700 ${co}px BeVietnam, sans-serif`; const tu = p.text.split(' '), r = []; let d = '';
     for (const w of tu) { const th = d ? d + ' ' + w : w; if (ctx.measureText(th).width > maxW && d) { r.push(d); d = w; } else d = th; } if (d) r.push(d); return r; };
   while ((dong = ngat()).length > 2 && co > 30) co -= 2;   // dài quá thì thu chữ cho vừa 2 dòng

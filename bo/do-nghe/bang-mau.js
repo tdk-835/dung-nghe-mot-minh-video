@@ -1,5 +1,7 @@
 // BẢNG MÀU KÊNH (anh chốt 2026-12-10 · số đo ở luat/BANG-MAU.json). Gọi sau khi vẽ xong mỗi khung, trước phụ đề.
-// Mỗi cảnh một tông: lanh_sang · lanh_toi (ngoài trời đêm, mặc định) · trung_tinh (trong nhà đêm) · sepia (hồi tưởng) · do_tram (ma có mặt / cảnh hook).
+// TÔNG CHÍNH từ 2026-12-10: 'am' — trầm u ám (xám than, xanh rêu ẩm, nâu gỗ), vàng cam ấm chỉ gom quanh nguồn sáng, đỏ chỉ cho đồ tâm linh.
+//   Cảnh tông 'am' gọi mauAm([[x,y,bán kính,độ đậm], …], {tam,tram,vien}) ở CUỐI ve() — mỗi nguồn sáng (đèn bão, đèn dầu, cửa sổ) một vũng ấm.
+// Tông cũ (giữ cho chuyện cũ): lanh_sang · lanh_toi (ngoài trời đêm, mặc định) · trung_tinh (trong nhà đêm) · sepia (hồi tưởng) · do_tram (ma có mặt / cảnh hook).
 // Chọn tông: CANH[i].tong = 'do_tram' … hoặc window.TONG_CHUONG cho cả chương. Tắt cả lớp: window.DN_BANG_MAU = false.
 // Cách làm: tông "màu riêng" nhuộm nhẹ về màu trung bình khung; tông "một màu" xám hoá rồi nhuộm theo dải màu của tông.
 // Rồi đo chính khung ấy (ảnh thu nhỏ 64×36) và kéo về đúng độ sáng, độ bão hoà của tông. Mỗi khung tự đo mình nên dựng song song vẫn khớp.
@@ -10,6 +12,7 @@
     trung_tinh: { m: '#363737', v: 0.24, s: 0.26 },
     sepia: { m: '#342D21', v: 0.21, s: 0.42, mot: '#9E907B' },
     do_tram: { m: '#462B2A', v: 0.26, s: 0.47, mot: '#814F4D' },
+    am_nong: { m: '#45331F', v: 0.32, s: 0.52 },   // thử 2026-12-10: tông nóng ấm (chưa chốt)
   };
   window.BANG_MAU = T;
   const nho = document.createElement('canvas'); nho.width = 64; nho.height = 36;
@@ -24,6 +27,7 @@
   window.toMau = function (c) {
     if (window.DN_BANG_MAU === false) return false;
     const P = T[(c && c.tong) || window.TONG_CHUONG || 'lanh_toi']; if (!P) return false;
+    if (P.mauAm) return true;
     const cv = document.getElementById('c'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
     if (ban.width !== W) { ban.width = W; ban.height = H; } const b = ban.getContext('2d');
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none'; g.globalAlpha = 1;
@@ -41,5 +45,15 @@
     }
     g.globalCompositeOperation = 'darken'; g.fillStyle = '#DDE5E9'; g.fillRect(0, 0, W, H);   // trần sáng: không điểm nào sáng hơn trắng lạnh của bảng (cấm trắng tinh)
     g.restore(); return true;
+  };
+  // lớp màu ấm (tông 'am'): bóng ngả xám than / rêu, tối phủ viền, vàng cam mềm gom quanh từng nguồn sáng — không chói, không neon
+  window.mauAm = function (den = [], o = {}) {
+    const g = document.getElementById('c').getContext('2d'), W = 1920, H = 1080; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'multiply'; g.globalAlpha = o.tram ?? 0.34; g.fillStyle = 'rgb(120,132,128)'; g.fillRect(0, 0, W, H);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    const [cx, cy] = o.tam || (den[0] ? [den[0][0], den[0][1]] : [960, 560]);
+    const v = g.createRadialGradient(cx, cy, o.r0 ?? 260, (cx + 960) / 2, (cy + 540) / 2, o.r1 ?? 1250); v.addColorStop(0, 'rgba(8,8,8,0)'); v.addColorStop(0.55, 'rgba(8,9,9,0.35)'); v.addColorStop(1, `rgba(6,7,7,${o.vien ?? 0.62})`); g.fillStyle = v; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'screen'; for (const [x, y, r, a] of den) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,170,80,${a ?? 0.3})`); q.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    g.restore();
   };
 })();

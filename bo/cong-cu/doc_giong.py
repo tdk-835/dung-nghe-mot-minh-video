@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Đọc giọng từng câu của kịch bản qua GenMax (API key trong cau-hinh/API-KEY.txt — không in key).
-Giọng tiếng Anh có sẵn đọc tiếng Việt, kể cả vai nhân vật. Người kể: Clyde (trầm, khàn), tốc 0,9.
+Giọng tiếng Anh có sẵn đọc tiếng Việt, kể cả vai nhân vật. Người kể: Dg Nguyễn (trầm), tốc 0,92. Đọc xong chạy tiếp xu_ly_giong.py (luat/GIONG.md).
   python cong-cu/doc_giong.py <thư mục chương>      (vd ket-qua/do-khuya/chuong-02 — đọc <chương>/loi.md)
 Lời chương: mỗi dòng 1 câu = 1 cảnh. "[thoại: bà] Cháu ơi…" = nhân vật nói. "[lặng 3]" = im lời 3 giây trước câu sau (đặt 1 lần, ngay trước câu đáng sợ nhất).
 Bỏ qua dòng trống, dòng bắt đầu bằng # hoặc >. VIẾT SỐ BẰNG CHỮ.
@@ -22,7 +22,7 @@ class BaoTri(Exception): pass
 
 BASE = "https://api.genmax.io"
 GIONG = {   # vai: (mã giọng thư viện, tốc, tên) — giọng miền Bắc thật (thư viện giọng, GenMax đọc được)
-    "người kể": ("47rM9DW5VmjOw23BVHWi", 0.85, "Tuấn Anh (kể kinh dị, chậm)"),
+    "người kể": ("JnYgWPGqZl8gyvnE7Mdm", 0.92, "Dg Nguyễn (trầm)"),   # anh chốt 2026-12-10 (luat/GIONG.md)
     "bà": ("LD1UihCXvSlUL4h8DOmk", 0.9, "Nguyễn Nhung"),
     "ông": ("ekOUbc6LmXiQZnLcHOoL", 0.9, "Nguyễn T Mạnh"),
     "nữ": ("558B1EcdabtcSdleer40", 0.92, "Mai Thảo"),

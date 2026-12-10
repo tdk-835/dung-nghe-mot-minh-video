@@ -20,6 +20,8 @@ Phụ đề tự vẽ ở đáy → giữ ~180 px đáy không có chữ khác. 
 - `src`: `{ den: [[x, y, r]], pin: [x, y, gócRad, dài, rộng], trang: [x, y], t, tong: 'reu'|'oliu'|'do'|'xam'|'lam', xam: 0.4, toi: 0..1 }`
 - Đèn dầu thật tự vẽ ở chỗ `den` (khoá denDau / dem). Ma, chữ, khói sáng vẽ SAU `kdSang`.
 - Kết cảnh: `kdSuong(t, y, 0.25)` (ngoài trời / sương) rồi `kdToi(0.75)` (viền tối).
+- **Màu kênh (tông `am`, anh chốt 2026-12-10)**: cảnh gắn `{ tong: 'am', nang: 0, ve(t,u){ … } }` và gọi ở CUỐI `ve()`, sau mọi lớp vẽ:
+  `mauAm([[x, y, bánKính, độĐậm], …], { tam: [x, y], tram: 0.34, vien: 0.62 })` — bóng ngả xám than/rêu, viền tối, mỗi nguồn sáng (đèn bão, đèn dầu, cửa sổ) một vũng vàng cam mềm (độ đậm 0,18–0,42, bán kính 160–760). Lớp `toMau` cũ không chạm cảnh tông `am`. Không thêm `kdToi` (mauAm đã phủ viền).
 
 ## Người — nhân vật đầu tròn kinh dị
 > **Kênh "Đừng Nghe Một Mình" KHÔNG dùng `kdNguoi`** — dùng `nguoi()` + `vai()`: đọc `do-nghe/NHAN-VAT.md`. Mục này chỉ giữ cho gói cũ.

@@ -1,0 +1,43 @@
+# LUẬT GIỌNG — cách đọc, cao độ, ngắt nghỉ, tiếng ma (anh chốt 2026-12-10)
+
+Giữ luật kênh: **mỗi người một giọng** (bang-giong.json, thoại là dòng `[thoại: Tên]` riêng). Người kể đọc phần kể, nhân vật đọc thoại của mình.
+
+## 1 · Chọn giọng — thu thật, không chấm trên chữ
+- Mỗi vai: chọn 3 mã giọng ứng viên → `python cong-cu/thu_giong.py <dự án>/thu-giong "<câu khó nhất của vai, 12–15 chữ>" <mã1> <mã2> <mã3>` (**tốn credit, hỏi anh trước**) → gửi anh nghe → anh chốt → ghi `bang-giong.json`.
+- Tốc người kể 0,90–1,10 (kênh: 0,92). Cảm giác chậm đến từ **ngắt nghỉ**, không phải đọc chậm. **Không bao giờ đọc to để dọa.**
+- Suốt truyện mỗi vai một mã giọng; các chương chỉ lệch tốc / cao độ ≤ ±10 %. Đổi giọng người kể giữa chừng thì phải đọc lại cả truyện.
+- Người kể kênh hiện tại: **Dg Nguyễn (trầm)** `JnYgWPGqZl8gyvnE7Mdm`, tốc 0,92, cao độ gốc ≈ 87–89 Hz.
+
+## 2 · Cao độ theo loại đoạn
+Giọng thật mỗi người một cao độ gốc → KHÔNG ép về số Hz tuyệt đối (giọng 87 Hz kéo lên 120 Hz là méo). Áp **độ lệch** so với gốc, lấy từ bảng chuẩn (chuẩn 121 Hz):
+
+| Loại đoạn (`# đoạn: …`) | Lệch | Nghỉ sau câu | Cách đọc / thẻ gợi ý |
+|---|---|---|---|
+| hook | -0,3 nửa cung | 0,8 s | chậm nhất, nhỏ, sát tai; `[softly]` |
+| quá khứ | 0 | 0,9 s | rõ, đều; `[calm]` |
+| nghi lễ | 0 | 0,8 s | đều nhất, câu ngắn từng động tác |
+| luật | -2 | 1,2 s | trầm nhất, câu luật ≤ 12 chữ; `[deep voice] [slowly]` |
+| hồi hộp | -0,15 | 0,6 s | cụm ngắn nhanh rồi im; `[nervous]`, dùng "…" |
+| phát hiện | -0,15 | 0,9 s | suy luận đọc liền, im 3,5–4,5 s trước câu twist, 3–4 s sau; `[whispers]` |
+| cao trào | -1,1 | 0,6 s | trầm, gấp; `[deep voice] [intense]` |
+| đổi điểm nhìn | 0 | 1,2 s | chậm, nhiều cảm xúc, tắt nhạc; `[slowly]` |
+| kết | 0 | 1,5 s | buồn, chậm; `[sad] [slowly]`, 3–5 s sau mỗi hệ quả |
+
+## 3 · Ngắt nghỉ
+- Câu thường 0,6–1,2 s · sau câu gài manh mối 3–4,5 s · trước phát hiện / twist 2,5–4,5 s · sau twist 3–4 s · trước tiếng ma gọi 6–7,5 s · sau tiếng ma 3–3,5 s · sau câu chốt cuối ≈ 5 s.
+- Ghi trong `loi.md`: `[lặng N]` = im N s TRƯỚC câu sau · `# nghỉ sau: N` (đặt ngay trước câu) = im N s SAU câu đó.
+- **Tổng lặng ≤ 22 %** thời lượng chương (`xu_ly_giong.py` báo, quá thì thoát lỗi). Nghỉ ≥ 3 s phải có tiếng động hoặc hình chuyển động lấp vào (`tieng.json`).
+
+## 4 · Tiếng ma
+- Vai ma đánh dấu `"ma": true` trong `bang-giong.json`. Câu gọi của ma **thu 1 lần**, dùng lại cho mọi lần gọi (chép `cau-NN.mp3` sang chương sau, cùng câu) — người xem quen tiếng, nghe lại là sợ.
+- Xử lý (máy tự làm): lọc dưới 300 Hz, vang nhẹ, lệch tai trái, nhỏ hơn 2 dB.
+- Lần gọi cuối đổi hiệu ứng: dòng `# hiệu ứng: điện thoại` ngay trước câu.
+
+## 5 · Câu ghép tay
+Câu có tiếng thật chen lời (vd "Cộc. Rồi im. Rồi cộc." = tiếng guốc thật + giọng chỉ đọc "Một chiếc.") → ghép sẵn thành `giong/cau-NN.thay.wav` (48 kHz); máy dùng nguyên, không nắn cao độ. Viết chú thích `#` trong `loi.md`.
+
+## 6 · Mix (khi dựng video)
+Tổng -14 LUFS · giọng kể mono giữa · nền thấp hơn giọng 28–30 dB, không im tuyệt đối · nhạc nổi 10–20 s ở 4–5 điểm cao trào, hạ gần im ở cảnh lật kết · tiếng ma / cú hù lệch tai · tiếng động đúng chất liệu, không câm giả, không đè lời kể (xem `luat/TIENG.md`).
+
+## Trình tự mỗi chương
+`doc_giong.py` (tốn credit) → `xu_ly_giong.py` (trên máy) → dựng hình. **Chạy lại doc_giong thì phải chạy lại xu_ly_giong** (doc_giong ghi đè giong.mp3 bản thô).
