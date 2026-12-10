@@ -23,12 +23,14 @@ LOAI = {
     "buoc": (f"0.7*{R}*exp(-45*X)+0.6*sin(2*PI*85*X)*exp(-28*X)", "lowpass=f=1400", 4, 0.55),         # bước chân / dép
     "giot": ("sin(2*PI*(1500-900*X)*X)*exp(-26*X)", "aecho=0.6:0.5:120:0.3", 5, 1.1),                  # giọt nước
     "dap":  (f"{R}*exp(-14*X)+1.2*sin(2*PI*60*X)*exp(-7*X)", "lowpass=f=2500", 1, 9),                 # cửa đập mạnh
+    "cheo": (f"{R}*(X*14*exp(-6*X))+0.4*sin(2*PI*70*X)*exp(-20*X)+0.25*{R}*gte(X,0.5)*exp(-5*(X-0.5))*(0.5+0.5*sin(2*PI*23*X))", "highpass=f=120,lowpass=f=2200,equalizer=f=500:t=q:w=1:g=3", 3, 2.6),   # sào gỗ khua nước: rào nước + bõm trầm + nước nhỏ khỏi sào (không tiếng ngân kim loại)
 }
 # tiếng liền: (nguồn lavfi, bộ lọc)
 LIEN = {
     "gio": ("anoisesrc=color=pink:r=44100:a=0.6", "bandpass=f=520:width_type=h:w=420,tremolo=f=0.25:d=0.8"),                           # gió lùa
     "keo": ("aevalsrc=0.6*sin(2*PI*(95+35*sin(2*PI*0.6*t))*t)*(0.6+0.4*sin(2*PI*9*t)):s=44100", "highpass=f=70,lowpass=f=1400"),        # cửa gỗ kẽo kẹt
     "u":   ("aevalsrc=0.5*sin(2*PI*44*t)+0.5*sin(2*PI*46.5*t)+0.15*sin(2*PI*88*t):s=44100", "lowpass=f=240"),                          # ù trầm dồn căng
+    "song": ("anoisesrc=color=brown:r=44100:a=0.55", "highpass=f=70,lowpass=f=700,tremolo=f=0.35:d=0.7,tremolo=f=1.3:d=0.35"),   # sông đêm: nước vỗ mạn đò lăn tăn (nền rất nhỏ)
 }
 
 

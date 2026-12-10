@@ -103,7 +103,7 @@ Lần lượt từng chương 1 → N, mỗi chương xong thì ghi `TIEN-DO.md`
 > Sửa mã `.js`: KHÔNG chèn chú thích `//` vào giữa một dòng mã (nó nuốt phần mã phía sau). Chú thích đặt ở cuối dòng hoặc dòng riêng; sửa xong luôn `node --check`.
 
 ## 6 · `dựng video`
-1. Viết `<dự án>/tieng.json` theo `luat/TIENG.md` (3-5 tiếng / chương, có `chuong`; 1 tiếng hù `"hu": true` ở đỉnh mỗi chương có cú hù) → `python cong-cu/tieng_dong.py <dự án>`. Muốn nhạc căng hơn: ghi `<dự án>/nhac.json` = `{"bai": "cang"}`.
+1. Viết `<dự án>/tieng.json` theo `luat/TIENG.md` (3-5 tiếng / chương, có `chuong`; 1 tiếng hù `"hu": true` ở đỉnh mỗi chương có cú hù) → cảnh sông / chèo có tiếng nước: `node cong-cu/tieng_nuoc.js <dự án>` → `python cong-cu/tieng_dong.py <dự án>`. Muốn nhạc căng hơn: ghi `<dự án>/nhac.json` = `{"bai": "cang"}`.
 2. Dựng hình từng chương chưa có `hinh.mp4`: `node cong-cu/dung/xuat.js --chuong <dự án>/chuong-0N` (máy chạy lâu — báo người dùng cứ để máy chạy).
 3. `node cong-cu/dung/xuat.js --ghep <dự án>` → `<dự án>/video.mp4`. Cắt 5 khung xem nhanh: `ffmpeg -i <dự án>/video.mp4 -vf "fps=1/60,scale=480:-2,tile=5x1" -frames:v 1 <dự án>/xem-video.jpg` → nhìn 1 lần.
 4. Viết `<dự án>/dang-youtube.md` theo `luat/DANG-YOUTUBE.md` (mô tả 2 dòng đầu có từ khoá + móc, tóm không lộ kết, mốc chương lấy giờ từ `moc-chuong.txt`, 3 hashtag, 10-15 tag, bình luận ghim, ghi công nhạc).

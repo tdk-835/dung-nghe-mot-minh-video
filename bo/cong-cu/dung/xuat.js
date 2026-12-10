@@ -82,7 +82,7 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   const ds = path.join(DIR, '_ds.txt'); fs.writeFileSync(ds, CH.map(c => `file '${path.join(c, 'hinh.mp4').replace(/\\/g, '/')}'`).join('\n'));
   const hinh = path.join(DIR, '_hinh.mp4'); ff(['-f', 'concat', '-safe', '0', '-i', ds, '-c', 'copy', hinh]);
   const dg = path.join(DIR, '_giong.txt'); fs.writeFileSync(dg, MC.map(m => `file '${m.g.replace(/\\/g, '/')}'`).join('\n'));
-  const giong = path.join(DIR, '_giong.wav'); ff(['-f', 'concat', '-safe', '0', '-i', dg, '-ar', '48000', '-ac', '1', giong]);
+  const giong = path.join(DIR, '_giong.wav'); ff(['-f', 'concat', '-safe', '0', '-i', dg, '-ar', '48000', '-ac', '2', giong]);   // giữ stereo: tiếng ma lệch tai (xu_ly_giong)
   const nhacTen = (docJ(path.join(DIR, 'nhac.json'), {}).bai) || 'ke', nhac = path.join(GOC, 'nhac', nhacTen === 'cang' ? 'cang.mp3' : 'ke.mp3'), nen = path.join(GOC, 'tai-nguyen', 'nen-dem.mp3');
   const tieng = docJ(path.join(DIR, 'tieng.json'), []), luc = (x) => { const c = Math.max(1, Math.min(CH.length, x.chuong | 0 || 1)) - 1, M = MC[c], k = Math.max(1, Math.min(M.moc.length, x.canh | 0)) - 1; return lech[c] + M.bd[k] + (+x.giay || 0); };
   const hu = tieng.filter(x => x.hu).map(luc), D = tong.toFixed(2), FO = Math.max(0, tong - 3).toFixed(2);

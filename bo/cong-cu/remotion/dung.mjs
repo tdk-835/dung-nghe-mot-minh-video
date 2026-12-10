@@ -1,6 +1,6 @@
 // Dựng hình một chương bằng Remotion: vẽ bằng card đồ hoạ (ANGLE), nhiều tab song song, nén bằng NVENC của card NVIDIA.
 //   node cong-cu/remotion/dung.mjs <thư mục chương>      → <chương>/hinh.mp4 (giống hệt --chuong của xuat.js)
-// Biến môi trường: DN_LUONG = số tab vẽ song song (mặc định: nửa số lõi CPU) · DN_NVENC=0 để nén bằng CPU.
+// Biến môi trường: DN_LUONG = số tab vẽ song song (mặc định 8 luồng — anh chốt 2026-12-10; máy ít lõi thì số lõi − 2) · DN_NVENC=0 để nén bằng CPU.
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import { bundle } from '@remotion/bundler'; import { selectComposition, renderMedia } from '@remotion/renderer';
 
@@ -30,7 +30,7 @@ for (const f of ['BeVietnamPro-Bold.ttf', 'Oswald.ttf']) fs.copyFileSync(path.jo
 fs.writeFileSync(path.join(PUB, 'du-lieu.json'), JSON.stringify({ moc, bd, kt, am: am.map(v => v / mx > 0.18 ? 1 : 0), nap,
   font: [{ ten: 'BeVietnam', tep: 'BeVietnamPro-Bold.ttf', dam: '700' }, { ten: 'Oswald', tep: 'Oswald.ttf', dam: '200 700' }] }));
 
-const t0 = Date.now(), so = Math.ceil(d * FPS), luong = +process.env.DN_LUONG || Math.max(2, Math.floor(os.cpus().length / 2));
+const t0 = Date.now(), so = Math.ceil(d * FPS), luong = +process.env.DN_LUONG || Math.min(8, Math.max(2, os.cpus().length - 2));
 const serveUrl = await bundle({ entryPoint: path.join(DAY, 'src', 'index.jsx'), publicDir: PUB, outDir: GOI });
 const chromiumOptions = { gl: 'angle' }, inputProps = { so };
 const composition = await selectComposition({ serveUrl, id: 'Chuong', inputProps, chromiumOptions });
