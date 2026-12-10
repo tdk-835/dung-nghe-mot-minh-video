@@ -76,7 +76,7 @@ Mọi chương, trước khi dựng video: chạy `node cong-cu/soat_loi.js <ch�
 | **Bác sĩ không ra bác sĩ** (áo xám, không ống nghe) | Áo blouse trắng ngà + ống nghe quàng cổ thấy được ở góc đang dùng. |
 | **Nằm chéo khó hiểu** (`namCo` + 3/4 ở bến) | Ngã quỵ: nằm ngửa ngang sát đất có bóng đổ, hoặc ngồi ôm gối. |
 | **Đồ trôi trước bụng / tay vươn thẳng cứng** (tờ giấy hình chữ nhật lơ lửng, cụng chén tay thẳng đơ) | Phóng to bàn tay: vật đi theo tay, ngón cái đè mép vật; cụng chén khuỷu còn gập, chén ở giữa hai người. |
-| **Thắp hương cúi gập** (`vaiDung`) | Đứng thẳng, tay `'huong'` cầm nén hương trước ngực. |
+| **Thắp hương cúi gập** (`vaiDung`), rồi **thắp hương không chắp tay** (anh bắt lại ở chương 2) | Đứng thẳng, hai tay CHẮP cầm nén hương trước ngực, đầu cúi nhẹ; không cúi gập người. |
 | **Tay giơ / chỉ vô cớ, khoanh tay gượng** | Mỗi tay không buông phải có chữ trong lời ứng với nó; còn lại `buong` (hoặc nhích nhẹ khi nói). |
 | **Đứng trên đò như đứng dưới nước** (máy thấp, sau chân chỉ có sông) | Sau chân thấy mạn xa + sàn ván; trước gối là mạn gần. |
 
@@ -85,10 +85,39 @@ Mọi chương, trước khi dựng video: chạy `node cong-cu/soat_loi.js <ch�
 - **Trong nhà không ai đội nón** (nón lá). Khăn vấn / khăn đóng của bà đồng, thầy cúng thì giữ. Bộ cảnh dự án nên tự bỏ `mu: 'nonLa'` trong cảnh trong nhà (mẫu: `trongNha()` trong `ket-qua/cheo-do-dem/bo-canh.js`).
 - **Tay mặc định `buong`**. Chỉ `chi` / `gio` / `vuon` khi lời nói đúng hành động đó (chỉ, giơ, với lấy). Không cho tay giơ vô cớ. `om` (khoanh tay) trông gượng — chỉ khi lời nói ôm ngực / co ro. Người đang nói muốn có chút sống thì cho tay nhích nhẹ quanh hông (pha `buong` → `cam` dưới 0,5, mẫu `tayNoi(t)`).
 - **Đạo cụ phải nằm trong tay**: cầm vật dùng `vat` của `nguoi()` (vật đi theo bàn tay, ngón cái đè lên mép vật), không vẽ vật trôi trước bụng. Đưa ra giữa vừa phải dùng tay `'nang'` (cụng chén) / `'dua'` (trao đồ); cầm nén hương đứng thẳng dùng `'huong'`. Đồ không đỏ (đỏ chỉ dành cho guốc đỏ và ma).
-- **Thắp hương**: đứng thẳng, hai tay cầm nén hương trước ngực (tay `'huong'`), đầu cúi nhẹ. Không dùng `vaiDung` cúi gập cho cảnh thắp hương. Tay chắp (vái, khấn) giữ nguyên dáng đã chốt.
+- **Thắp hương**: đứng thẳng, hai tay CHẮP cầm nén hương trước ngực, đầu cúi nhẹ (anh chốt: "chắp tay thắp hương"). Không dùng `vaiDung` cúi gập cho cảnh thắp hương. Tay chắp (vái, khấn) giữ nguyên dáng đã chốt.
 - **Ngã quỵ / nằm dưới đất**: nằm ngửa (`dang: 'nam'`, `goc: '3q'`) sát mặt đất có bóng đổ, hoặc ngồi bệt ôm gối (`ngoiXom`). Không dùng `namCo` + `'3q'` ngoài giường (ra hình nằm chéo khó hiểu).
 - **Người đứng trên đò** nhìn máy thấp: sau chân phải thấy lòng đò (mạn xa + sàn ván), trước gối là mạn gần — không để sau chân chỉ có mặt sông.
 - **Bác sĩ**: áo blouse trắng ngà + ống nghe quàng cổ (có sẵn ở vai `BAC_SI`).
+
+### Lỗi anh bắt thêm khi xem chương 1–8 "Bến Đò Cũ" (2026-12-10) — soát hết trước khi gửi
+**Lời / giọng**
+- **Nhắn tin thì không có giọng đọc**: câu là tin nhắn trên điện thoại → cận màn hình hiện chữ, KHÔNG để nhân vật nói thành tiếng, không gán `[thoại]`.
+- **Tiếng tượng thanh trong lời thay bằng tiếng thật**: "Cộc. Rồi im. Rồi cộc." → bỏ chữ khỏi giọng đọc, đặt tiếng động thật đúng nhịp (giữ độ dài câu); hình rung / hiện vết khớp từng tiếng.
+- **Giọng đúng giới tính, đúng tuổi nhân vật**: nhân vật nữ không bao giờ đọc giọng nam (soát `bang-giong.json` từng câu thoại).
+- **Đúng logic truyện**: ai đưa gì cho ai phải đúng lời (ông Lực gửi tiền cho ông Lâm, không phải cho Nhân). Đọc lại câu trước khi chọn người trong cảnh.
+- **Dàn ý phải khớp lời mới**: đổi lời thì cập nhật `dan-y.md`, không vẽ theo dàn ý cũ.
+
+**Dáng tay** (phóng to mọi bàn tay trước khi gửi)
+- **Tay dài tay ngắn**: hai tay một người phải dài bằng nhau ở mọi góc.
+- **Gõ** (cửa, mạn đò, quả cân): thấy rõ nắm tay chạm vào vật, nhịp khớp tiếng. "Chống gậy gõ cửa" = một tay chống gậy xuống đất, tay kia gõ cửa — không lấy gậy gõ.
+- **Vẫy gọi** (ma vẫy, người vẫy): bàn tay giơ quá vai, cổ tay gập vẫy vào phía mình — không giơ thẳng tay đơ, không phẩy tay ngang.
+- **Chìa / cầm điện thoại, đèn pin, giẻ, phong bì**: vật nằm trong lòng bàn tay, đúng chiều (đèn pin chĩa ra trước, không cầm ngược; màn hình quay đúng phía người xem).
+- Tay người bán hàng, người làm việc (bà bán cá…): soát kỹ tay cầm đồ nghề, không rời, không xuyên vật.
+
+**Người, màu, cảnh**
+- **Mỗi nhân vật có tên một diễn viên** kể cả vai phụ (trưởng thôn, hai bà hàng xóm là hai người khác nhau) — khai vào bộ vai chung, không khai tạm trong `canh.js`.
+- **Người ở xa trên đò** không được sáng áo hơn cảnh; theo đúng màu vai.
+- **Cửa ra bến** trong nhà phải là ô cửa mở nhìn thấy sông, không giống cái tủ tối.
+- **Ma vẫy ở bến (anh yêu cầu)**: bóng vẫy phải nhìn thấy rõ (trắng hẳn) trong video, không nhạt lẫn vào nền.
+- **Cảnh ban ngày** phải sáng ra ban ngày (tông sáng), không để xám như đêm; nếu máy soát chặn thì sửa máy soát / tông chung, không hạ cảnh xuống tông tối.
+- **Đỏ trầm** không vượt quá nhiều đích ~31 % trừ chương hù.
+- **Cảnh quan trọng không vẽ sơ sài** (tay gõ quả cân vẽ đơn giản bị chê).
+
+**Cách gửi duyệt**
+- Bản gửi anh phải có **nhạc nền + tiếng động** khớp cảnh, không chỉ có giọng.
+- **Xem liền mạch cả video chạy** (không chỉ ảnh tĩnh) trước khi báo xong.
+- Báo tiến độ kèm **bảng trạng thái** từng chương: đã soát / chưa soát / đang sửa / anh đã duyệt.
 
 ## Đồ vật then chốt
 - Guốc gỗ: dùng mẫu đã chốt `bo/mau/guoc.js`.
