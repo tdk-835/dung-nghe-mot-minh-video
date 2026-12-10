@@ -15,6 +15,9 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   const ma = fs.readFileSync(path.join(CH, 'canh.js'), 'utf8').split(/\r?\n/);
   ma.forEach((d, k) => { const n = `canh.js dòng ${k + 1}`;
     if (/goc\s*:\s*['"]thang['"]/.test(d) && !/tay\s*:\s*['"]cheo/.test(d) && !/VAI_MA\.THAM|VAI_MA\.MA|['\x22]MA_/.test(d)) canhBao.push(`${n} · người ở góc chính diện — chính diện để dành cho ma / thứ bất thường, người sống dùng 3/4 (MAY-QUAY.md)`);
+    if (/t\s*[<>]=?\s*[\d.]+\s*\?\s*['"](dung|di|ngoi\w*|quy\w*|nam\w*|vaiDung)['"]/.test(d) && /dang/.test(d)) loi.push(`${n} · đổi dáng giật cục bằng t < … ? — dùng dnDoiDang / dnChuoi / hàm đã chốt (luat/DONG-TAC.md)`);
+    if (/tay\s*:\s*[^,}]*t\s*[<>]=?\s*[\d.]+\s*\?/.test(d)) loi.push(`${n} · đổi tay giật cục bằng t < … ? — dùng dnTay (luat/DONG-TAC.md)`);
+    if (/dang\s*:\s*['"](ngoiBet|nam|namNgua|namCo|quyKhan|quyLay|quy)['"]/.test(d) && !/dn(Chuoi|DoiDang|Lay|NgaLui)/.test(d)) canhBao.push(`${n} · dáng ngồi bệt / nằm / quỳ gọi thẳng — nếu nhân vật đổi tư thế trong cảnh thì phải qua dnChuoi / dnDoiDang / dnLay (luat/DONG-TAC.md)`);
     if (/tay\s*:\s*['"]cam['"]/.test(d) && /vat\s*:\s*[^,}]*(cheo|Cheo|maiCheo)/.test(d)) loi.push(`${n} · chèo bằng tay 'cam' + mái chèo (phải dùng tay: 'cheo')`); });
   // 2) vẽ + đo
   const moc = JSON.parse(fs.readFileSync(path.join(CH, 'giong', 'moc.json'), 'utf8'));
