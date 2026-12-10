@@ -1,7 +1,7 @@
-// SOI 1 GÓC, ĐỦ 14 TƯ THẾ, PHÓNG TO: node cong-cu/soi_goc.js <kênh> [MA] [goc=3q] → kenh/bang-nhan-vat/soi-goc-<goc>-<MA>.png
+// SOI 1 GÓC, ĐỦ 14 TƯ THẾ, PHÓNG TO: node cong-cu/soi_goc.js <kênh> [MA] [goc=thang] → kenh/bang-nhan-vat/soi-goc-<goc>-<MA>.png
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const GOC = path.resolve(__dirname, '..'), { chromium } = require(path.join(GOC, 'node_modules', 'playwright'));
-const kenh = path.resolve(process.argv[2] || '.'), ma = process.argv[3] || 'THANH_NIEN_NU', gocA = process.argv[4] || '3q', f = path.join(kenh, 'kenh', 'nhan-vat.js');
+const kenh = path.resolve(process.argv[2] || '.'), ma = process.argv[3] || 'THANH_NIEN_NU', gocA = process.argv[4] || 'thang', f = path.join(kenh, 'kenh', 'nhan-vat.js');
 (async () => {
   const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }), loi = [];
   pg.on('pageerror', e => loi.push(e.message)); await pg.goto(pathToFileURL(path.join(GOC, 'cong-cu', 'dung', 'khung.html')).href); await pg.waitForFunction(() => window.san);

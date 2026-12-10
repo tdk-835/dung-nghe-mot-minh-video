@@ -111,26 +111,38 @@ function dnMieng(t) {   // độ mở miệng 0..1 theo giọng đọc ở thờ
 }
 
 // ---- CỬ ĐỘNG TRONG CẢNH (dùng trong canh.js) ----
-// Đi vào / đi ra / đi ngang: const d = dnDi(t, x0, x1, t0, t1); nguoi(t, d.x, y, s, vai(MA, { dang: d.dang, phase: d.phase, flip: d.flip, goc: d.goc ?? '3q' }))
+// Đi vào / đi ra / đi ngang: const d = dnDi(t, x0, x1, t0, t1); nguoi(t, d.x, y, s, vai(MA, { dang: d.dang, phase: d.phase, flip: d.flip, goc: d.goc ?? 'nghieng' }))
 //   trước t0 đứng ở x0, sau t1 đứng ở x1; đi với tốc bước theo quãng đường. y1 (tuỳ chọn) = đi xa / lại gần máy (đổi cả y, và nhân cỡ người o.k).
 function dnDi(t, x0, x1, t0, t1, o = {}) {
   const k = Math.max(0, Math.min(1, (t - t0) / Math.max(0.1, t1 - t0))), e = k * k * (3 - 2 * k), di = t > t0 && t < t1, x = x0 + (x1 - x0) * e;
   const y = o.y0 != null ? o.y0 + ((o.y1 ?? o.y0) - o.y0) * e : undefined, s = o.s0 != null ? o.s0 + ((o.s1 ?? o.s0) - o.s0) * e : undefined;
-  return { x, y, s, k: e, dang: di ? 'di' : 'dung', phase: t * 6.5, flip: x1 < x0, goc: di ? (o.goc ?? '3q') : (o.gocDung ?? o.goc ?? '3q') };
+  return { x, y, s, k: e, dang: di ? 'di' : 'dung', phase: t * 6.5, flip: x1 < x0, goc: di ? (o.goc ?? 'nghieng') : (o.gocDung ?? o.goc ?? 'thang') };   // không dùng góc 3/4
 }
 // Đổi tay mượt: Object.assign(o, dnTay(t, 1.2, 'buong', 'chi'))  → từ giây 1,2 tay buông giơ lên chỉ trong 0,6 giây
 function dnTay(t, t0, tu, den, dai = 0.6) { const k = Math.max(0, Math.min(1, (t - t0) / dai)); return k >= 1 ? { tay: den } : { tay: den, tayTu: tu, tayK: k }; }
 // Quay đầu / quay người dần: goc: dnQuay(t, t0, 'lung', 'thang')  → số radian, bộ vẽ xoay dần
-function dnQuay(t, t0, tu, den, dai = 0.8) { const G = { thang: 0, '3q': 0.66, nghieng: Math.PI / 2, lung: Math.PI }, a = typeof tu === 'number' ? tu : G[tu], b = typeof den === 'number' ? den : G[den];
+function dnQuay(t, t0, tu, den, dai = 0.8) { const G = { thang: 0, '3q': 0, nghieng: Math.PI / 2, lung: Math.PI }, a = typeof tu === 'number' ? tu : G[tu], b = typeof den === 'number' ? den : G[den];
   const k = Math.max(0, Math.min(1, (t - t0) / dai)), e = k * k * (3 - 2 * k); return a + (b - a) * e; }
 
-// ---- ĐỘ SÁNG KÊNH: rợn mà KHÔNG u ám (anh duyệt 10/12/2026) ----
+// ---- ĐỘ SÁNG KÊNH: rợn mà KHÔNG u ám — nền sáng, người sáng (anh chốt lại 10/12/2026) ----
 // Nền đêm / đèn dầu sáng lên, bớt xám, viền tối nhẹ. Một cảnh muốn tối hẳn (cảnh lặng trước cú hù) thì truyền { toi: 0.4 } vào kdSang hoặc sp.sang < 1.
 (function () {
-  const nang = { dem: ['#8a96ac', 0.62], denDau: ['#8e7a6c', 0.6], denPin: ['#6a7088', 0.5], denXe: ['#62709a', 0.45] };
+  const nang = { dem: ['#aebcd6', 0.8], denDau: ['#c4aa90', 0.78], denPin: ['#98a0bc', 0.68], denXe: ['#90a0c8', 0.64], nau: ['#c0a688', 0.58] };   // anh (2026-12-10): nền sáng hơn, bớt u ám
   for (const k in nang) if (KD_KHOA[k] && !KD_KHOA[k]._dn) { KD_KHOA[k].amb = mix(KD_KHOA[k].amb, nang[k][0], nang[k][1]); KD_KHOA[k]._dn = 1; }
-  const goc = kdSang; kdSang = function (khoa, ve, src = {}) { return goc(khoa, ve, Object.assign({ xam: 0.18 }, src)); };
-  const toi = kdToi; kdToi = function (a = 0.7, col) { return toi(Math.min(a, 0.5) * 0.85, col); };
+  const TONG = { reu: '#2c3a30', oliu: '#3c3a1e', do: '#3e1a1a', xam: '#2a2c2e', lam: '#1e2a34' }, SANG = '#b4c2dc';
+  const goc = kdSang; kdSang = function (khoa, ve, src = {}) {   // tông màu cảnh (tong) giữ sắc nhưng sáng lên như nền kênh; độ tối thêm (toi) giảm nửa; bớt xám
+    const S = Object.assign({}, src, { xam: -0.22 }), G = KD_KHOA[khoa] || KD_KHOA.dem; if (S.toi) S.toi *= 0.5;   // xam âm = bật tông: màu đậm hơn bình thường
+    if (!S.tong || !TONG[S.tong] || !G) return goc(khoa, ve, S);
+    const a0 = G.amb; G.amb = mix(TONG[S.tong], SANG, 0.78); delete S.tong; try { return goc(khoa, ve, S); } finally { G.amb = a0; } };
+  // NHÂN VẬT SÁNG TRONG NỀN TỐI (anh chốt 2026-12-10): nền u ám giữ nguyên, mỗi người có một quầng đèn phụ dịu bám theo → mặt, áo đọc rõ.
+  // Tắt cho một cảnh: { nguoiSang: false } · chỉnh độ sáng: { nguoiSang: 0..1 } (mặc định 0.55).
+  const goc2 = kdSang; kdSang = function (khoa, ve, src = {}) {
+    const k = src.nguoiSang === false ? 0 : (typeof src.nguoiSang === 'number' ? src.nguoiSang : 0.3), G = KD_KHOA[khoa] || KD_KHOA.dem;   // 0.3: nhân vật giữ vẻ u ám, chỉ đủ đọc rõ mặt
+    if (!k || !G || !G.lm) return goc2(khoa, ve, src);
+    const ds = [], ve2 = () => { const g = nguoi; nguoi = function (t, x, y, s) { const m = ctx.getTransform(), p = m.transformPoint(new DOMPoint(x, y)); ds.push([p.x, p.y, s * Math.hypot(m.a, m.b)]); return g.apply(this, arguments); }; try { ve(); } finally { nguoi = g; } };
+    const lm0 = G.lm; G.lm = function (S) { lm0(S); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (const [x, y, sk] of ds) { pool(x, y - 170 * sk, 230 * sk, '#cdd4e2', k); pool(x, y - 260 * sk, 120 * sk, '#e4e8f0', k * 0.5); } ctx.restore(); };
+    try { return goc2(khoa, ve2, src); } finally { G.lm = lm0; } };
+  const toi = kdToi; kdToi = function (a = 0.7, col) { return toi(Math.min(a, 0.4) * 0.6, col); };
 })();
 
 

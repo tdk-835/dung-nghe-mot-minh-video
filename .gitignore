@@ -24,3 +24,6 @@ __pycache__/
 *.pyc
 *.log
 **/_remotion/
+
+# bản sao lưu trước khi sửa (đã có trong lịch sử git)
+bo/_loi-cu/

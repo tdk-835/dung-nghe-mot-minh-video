@@ -23,10 +23,36 @@ Phụ đề tự vẽ ở đáy: chữ trắng đậm trên nền đen mờ, t�
 ## Nhân vật
 Kênh này dùng `nguoi()` + `vai()` theo `do-nghe/NHAN-VAT.md` (không dùng `kdNguoi`). Khai vai 1 lần trong `kenh/nhan-vat.js` rồi dùng lại → cùng một người ở mọi cảnh.
 
+### Độ sáng (anh chốt 2026-12-10)
+- **Cảnh sáng, bật tông (màu đậm, tươi); nhân vật giữ vẻ u ám** nhưng đọc rõ mặt. Không để cảnh tối, xám xịt. Bộ vẽ đã tự làm (`do-nghe/kenh.js`, mục ĐỘ SÁNG KÊNH): nền sáng hơn, `tong` sáng lên, màu bão hoà thêm (`xam` âm), đèn phụ nhẹ theo từng người (`nguoiSang` 0.3, tắt bằng `{ nguoiSang: false }`). Rợn đến từ chuyện, tiếng, ma — không từ bóng tối.
+
+### Góc nhìn (anh chốt 2026-12-10)
+- **Chỉ 3 góc: chính diện (`thang`), nghiêng (`nghieng`), sau lưng (`lung`)**, thêm `flip` để quay hướng kia. **Không dùng góc 3/4** ở bất cứ cảnh nào. Người đang đi thì nghiêng; đứng nói, ngồi thì chính diện.
+
 ### Dáng (anh chốt 2026-12-10)
 - **Ngồi = chỉ `ngoiGhe`, luôn có ghế gỗ** (`gheGo` trước người + `gheGo(..., 'truoc')` sau người, xem `do-nghe/NHAN-VAT.md`). **Không dùng `ngoiBet`** (ngồi bệt duỗi chân). Ngồi cạnh giường thì đặt ghế trên sàn trước giường, chân chạm sàn, không đặt ghế lên mặt giường. Không để người ngồi giữa không khí.
 - Ngoại lệ: người ngồi bệt dưới đất / trên ván trong cảnh ướt lạnh, sợ hãi, kiệt sức (vd. ông Lực vừa lội sông lên) dùng **`ngoiXom` (ngồi bó gối)**, không đặt ghế giữa bến hoang.
 - Các dáng khác (đứng, đi, chạy, vái, quỳ, lạy, nằm) dùng bình thường.
+- **Trên đò ai cũng đứng**, không ai ngồi ghế trên đò (bộ cảnh dự án đổi `ngoiGhe` thành đứng khi nơi là đò / sông).
+
+### Chèo đò (anh chốt 2026-12-10)
+- Luôn dùng `tay: 'cheo'` + mẫu `bo/mau/cheo-sao.js` (chép vào `bo-canh.js`). Không dùng `tay: 'cam'` + `vat: maiCheo` để chèo.
+- **Tay PHẢI luôn ở trên** vắt chéo ngực, **tay TRÁI luôn ở dưới** ngang hông và **bị sào che**. Quay hướng nào (`flip`, `thang`, `nghieng`, `lung`) cũng KHÔNG đổi tay — đổi hướng chỉ đổi tay nào gần máy, không đổi tay nào ở trên.
+- Sào là **một đường thẳng** đi qua hai bàn tay, không gãy khúc, không khúc cụt. Nhìn nghiêng / sau lưng: thân che phần sào phía sau.
+- **Nghiêng quay ngược (`flip`)**: KHÔNG vẽ ống tay trái chéo trên thân (nét thừa, trông như hai tay một bên) — chỉ bàn tay trái ló ra ở hông, sào đè lên bàn tay đó qua cổ tay y như hướng thường. Mã chốt: `bo/do-nghe/nguoi-kenh.js` ở commit "Chốt dáng chèo" (2026-12-10).
+- Anh chỉ lỗi chỗ nào thì sửa đúng chỗ đó; trước khi gửi, đặt ảnh mới cạnh ảnh anh chốt để so, không đổi thêm gì khác.
+- **Góc chèo: nghiêng (`nghieng`, có thể `flip`), chính diện (`thang`), sau lưng (`lung`)**. Không có góc 3/4.
+- Sào **cắt ở mặt nước**, không bao giờ thấy sào dưới nước.
+
+## Lỗi anh từng bắt — soát từng cảnh trước khi gửi
+| Lỗi | Soát thế nào |
+|---|---|
+| Người / đồ **lơ lửng** (đứng trên đò mà chân không chạm sàn, bát hương bay trên thuyền) | Chân / đáy đồ phải chạm đúng mặt sàn, mặt ván. Đặt `y` bằng mép sàn đò, không ước chừng. |
+| **Sai tỉ lệ** (guốc to bằng nửa người, bến trơ trọi giữa hồ) | So vật với người đứng cạnh; bến phải nối vào bờ. |
+| **Tay thừa / tay rời / tay bị cắt** (ma vẫy tay mà tay đứt khúc, tay như mọc thêm khi chèo) | Phóng to mọi cảnh có tay cầm vật / vẫy / đưa đồ: tay liền vai, đúng số tay, không cắt ngang. |
+| **Thấy vật dưới nước** (mái chèo, sào, chân) | Mọi thứ dưới mặt nước phải bị cắt hoặc mờ hẳn. |
+| **Đổi tay khi đổi hướng** | Dáng đã chốt (chèo, chắp tay) giữ đúng tay ở mọi góc — xem 6 góc cả `flip`. |
+| **Vật bị che sai lớp** (sào xuyên người, tay trước/sau sai) | Vật người cầm nằm giữa thân và bàn tay; tay nào bị che theo dáng đã chốt. |
 
 ## Đồ vật then chốt
 - Guốc gỗ: dùng mẫu đã chốt `bo/mau/guoc.js`.
