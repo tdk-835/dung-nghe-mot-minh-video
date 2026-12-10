@@ -76,6 +76,7 @@ Mọi chương, trước khi dựng video: chạy `node cong-cu/soat_loi.js <ch�
 | **Bác sĩ không ra bác sĩ** (áo xám, không ống nghe) | Áo blouse trắng ngà + ống nghe quàng cổ thấy được ở góc đang dùng. |
 | **Nằm chéo khó hiểu** (`namCo` + 3/4 ở bến) | Ngã quỵ: nằm ngửa ngang sát đất có bóng đổ, hoặc ngồi ôm gối. |
 | **Đồ trôi trước bụng / tay vươn thẳng cứng** (tờ giấy hình chữ nhật lơ lửng, cụng chén tay thẳng đơ) | Phóng to bàn tay: vật đi theo tay, ngón cái đè mép vật; cụng chén khuỷu còn gập, chén ở giữa hai người. |
+| **Miệng nói / hoảng há to đen ngòm, răng trắng** (anh chửi 2026-12-11) | Miệng mở chỉ là hình tròn nhỏ chữ "o" màu nâu đỏ, không răng, không cong như cười (đã sửa trong nguoi-kenh.js). |
 | **Thắp hương cúi gập** (`vaiDung`), rồi **thắp hương không chắp tay** (anh bắt lại ở chương 2) | Đứng thẳng, hai tay CHẮP cầm nén hương trước ngực, đầu cúi nhẹ; không cúi gập người. |
 | **Tay giơ / chỉ vô cớ, khoanh tay gượng** | Mỗi tay không buông phải có chữ trong lời ứng với nó; còn lại `buong` (hoặc nhích nhẹ khi nói). |
 | **Đứng trên đò như đứng dưới nước** (máy thấp, sau chân chỉ có sông) | Sau chân thấy mạn xa + sàn ván; trước gối là mạn gần. |

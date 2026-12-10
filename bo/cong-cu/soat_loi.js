@@ -18,6 +18,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     if (/t\s*[<>]=?\s*[\d.]+\s*\?\s*['"](dung|di|ngoi\w*|quy\w*|nam\w*|vaiDung)['"]/.test(d) && /dang/.test(d)) loi.push(`${n} · đổi dáng giật cục bằng t < … ? — dùng dnDoiDang / dnChuoi / hàm đã chốt (luat/DONG-TAC.md)`);
     if (/tay\s*:\s*[^,}]*t\s*[<>]=?\s*[\d.]+\s*\?/.test(d)) loi.push(`${n} · đổi tay giật cục bằng t < … ? — dùng dnTay (luat/DONG-TAC.md)`);
     if (/dang\s*:\s*['"](ngoiBet|nam|namNgua|namCo|quyKhan|quyLay|quy)['"]/.test(d) && !/dn(Chuoi|DoiDang|Lay|NgaLui)/.test(d)) canhBao.push(`${n} · dáng ngồi bệt / nằm / quỳ gọi thẳng — nếu nhân vật đổi tư thế trong cảnh thì phải qua dnChuoi / dnDoiDang / dnLay (luat/DONG-TAC.md)`);
+    if ((/vat\s*:\s*[\w.]*nhang|nhangCam\(|THAP_HUONG\(/i.test(d)) && !/kieu\s*:\s*['"]huong['"]/.test(d) && !/^\s*(\/\/|const nhangCam|const THAP_HUONG)/.test(d)) loi.push(`${n} · cầm / thắp hương sai dáng — chỉ dùng { dang: 'dung', vat: VAT.nhang } + dnVai(t, t0, { lan: 3, kieu: 'huong' }) (luat/DONG-TAC.md, anh chốt: tay chắp kẹp hương giữa ngực)`);
     if (/tay\s*:\s*['"]cam['"]/.test(d) && /vat\s*:\s*[^,}]*(cheo|Cheo|maiCheo)/.test(d)) loi.push(`${n} · chèo bằng tay 'cam' + mái chèo (phải dùng tay: 'cheo')`); });
   // 2) vẽ + đo
   const moc = JSON.parse(fs.readFileSync(path.join(CH, 'giong', 'moc.json'), 'utf8'));
@@ -50,7 +51,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       for (let k = 0; k < px.length; k += 4) { const r = px[k] / 255, g = px[k + 1] / 255, b = px[k + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), sa = mx ? (mx - mn) / mx : 0;
         V += mx; S += sa; if (px[k] >= 245 && px[k + 1] >= 245 && px[k + 2] >= 245) nTrang++;
         if (mx === r && sa > 0.65 && mx > 0.55 && (g - b) / Math.max(1e-6, mx - mn) < 0.25 && (b - g) / Math.max(1e-6, mx - mn) < 0.5) nDo++; }
-      const mau = { v: V / N, s: S / N, doTuoi: nDo / N, trang: nTrang / N, tong: (c && c.tong) || window.TONG_CHUONG || '' };
+      const mau = { v: V / N, s: S / N, doTuoi: nDo / N, trang: nTrang / N, tong: (c && c.tong) || window.TONG_CHUONG || 'tu_nhien' };
       const cat = window.SOAT.filter(p => p.x1 > p.x0).map((p, k) => {   // ảnh phóng to: khung người + 25 % hai bên + 80 px dưới chân
         const w = p.x1 - p.x0, x0 = Math.max(0, p.x0 - w * 0.25), y0 = Math.max(0, p.y0 - 20), x1 = Math.min(1920, p.x1 + w * 0.25), y1 = Math.min(1080, p.y1 + 80);
         const o = document.createElement('canvas'); o.width = 300; o.height = 380; const g = o.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, 300, 380);
@@ -62,8 +63,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     const anh = path.join(tam, `c${String(i + 1).padStart(3, '0')}-${Math.round(f * 100)}.jpg`); fs.writeFileSync(anh, Buffer.from(r.img.split(',')[1], 'base64')); nAnh++;
     if (f > 0.5) { const M = r.mau, pc = (x) => (x * 100).toFixed(1) + ' %'; daiTong[M.tong || '?'] = (daiTong[M.tong || '?'] || 0) + (kt[i] - bd[i]);
       if (!M.tong) loi.push(`${c} · bảng màu: chưa gắn tông (CANH[i].tong = 'am' — tông chính kênh, kèm mauAm(); tông cũ: lanh_toi / trung_tinh / lanh_sang / sepia / do_tram)`);
-      else if (!['am', 'lanh_sang', 'lanh_toi', 'trung_tinh', 'sepia', 'do_tram'].includes(M.tong)) loi.push(`${c} · bảng màu: tông lạ '${M.tong}'`);
-      { const [lo, hi] = M.tong === 'am' ? [0.10, 0.35] : [0.15, 0.40]; if (M.v < lo || M.v > hi) loi.push(`${c} · bảng màu: độ sáng ${M.v.toFixed(2)} ngoài ${String(lo).replace('.', ',')}–${String(hi).replace('.', ',')}${M.tong === 'am' ? ' (tông am: tối gom viền, sáng gom quanh đèn)' : ' (đích 0,28)'}`); }
+      else if (!['am', 'tu_nhien'].includes(M.tong)) loi.push(`${c} · bảng màu: tông '${M.tong}' không dùng nữa — mặc định 'tu_nhien', chỉ hook + twist dùng 'am' (luat/BANG-MAU.json)`);
+      { const [lo, hi] = M.tong === 'am' ? [0.10, 0.35] : [0.15, 0.55]; if (M.v < lo || M.v > hi) loi.push(`${c} · bảng màu: độ sáng ${M.v.toFixed(2)} ngoài ${String(lo).replace('.', ',')}–${String(hi).replace('.', ',')}${M.tong === 'am' ? ' (tông am: tối gom viền, sáng gom quanh đèn)' : ' (đích 0,28)'}`); }
       if (M.doTuoi > 0.003) loi.push(`${c} · bảng màu: đỏ tươi ${pc(M.doTuoi)} khung (cấm, dùng đỏ đã rút màu #8A4A44)`);
       if (M.trang > 0.01) loi.push(`${c} · bảng màu: trắng tinh ${pc(M.trang)} khung (cấm; thu nhỏ quầng trăng / đèn, dùng trắng lạnh #DDE5E9)`); }
     const ds = r.ds.filter(p => p.x1 > p.x0);

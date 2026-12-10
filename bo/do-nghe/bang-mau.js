@@ -12,7 +12,8 @@
     trung_tinh: { m: '#363737', v: 0.24, s: 0.26 },
     sepia: { m: '#342D21', v: 0.21, s: 0.42, mot: '#9E907B' },
     do_tram: { m: '#462B2A', v: 0.26, s: 0.47, mot: '#814F4D' },
-    am_nong: { m: '#45331F', v: 0.32, s: 0.52 },   // thử 2026-12-10: tông nóng ấm (chưa chốt)
+    tu_nhien: { tuNhien: true },   // MẶC ĐỊNH (anh chốt 2026-12-11): giữ màu vẽ tự nhiên, không nhuộm — chỉ chặn trắng tinh
+    am: { mauAm: true },   // CHỈ cho hook + các đoạn twist: xám than / rêu, vũng cam ấm quanh đèn
   };
   window.BANG_MAU = T;
   const nho = document.createElement('canvas'); nho.width = 64; nho.height = 36;
@@ -26,8 +27,9 @@
   const kep = (x, a, b) => Math.max(a, Math.min(b, x));
   window.toMau = function (c) {
     if (window.DN_BANG_MAU === false) return false;
-    const P = T[(c && c.tong) || window.TONG_CHUONG || 'lanh_toi']; if (!P) return false;
-    if (P.mauAm) return true;
+    const P = T[(c && c.tong) || window.TONG_CHUONG || 'tu_nhien']; if (!P) return false;
+    if (P.tuNhien) { const g0 = document.getElementById('c').getContext('2d'); g0.save(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalCompositeOperation = 'darken'; g0.fillStyle = '#E8ECEC'; g0.fillRect(0, 0, 1920, 1080); g0.restore(); window._daMauAm = false; return false; }   // false → khung tự nâng vùng tối (nangToi): sáng rõ như ảnh mẫu anh gửi
+    if (P.mauAm) { if (!window._daMauAm) mauAmTuDong(); window._daMauAm = false; return true; }   // cảnh chưa tự gọi mauAm → máy tự tìm nguồn sáng ấm
     const cv = document.getElementById('c'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
     if (ban.width !== W) { ban.width = W; ban.height = H; } const b = ban.getContext('2d');
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none'; g.globalAlpha = 1;
@@ -47,7 +49,22 @@
     g.restore(); return true;
   };
   // lớp màu ấm (tông 'am'): bóng ngả xám than / rêu, tối phủ viền, vàng cam mềm gom quanh từng nguồn sáng — không chói, không neon
-  window.mauAm = function (den = [], o = {}) {
+  // tông 'am' TỰ ĐỘNG (cảnh cũ vẽ theo tông lạnh, chưa đặt đèn): kéo sắc lạnh về xám than / rêu, tìm các điểm sáng ấm (đèn, lửa, cửa sổ) làm vũng ấm
+  window.mauAmTuDong = function () {
+    const cv = document.getElementById('c'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    gn.clearRect(0, 0, 64, 36); gn.drawImage(cv, 0, 0, 64, 36); const d = gn.getImageData(0, 0, 64, 36).data, diem = [];
+    for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), k = i / 4;
+      const am = (r - b) / 255, sc = mx / 255 * (0.35 + Math.max(0, am) * 2.2); if (mx > 120 && r >= b) diem.push([sc, (k % 64 + 0.5) * W / 64, (Math.floor(k / 64) + 0.5) * H / 36]); }
+    diem.sort((x, y) => y[0] - x[0]); const den = [];
+    for (const [sc, x, y] of diem) { if (den.length >= 3 || sc < 0.5) break; if (den.every(q => Math.hypot(q[0] - x, q[1] - y) > 320)) den.push([x, y, 300 + 160 * Math.min(1, sc - 0.5), 0.3]); }
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none';
+    g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.45; g.fillStyle = '#6a6a60'; g.fillRect(0, 0, W, H);   // bớt xanh lam / tím của tông cũ
+    g.globalCompositeOperation = 'color'; g.globalAlpha = 0.28; g.fillStyle = '#4f5146'; g.fillRect(0, 0, W, H);       // nhuộm xám than ngả rêu
+    g.restore();
+    window.mauAm(den, { tram: 0.2, vien: 0.42, tam: den[0] ? [(den[0][0] + 960) / 2, (den[0][1] + 560) / 2] : [960, 560] }); window._daMauAm = false;
+    if (typeof nangToi === 'function') nangToi(0.55);   // không để tối bệt
+  };
+  window.mauAm = function (den = [], o = {}) { window._daMauAm = true;
     const g = document.getElementById('c').getContext('2d'), W = 1920, H = 1080; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'multiply'; g.globalAlpha = o.tram ?? 0.34; g.fillStyle = 'rgb(120,132,128)'; g.fillRect(0, 0, W, H);
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';

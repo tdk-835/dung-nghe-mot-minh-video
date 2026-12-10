@@ -4,7 +4,8 @@
     "phien_ban": "1.2",
     "ngay": "2026-12-10",
     "ghi_chu": "Moi ma mau la so do thuc (trung vi o 11x11 px tren khung 960x540). Video: 98 khung cach nhau 10 giay + 24 canh lay diem. Anh bia: 10 anh 640x360.",
-    "ghi_chu_1_2": "2026-12-10: anh chot tong chinh 'am' (tram u am + vang cam am gom quanh nguon sang). Cac tong lanh_* / sepia / do_tram giu lai cho chuyen cu, khong dung cho chuyen moi."
+    "ghi_chu_1_2": "2026-12-10: anh chot tong chinh 'am' (tram u am + vang cam am gom quanh nguon sang). Cac tong lanh_* / sepia / do_tram giu lai cho chuyen cu, khong dung cho chuyen moi.",
+    "luat_bat_buoc": "Mau tu nhien la mac dinh; chi hook + twist doi sang 'am'. Khong nhuom ca chuong bang tong lanh/do/sepia (anh che dau mat, 2026-12-11). soat_loi bao loi neu canh khong phai tu_nhien/am."
   },
   "nguong": {
     "video": {
@@ -43,7 +44,7 @@
   },
   "tong_canh": {
     "am": {
-      "dung_khi": "TONG CHINH moi canh chuyen moi (dem song, trong nha den dau, ngoai troi trang)",
+      "dung_khi": "CHI cho HOOK (chuong 0) va cac doan TWIST (lat su kien / lat ly do / cau cuoi) - con lai dung tu_nhien. Canh cu chua dat den: may tu tim nguon sang (mauAmTuDong)",
       "kieu": "mauAm",
       "cach_goi": "CANH[i].tong='am', nang:0; cuoi ve() goi mauAm([[x,y,ban_kinh,do_dam],...],{tam:[x,y]}) - moi nguon sang mot vung am",
       "do_sang_khung": [
@@ -136,6 +137,11 @@
         "#814F4D",
         "#B26C67"
       ]
+    },
+    "tu_nhien": {
+      "dung_khi": "MAC DINH moi canh (anh chot 2026-12-11): giu mau ve tu nhien, sang ro, khong nhuom; khung tu nang vung toi (nangToi)",
+      "cach_goi": "CANH[i].tong='tu_nhien' (hoac khong ghi gi), khong dat nang:0",
+      "bat_buoc": true
     }
   },
   "nhan_vat": {
