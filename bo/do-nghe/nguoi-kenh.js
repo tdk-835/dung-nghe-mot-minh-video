@@ -539,8 +539,8 @@ function _matNV2(t, o, m) {
   else { _net(1.3); ctx.beginPath(); const cong = { cuoi: -1.8, buon: 1.6, gian: 1, nghi: 0.6 }[bc] ?? 0; ctx.moveTo(mx - mw, my + cong * 0.5); ctx.quadraticCurveTo(mx, my - cong, mx + mw, my + cong * 0.5 - (bc === 'nghi' ? 1.2 : 0)); ctx.stroke();
     if (F.miengKieu === 'day' && !ngh) { _net(1, 'rgba(40,20,20,0.6)'); ctx.beginPath(); ctx.moveTo(mx - mw * 0.45, my + 3.2); ctx.quadraticCurveTo(mx, my + 5, mx + mw * 0.45, my + 3.2); ctx.stroke(); }   // môi dưới
     if ((nu || F.moi) && !ngh) { ctx.fillStyle = `rgba(150,80,80,${nu ? 0.35 + 0.2 * (F.moi || 0) : 0.18 * F.moi})`; ctx.beginPath(); ctx.ellipse(mx, my + 2, mw * 0.6, 1.4 + 0.6 * (F.moi || 0), 0, 0, 7); ctx.fill(); } }
-  if (o.rau) RAU_NV[o.rau]?.(o, { ngh, dx, mx, my });
-  if (bc === 'so' || bc === 'kinhHai') { ctx.fillStyle = 'rgba(200,222,240,0.85)'; const gx = (ngh ? -2 : 15) + dx, gy = -14; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx + 2.6, gy + 5, gx, gy + 6); ctx.quadraticCurveTo(gx - 2.6, gy + 5, gx, gy); ctx.fill(); }
+  if (o.rau) RAU_NV[o.rau]?.(o, { ngh, dx, mx, my, noi });
+  if (bc === 'so' || bc === 'kinhHai') { ctx.fillStyle = 'rgba(200,222,240,0.85)'; const gx = ngh ? -2 : -12.5 + dx * 0.5, gy = -14; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx + 2.6, gy + 5, gx, gy + 6); ctx.quadraticCurveTo(gx - 2.6, gy + 5, gx, gy); ctx.fill(); }   // giọt mồ hôi ở thái dương phía gần, nằm trong mặt
   if (o.nuocMat) { ctx.fillStyle = 'rgba(200,222,240,0.8)'; ctx.fillRect(-9 + dx, 2, 1.4, 10); }
 }
 
@@ -584,9 +584,10 @@ const TOC_TRUOC = {
     p.moveTo(-22, 2); p.quadraticCurveTo(-24, -30, d, -30); p.quadraticCurveTo(24, -30, 22, 2); p.lineTo(19, 0); p.lineTo(18, -10); p.quadraticCurveTo(d, -9, -18, -10); p.lineTo(-19, 0); p.closePath(); _tocTo(p, c); },
 };
 const RAU_NV = {
-  de: (o, c) => { const p = new Path2D(), x = c.mx; p.moveTo(x - 4, c.my + 5); p.quadraticCurveTo(x, c.my + 18, x + 1, c.my + 22); p.quadraticCurveTo(x + 3, c.my + 14, x + 4, c.my + 5); p.closePath(); ctx.fillStyle = o.rauMau || o.tocMau || '#9a9592'; ctx.fill(p); _net(1); ctx.stroke(p); },
+  de: (o, c) => { const p = new Path2D(), x = c.mx, y0 = c.my + Math.max(5, 3.5 + 4.6 * (c.noi || 0) * 1.3);   // há miệng: chòm râu mọc dưới môi, không đè lên miệng
+    p.moveTo(x - 4, y0); p.quadraticCurveTo(x, y0 + 13, x + 1, y0 + 17); p.quadraticCurveTo(x + 3, y0 + 9, x + 4, y0); p.closePath(); ctx.fillStyle = o.rauMau || o.tocMau || '#9a9592'; ctx.fill(p); _net(1); ctx.stroke(p); },
   mep: (o, c) => { ctx.strokeStyle = o.rauMau || o.tocMau || '#2a2426'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(c.mx - 7, c.my - 0.5); ctx.quadraticCurveTo(c.mx, c.my - 4, c.mx + 7, c.my - 0.5); ctx.stroke(); },
-  lun: (o, c) => { ctx.fillStyle = 'rgba(40,36,40,0.2)'; ctx.beginPath(); if (c.ngh) ctx.ellipse(c.mx - 6, c.my + 3, 8, 7, 0, 0, Math.PI); else { const x = c.mx; ctx.moveTo(x - 12, c.my - 2); ctx.quadraticCurveTo(x - 11, c.my + 9, x, c.my + 12.5); ctx.quadraticCurveTo(x + 11, c.my + 9, x + 12, c.my - 2); ctx.quadraticCurveTo(x, c.my + 3, x - 12, c.my - 2); } ctx.fill(); },   // râu lún ôm theo cằm thon
+  lun: (o, c) => { ctx.fillStyle = 'rgba(40,36,40,0.2)'; ctx.beginPath(); if (c.ngh) { const x = c.mx; ctx.moveTo(x - 13, c.my - 3); ctx.quadraticCurveTo(x - 12, c.my + 8, x - 3, c.my + 9); ctx.quadraticCurveTo(x + 2, c.my + 7, x + 2, c.my + 1); ctx.quadraticCurveTo(x - 6, c.my + 2, x - 13, c.my - 3); } else { const x = c.mx; ctx.moveTo(x - 12, c.my - 2); ctx.quadraticCurveTo(x - 11, c.my + 9, x, c.my + 12.5); ctx.quadraticCurveTo(x + 11, c.my + 9, x + 12, c.my - 2); ctx.quadraticCurveTo(x, c.my + 3, x - 12, c.my - 2); } ctx.fill(); },   // râu lún ôm theo cằm thon
 };
 const MU_NV = {
   khanDong: (o, c) => { const p = new Path2D(), d = c.dx, mau = o.muMau || '#2a1c1e'; p.moveTo(-22, -6); p.quadraticCurveTo(-23, -32, d, -32); p.quadraticCurveTo(23, -32, 22, -6); p.quadraticCurveTo(d, -12, -22, -6); p.closePath(); _to2(p, mau, c.L, { sau: 4 });
