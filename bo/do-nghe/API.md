@@ -28,7 +28,7 @@ Phụ đề tự vẽ ở đáy → giữ ~180 px đáy không có chữ khác. 
 - `o.mat`: `'binh'` (tái, lo) · `'so'` (mắt tròn trắng) · `'kinhHai'` (mắt trợn, đồng tử chấm) · `'buon'`
 - `o.tay`: `'buong'` · `'om'` (ôm ngực) · `'cheMieng'` (1 tay bịt miệng) · `'cheMieng2'` (2 tay) · `'chi'` (chỉ) · `'cam'` (cầm vật) · `'lui'` (giơ tay chắn) · `'cheMat'` (ôm mặt)
 - `o.dang`: `'dung'` · `'di'` (+ `phase`, cho chân bước: `phase: t * 7`) · `'ngoiXom'` (co rúm) · `'ngoi'` (ngồi bệt)
-- `o.view`: `'front'` · `'back'` (quay lưng) · `o.flip` (quay sang trái) · `o.nhin: [x, y]` (−1..1, hướng mắt)
+- `o.view`: `'3q'` · `'front'` · `'back'` (quay lưng) · `o.flip` (quay sang trái) · `o.nhin: [x, y]` (−1..1, hướng mắt)
 - `o.toc`: `'ngan'` · `'dai'` (nữ tóc dài) · `'bui'` (bà búi tóc) · `'hoi'` (ông hói) · `o.ao`: `'thun'` · `'baBa'` (áo bà ba trơn) · `'tang'` (áo tang trắng) · `o.aoMau` · `o.khanTang: true`
 - `o.bong`: hướng ánh sáng trên người — `'trai'` / `'phai'` (đèn bên đó) · `'duoi'` (đèn cầm thấp dưới cằm — rợn nhất) · `'tren'` (trăng / đèn trần)
 - `o.noi`: 0..1 miệng mở (nói) · `o.bust: true` = chỉ đầu + vai (cận mặt) · `o.vat: (x, y) => kdDenPinVat(x, y, 0, 0.42)` vật ở tay khi `tay: 'cam'`

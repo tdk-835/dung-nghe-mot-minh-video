@@ -35,10 +35,10 @@ Quy trình chung mới (25-35 phút, móc mở đầu, mỗi người một gi�
 - **Sửa bộ vẽ** (`bo/do-nghe/nguoi-kenh.js`) làm theo trình tự:
   1. Chép bản cũ ra trước khi sửa.
   2. Chạy `node --check`.
-  3. Soi ô bị ảnh hưởng ở **cả 3 góc** (chính diện, nghiêng, sau lưng — kênh không dùng góc 3/4) bằng `node cong-cu/soi_o.js`.
+  3. Soi ô bị ảnh hưởng ở **cả 4 góc** (chính diện, 3/4, nghiêng, sau lưng — kênh dùng chủ yếu 3 góc, trừ 3/4) bằng `node cong-cu/soi_o.js`.
   4. Vẽ lại bảng tư thế của các vai liên quan.
 - **Không sửa tay chắp**: dáng tay chắp đã chốt.
-- **Soát toàn bộ**: mở đủ 18 bảng × 3 góc, tức 756 ô, phóng to chỗ nghi. Báo số ô đã mở. Không báo "sạch" khi chưa nhìn hết.
+- **Soát toàn bộ**: mở đủ 18 bảng × 4 góc, tức 1.008 ô, phóng to chỗ nghi. Báo số ô đã mở. Không báo "sạch" khi chưa nhìn hết.
 
 ## Sàn (không vượt, kể cả khi được xin)
 - Không chép chuyện, câu, tên nhân vật, hình hay thumbnail của kênh khác.

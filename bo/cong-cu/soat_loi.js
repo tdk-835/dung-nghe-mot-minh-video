@@ -9,11 +9,11 @@
 // Ra: <chương>/soat-loi.txt (danh sách lỗi máy bắt, mỗi dòng: cảnh · % · lỗi) + soat-nguoi.jpg. Còn lỗi máy bắt → thoát mã 1.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url'), { execFileSync } = require('child_process');
 (async () => {
-  const CH = path.resolve(process.argv[2]), duAn = path.dirname(CH), loi = [];
+  const CH = path.resolve(process.argv[2]), duAn = path.dirname(CH), loi = [], canhBao = [];
   // 1) soát mã
   const ma = fs.readFileSync(path.join(CH, 'canh.js'), 'utf8').split(/\r?\n/);
   ma.forEach((d, k) => { const n = `canh.js dòng ${k + 1}`;
-    if (/goc\s*:\s*['"]3q['"]/.test(d)) loi.push(`${n} · dùng góc 3/4 (kênh bỏ góc này: dùng thang / nghieng / lung)`);
+    if (/goc\s*:\s*['"]3q['"]/.test(d)) canhBao.push(`${n} · dùng góc 3/4 (kênh dùng 3 góc chính — giữ chỉ khi anh yêu cầu)`);
     if (/tay\s*:\s*['"]cam['"]/.test(d) && /vat\s*:\s*[^,}]*(cheo|Cheo|maiCheo)/.test(d)) loi.push(`${n} · chèo bằng tay 'cam' + mái chèo (phải dùng tay: 'cheo')`); });
   // 2) vẽ + đo
   const moc = JSON.parse(fs.readFileSync(path.join(CH, 'giong', 'moc.json'), 'utf8'));
@@ -61,7 +61,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   }
   await br.close(); for (const e of new Set(loiJs)) loi.push(`lỗi trang: ${e}`);
   if (nNguoi) execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '1', '-i', path.join(tam, 'n%04d.jpg'), '-vf', `tile=8x${Math.ceil(nNguoi / 8)}:padding=4`, '-frames:v', '1', path.join(CH, 'soat-nguoi.jpg')]);
-  const bc = [`Soát lỗi ${path.basename(CH)} · cảnh ${a + 1}-${b + 1} · ${nAnh} khung · ${nNguoi} ảnh người phóng to (soat-nguoi.jpg)`, loi.length ? `MÁY BẮT ${loi.length} LỖI:` : 'Máy không bắt lỗi nào — vẫn phải soi soat-nguoi.jpg bằng mắt theo bảng "Lỗi anh từng bắt".', ...loi];
+  const bc = [`Soát lỗi ${path.basename(CH)} · cảnh ${a + 1}-${b + 1} · ${nAnh} khung · ${nNguoi} ảnh người phóng to (soat-nguoi.jpg)`, loi.length ? `MÁY BẮT ${loi.length} LỖI:` : 'Máy không bắt lỗi nào — vẫn phải soi soat-nguoi.jpg bằng mắt theo bảng "Lỗi anh từng bắt".', ...loi, ...(canhBao.length ? ['CẦN KIỂM (không chặn):', ...canhBao] : [])];
   fs.writeFileSync(path.join(CH, 'soat-loi.txt'), bc.join('\n') + '\n', 'utf8'); console.log(bc.join('\n'));
   if (!process.env.GIU) fs.rmSync(tam, { recursive: true, force: true });
   process.exit(loi.length ? 1 : 0);

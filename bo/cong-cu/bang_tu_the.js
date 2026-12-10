@@ -9,7 +9,7 @@ const kenh = path.resolve(process.argv[2] || '.'), ma = process.argv[3] || 'THAN
   const url = await pg.evaluate((ma) => {
     ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#2b2e38'); g.addColorStop(1, '#15161c'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080);
     const dang = [['dung', 'đứng'], ['di', 'đi'], ['chay', 'chạy'], ['vaiDung', 'vái'], ['ngoiGhe', 'ngồi ghế'], ['ngoiBet', 'ngồi bệt'], ['ngoiXom', 'ngồi co'], ['quy', 'quỳ ngồi gót'], ['quyKhan', 'quỳ khấn'], ['quyLay', 'lạy'], ['quyThang', 'quỳ thẳng'], ['quyMotGoi', 'quỳ 1 gối'], ['ngoiThien', 'ngồi thiền'], ['nam', 'nằm ngửa']];
-    const goc = [['thang', 'chính diện'], ['nghieng', 'nghiêng'], ['lung', 'quay lưng']];
+    const goc = [['thang', 'chính diện'], ['3q', '3/4'], ['nghieng', 'nghiêng'], ['lung', 'quay lưng']];
     ctx.fillStyle = '#e8e6df'; ctx.font = '700 34px Oswald'; ctx.fillText(ma + ' — tư thế × góc', 40, 50);
     ctx.font = '700 13px BeVietnam'; ctx.textAlign = 'center';
     goc.forEach(([gc, tg], r) => { ctx.fillStyle = '#9aa0aa'; ctx.save(); ctx.translate(26, 200 + r * 246); ctx.rotate(-Math.PI / 2); ctx.fillText(tg, 0, 0); ctx.restore(); });

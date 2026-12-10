@@ -27,7 +27,7 @@ Kênh này dùng `nguoi()` + `vai()` theo `do-nghe/NHAN-VAT.md` (không dùng `k
 - **Cảnh sáng, bật tông (màu đậm, tươi); nhân vật giữ vẻ u ám** nhưng đọc rõ mặt. Không để cảnh tối, xám xịt. Bộ vẽ đã tự làm (`do-nghe/kenh.js`, mục ĐỘ SÁNG KÊNH): nền sáng hơn, `tong` sáng lên, màu bão hoà thêm (`xam` âm), đèn phụ nhẹ theo từng người (`nguoiSang` 0.3, tắt bằng `{ nguoiSang: false }`). Rợn đến từ chuyện, tiếng, ma — không từ bóng tối.
 
 ### Góc nhìn (anh chốt 2026-12-10)
-- **Chỉ 3 góc: chính diện (`thang`), nghiêng (`nghieng`), sau lưng (`lung`)**, thêm `flip` để quay hướng kia. **Không dùng góc 3/4** ở bất cứ cảnh nào. Người đang đi thì nghiêng; đứng nói, ngồi thì chính diện.
+- **Góc chính: chính diện (`thang`), nghiêng (`nghieng`), sau lưng (`lung`)**, thêm `flip` để quay hướng kia. Góc 3/4 (`'3q'`) **vẫn giữ trong bộ vẽ, không xoá**, nhưng chỉ dùng khi anh yêu cầu. Người đang đi thì nghiêng; đứng nói, ngồi thì chính diện.
 
 ### Dáng (anh chốt 2026-12-10)
 - **Ngồi = chỉ `ngoiGhe`, luôn có ghế gỗ** (`gheGo` trước người + `gheGo(..., 'truoc')` sau người, xem `do-nghe/NHAN-VAT.md`). **Không dùng `ngoiBet`** (ngồi bệt duỗi chân). Ngồi cạnh giường thì đặt ghế trên sàn trước giường, chân chạm sàn, không đặt ghế lên mặt giường. Không để người ngồi giữa không khí.

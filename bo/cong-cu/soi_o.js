@@ -1,7 +1,7 @@
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 // SOI Ô: vẽ tối đa 8 ô (vai × dáng × góc) vào 1 ảnh để soi kỹ.
-// node cong-cu/soi_o.js <ảnh ra.png> '[["BA_GIA","chay","nghieng"],["NHA_SU","ngoiGhe","lung",{"mat":"so"}]]'
-// góc: thang | nghieng | lung | số radian. Phần tử thứ 4 (tuỳ chọn) = tuỳ chọn đè lên vai.
+// node cong-cu/soi_o.js <ảnh ra.png> '[["BA_GIA","chay","3q"],["NHA_SU","ngoiGhe","lung",{"mat":"so"}]]'
+// góc: thang | 3q | nghieng | lung | số radian. Phần tử thứ 4 (tuỳ chọn) = tuỳ chọn đè lên vai.
 const GOC = path.resolve(__dirname, '..'), out = process.argv[2];
 const { chromium } = require(path.join(GOC, 'node_modules', 'playwright'));
 (async () => {

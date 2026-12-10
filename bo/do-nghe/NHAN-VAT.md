@@ -1,7 +1,7 @@
 # NHÂN VẬT CỦA KÊNH — cách gọi (đọc tờ này, KHÔNG đọc mã `nguoi-kenh.js`)
 
 Kênh "Đừng Nghe Một Mình" dùng **`nguoi()` + dàn diễn viên `vai()`**, không dùng `kdNguoi` (đầu tròn, bản gói cũ).
-18 vai × 14 dáng × 3 góc (chính diện, nghiêng, sau lưng). Kênh không dùng góc 3/4. Bảng duyệt: `<thư mục kênh>/kenh/bang-nhan-vat/`.
+18 vai × 14 dáng × 4 góc (chính diện, 3/4, nghiêng, sau lưng) đã soát. Kênh dùng chủ yếu 3 góc chính diện / nghiêng / sau lưng; góc 3/4 giữ trong bộ vẽ, chỉ dùng khi anh yêu cầu. Bảng duyệt: `<thư mục kênh>/kenh/bang-nhan-vat/`.
 
 ## Gọi một nhân vật
 ```js
@@ -27,7 +27,7 @@ nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so', goc: 'nghieng', dang: 'di', 
 | `NONG_DAN` | người làm ruộng | nón lá, chân trần |
 
 ## Tuỳ chọn hay dùng (`vai(ma, { … })`)
-- `goc`: `'thang'` · `'nghieng'` · `'lung'` (không có 3/4) · hoặc số radian (0 = thẳng, π/2 = nghiêng, π = lưng) cho máy xoay dần. `flip: true` = quay sang trái.
+- `goc`: `'thang'` · `'3q'` (3/4, chỉ khi anh yêu cầu) · `'nghieng'` · `'lung'` · hoặc số radian (0 = thẳng, π/2 = nghiêng, π = lưng) cho máy xoay dần. `flip: true` = quay sang trái.
 - `dang` (14 dáng): `dung` · `di` (+`phase`) · `chay` (+`phase`) · `vaiDung` (vái đứng, tay chắp) · `ngoiGhe` · `ngoiBet` · `ngoiXom` (ôm gối) · `quy` (ngồi trên gót) · `quyKhan` (quỳ chắp tay khấn) · `quyLay` (lạy sát đất; `lay: 0..1` để diễn từ chắp tay tới cúi hẳn) · `quyThang` · `quyMotGoi` · `ngoiThien` · `nam` (nằm ngửa; `namCo` = nằm co).
 - `mat`: `binh` · `so` · `kinhHai` · `buon` · `nghi` · `gian` · `cuoi` · `nham` · `noi: 0..1` (miệng mở khi nói) · `nhin: [x, y]` (−1..1) · `nghieng` (rad, nghiêng đầu) · `nuocMat: true`.
 - `tay` (đứng / đi): `buong` · `chapTay` · `om` · `cheMieng` · `cheMat` · `chi` · `gio` · `vuon` · `cam` · `cheo` · `tui` · `lacChuong`. **`cheo`** = chèo đò (tay phải trên vắt ngực, tay trái dưới bị sào che; chỉ góc `nghieng` (± `flip`) và `lung`); sào vẽ qua `o.sao` — chép `bo/mau/cheo-sao.js` vào `bo-canh.js` là tự có. Dáng ngồi / quỳ / lạy tự chọn tay riêng — đừng truyền `tay` cho các dáng đó.
@@ -60,11 +60,11 @@ Ghế đẩu không tựa (cố ý). Thiếu lượt 2 thì nhìn từ sau ngư�
 | Lệnh | Ra gì |
 |---|---|
 | `node cong-cu/bang_nhan_vat.js "<thư mục kênh>"` | bảng dàn diễn viên `kenh/bang-nhan-vat/dan-dien-vien.png` |
-| `node cong-cu/bang_tu_the.js "<thư mục kênh>" <MA>` | 14 dáng × 3 góc của 1 vai → `tu-the-<MA>.png` |
-| `node cong-cu/soi_goc.js "<thư mục kênh>" <MA> <góc>` | mọi dáng ở 1 góc (`thang`, `nghieng`, `lung`) |
+| `node cong-cu/bang_tu_the.js "<thư mục kênh>" <MA>` | 14 dáng × 4 góc của 1 vai → `tu-the-<MA>.png` |
+| `node cong-cu/soi_goc.js "<thư mục kênh>" <MA> <góc>` | mọi dáng ở 1 góc (`0`, `3q`, `1.5708`, `2.3`) |
 | `node cong-cu/soi_o.js <ảnh.png> '[["MA","dang","goc"], …]'` | tối đa 8 ô phóng to để soi một chỗ nghi |
 
-Sửa `nguoi-kenh.js` xong: chép bản cũ ra trước, sửa, `node --check`, soi đúng các ô bị ảnh hưởng **ở cả 3 góc** (+ `flip`), rồi vẽ lại bảng của mọi vai dùng phần vừa sửa. Báo thật: ô nào đã nhìn lại, ô nào chưa.
+Sửa `nguoi-kenh.js` xong: chép bản cũ ra trước, sửa, `node --check`, soi đúng các ô bị ảnh hưởng **ở cả 4 góc** (+ `flip`), rồi vẽ lại bảng của mọi vai dùng phần vừa sửa. Báo thật: ô nào đã nhìn lại, ô nào chưa.
 
 ## Cử động (nhân vật KHÔNG đứng như hình dán)
 **Tự có, không phải gọi** (mọi nhân vật trừ khi `song: false`):

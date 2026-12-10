@@ -2,7 +2,7 @@
 // NHÂN VẬT 2D CỦA KÊNH — dáng người thật (không đầu tròn), phẳng, nét mảnh đều, bóng cứng 2 tông, da tái, viền sáng lạnh ở tóc.
 // nguoi(t, x, y, s, o) — (x, y) = giữa 2 bàn chân. s = 1 → người lớn cao 330 px · 1,8–2,4 toàn thân vừa khung · cận: s 5–8 (chân tràn khung)
 // Dùng qua dàn diễn viên: nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so', goc: 'thang' }))  — xem API.md "Dàn diễn viên".
-// o.goc 'thang' | 'nghieng' | 'lung' (kênh không dùng góc 3/4; '3q' cũ tự đổi) · o.mat binh|so|kinhHai|buon|nghi|gian|cuoi|nham · o.noi 0..1 · o.nhin [-1..1, -1..1]
+// o.goc 'thang' | '3q' | 'nghieng' | 'lung' (kênh dùng chủ yếu 3 góc chính diện / nghiêng / sau lưng; góc 3/4 vẫn còn trong bộ vẽ, chỉ dùng khi anh yêu cầu) · o.mat binh|so|kinhHai|buon|nghi|gian|cuoi|nham · o.noi 0..1 · o.nhin [-1..1, -1..1]
 // o.tay buong|chapTay|om|cheMieng|cheMat|chi|gio|cam|cheo (+o.sao)|tui|lacChuong · o.dang dung|di (+phase)|quy · o.bong trai|phai|tren|duoi · o.flip
 // o.vat(x, y) vật ở tay phải màn hình · o.vatTrai(x, y) vật ở tay trái · o.nghieng rad (nghiêng đầu)
 
@@ -141,7 +141,7 @@ function nguoi(t, x, y, s, o = {}) {
   o = _songNV2(t, x, o);
   const T = NV2_TUOI[o.tuoi || 'tre'], nu = o.gioi === 'nu', goc0 = o.goc ?? 'thang', L0 = _L2(o.bong), may = o.may || 'ngang';
   const dangG = o.dang || 'dung', nam = dangG === 'nam' || dangG === 'namCo', dang = dangG === 'namCo' ? 'ngoiXom' : dangG === 'nam' ? 'dung' : dangG;
-  const goc = !nam && goc0 === '3q' ? (dangG === 'di' ? 'nghieng' : 'thang') : goc0;   // anh bỏ góc 3/4 (2026-12-10): đứng / ngồi → chính diện, đang đi → nghiêng. Người nằm giữ nguyên.
+  const goc = goc0;   // góc 3/4 ('3q') vẫn vẽ được; kênh dùng chủ yếu 3 góc chính diện / nghiêng / sau lưng; góc 3/4 vẫn còn trong bộ vẽ, chỉ dùng khi anh yêu cầu
   let D = NV2_DANG[dang] || NV2_DANG.dung;
   const layDong = dang === 'quyLay' || dang === 'quyKhan';
   if (layDong) {   // LẠY (khể thủ): quỳ ngồi gót → chắp tay ngang trán → cúi, lưng cong tròn, trán chạm sàn trước gối, 2 tay úp sàn 2 bên đầu, ngón hướng trước
@@ -313,7 +313,7 @@ function banTay(cot, khuyu, mau, L, huong, dai = 1) {
 
 // GHẾ / ĐÔN gỗ cho dáng ngồi ghế: gheGo(x, y, s, goc) — y = sàn, vẽ TRƯỚC người
 function gheGo(x, y, s, goc = 'thang', mau = '#5a4230', h = 1, phan) {   // phan: 'truoc' = gọi lần 2 SAU khi vẽ người — chỉ vẽ 2 chân gần máy + mép mặt ghế khi nhìn từ sau   // ghế gỗ 4 chân chiếu theo góc máy · h: tỉ lệ chiều cao người ngồi (trẻ con ghế thấp)
-  const phi = typeof goc === 'number' ? goc : { thang: 0, '3q': 0, nghieng: Math.PI / 2, lung: Math.PI }[goc] ?? 0.66, c = Math.cos(phi), sn = Math.sin(phi);
+  const phi = typeof goc === 'number' ? goc : { thang: 0, '3q': 0.66, nghieng: Math.PI / 2, lung: Math.PI }[goc] ?? 0.66, c = Math.cos(phi), sn = Math.sin(phi);
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   const X = (px, pz) => px * c + pz * sn, Z = (px, pz) => -px * sn + pz * c, yS = -96 * h, hx = 31, hz = 22, z0 = -4;
   const goc4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [a * hx, z0 + b * hz]);
