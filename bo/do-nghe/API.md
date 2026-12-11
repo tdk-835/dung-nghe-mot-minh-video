@@ -73,6 +73,7 @@ Gọi sau `ctx.save()` ở đầu `ve()`, vẽ cảnh, rồi `ctx.restore()` tr�
 | `mayCheTien('trai' \| 'phai', { kieu: 'cot' \| 'la' \| 'khe', rong: 260 })` | Vật che tối mờ ở mép khung (rình). Vẽ ở toạ độ màn hình, sau cảnh, trước `kdToi`. |
 | `mayZoom(t, t0, dai, max, fx, fy)` · `mayGiat(t, tg, fx, fy, k = 1.18, rung = 0.4)` | Slow_Zoom_In · Jump_Punch_Shake (trước đây nằm trong `bo-canh.js` từng dự án, nay có sẵn). |
 | `mayDiem(x, y)` | Điểm cảnh → toạ độ màn hình (để khai `window.DN_LOI_DEN` khi cảnh bị cắt khung). |
+| `mayChuyen(canh, 'cat' \| 'hoa' \| 'hoaCham' \| 'den')` · hoặc `CANH[i].chuyen = …` | Kiểu chuyển vào cảnh đó (mặc định `'hoa'` 0,5 s; hù / thoại tự cắt thẳng; đầu chương mờ từ đen 0,6 s). Luật: `luat/MAY-QUAY.md` mục "Chuyển cảnh". |
 - Máy thấp / máy cao cho người: `vai(…, { may: 'duoi' })` (ma, kẻ đe doạ — nhìn lên) · `{ may: 'tren' }` (người bất lực — nhìn xuống).
 - Ví dụ shot dọa: `const sh = mayShot(t, [0, 1.8, 3.4]); ctx.save(); if (sh === 1) mayKhung(xMat, yMat, 'can', { vao: [1150, 420] }); if (sh === 2) mayKhung(xChan, yChan, 'dacTa'); …vẽ…; ctx.restore(); if (sh === 0) mayCheTien('trai'); kdToi(0.5);`
 - Soát: `python cong-cu/soat_may.py <chương>` (% zoom, số cú giật, số lần cắt cỡ, nghi khung lặp > 2 cảnh — mở lại bằng mắt).

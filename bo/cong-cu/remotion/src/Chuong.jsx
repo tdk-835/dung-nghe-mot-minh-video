@@ -35,6 +35,8 @@ const nap = () => napP || (napP = (async () => {
   window.removeEventListener('error', bat);
   if (loi.length) throw new Error('tệp cảnh lỗi: ' + loi.join(' | '));
   window.DN_AM = d.am; window.DN_KHONG_ANH = true;
+  const ghi = (ten, k) => { const f = window[ten]; if (typeof f !== 'function' || f._dnGhi) return; const w = function (...a) { if (window._dnGoi) window._dnGoi[k] = 1; return f.apply(this, a); }; w._dnGhi = 1; window[ten] = w; };
+  [['mayGiat', 'hu'], ['mayDoa', 'hu'], ['kdChop', 'hu'], ['kdRung', 'hu'], ['mayThoai', 'thoai'], ['mayQuaVai', 'thoai']].forEach(([a, b]) => ghi(a, b));
   return d;
 })());
 
@@ -45,21 +47,31 @@ const ve = (d, f, fps = 30) => {
   const th = !ke && t >= m.bat_dau - d.bd[i] && t <= m.ket_thuc - d.bd[i] ? { ai: m.ai, dang: true } : null;
   window.DN_TG = d.bd[i] + t; window.DN_THOAI = th;
   const c = (window.CANH || [])[i]; if (c) c._m = { loiTu: m.bat_dau - d.bd[i], dai: d.kt[i] - d.bd[i], lang: m.lang_truoc || 0 };
-  // CHUYỂN CẢNH MƯỢT (anh chê cắt cứng, 2026-12-11): 0,5 giây đầu mỗi cảnh hoà dần từ cảnh trước (cảnh trước vẫn chạy tiếp, không đứng hình).
-  // Cảnh hù (CANH[i].hu hoặc .catCung) giữ cắt cứng.
-  const XF = 0.5, cc = (window.CANH || [])[i];
-  let cu = null;
-  if (i > 0 && t < XF && !(cc && (cc.hu || cc.catCung))) {
+  // CHUYỂN CẢNH theo nghĩa của cảnh (luat/MAY-QUAY.md mục "Chuyển cảnh", anh duyệt quy trình 2026-12-12). Kiểu:
+  //   'cat'  cắt thẳng — cảnh có cú hù hoặc ngay sau cú hù (mayGiat/mayDoa/kdChop/kdRung), thoại cắt qua lại (mayThoai/mayQuaVai ở cả hai cảnh), cùng nơi đổi cỡ (khai mayChuyen(c, 'cat')), c.hu / c.catCung
+  //   'hoa'  hoà 0,5 s (mặc định, anh chê cắt cứng 2026-12-11) · 'hoaCham' hoà 1 s — đổi nơi / trôi thời gian / hồi tưởng
+  //   'den'  qua đen: 2 khung đen rồi sáng dần 0,6 s — nhảy đêm / hết một hồi, khoảng thở sau cao trào (khai tay)
+  // Đầu chương mờ từ đen 0,6 s, cuối chương mờ ra đen sau câu cuối (nối chương = tối → sáng).
+  const cc = (window.CANH || [])[i], XF = { hoa: 0.5, hoaCham: 1.0, den: 0.6, cat: 0 };
+  let kieu = cc && (cc.chuyen || ((cc.hu || cc.catCung) && 'cat')), cu = null, goiCu = {};
+  if (i > 0 && t < 1.0 && kieu !== 'cat') {
     const j = i - 1, mj = d.moc[j], tj = s - d.bd[j], cj = (window.CANH || [])[j];
     if (cj) cj._m = { loiTu: mj.bat_dau - d.bd[j], dai: d.kt[j] - d.bd[j], lang: mj.lang_truoc || 0 };
-    window.DN_THOAI = null; window.veKhung(j, tj, 1, null);
+    window._dnGoi = {}; window.DN_THOAI = null; window.veKhung(j, tj, 1, null); goiCu = window._dnGoi;
     cu = window._dnCu || (window._dnCu = document.createElement('canvas')); const cv = document.getElementById('c'); if (cu.width !== cv.width) { cu.width = cv.width; cu.height = cv.height; }
     cu.getContext('2d').drawImage(cv, 0, 0);
     window.DN_THOAI = th; if (c) c._m = { loiTu: m.bat_dau - d.bd[i], dai: d.kt[i] - d.bd[i], lang: m.lang_truoc || 0 };
   }
-  window.veKhung(i, t, u, p);
-  if (cu) { const g = document.getElementById('c').getContext('2d'), x = t / XF, a = 1 - x * x * (3 - 2 * x);
+  window._dnGoi = {}; window.veKhung(i, t, u, null); const goi = window._dnGoi;   // phụ đề vẽ SAU lớp chuyển cảnh → chữ không mờ theo
+  if (i > 0 && !kieu) kieu = (goi.hu || goiCu.hu) ? 'cat' : (goi.thoai && goiCu.thoai) ? 'cat' : 'hoa';
+  const g = document.getElementById('c').getContext('2d'), den = (a) => { if (a <= 0) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.globalAlpha = Math.min(1, a); g.fillStyle = '#000'; g.fillRect(0, 0, 1920, 1080); g.restore(); };
+  if (i > 0 && cu && (kieu === 'hoa' || kieu === 'hoaCham') && t < XF[kieu]) { const x = t / XF[kieu], a = 1 - x * x * (3 - 2 * x);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.globalAlpha = a; g.drawImage(cu, 0, 0); g.restore(); }
+  if (i > 0 && kieu === 'den' && t < 0.08 + XF.den) den(t < 0.08 ? 1 : 1 - (t - 0.08) / XF.den);
+  if (i === 0 && !(cc && cc.chuyen === 'cat')) den(1 - s / 0.6);   // đầu chương: sáng dần 0,6 s (câu đầu bắt đầu ~0,4 s — giọng đọc khi hình đang sáng lên là được; phụ đề luôn rõ)
+  const n = d.moc.length - 1, het = d.kt[n], tat = Math.max(d.moc[n].ket_thuc + 0.15, het - 0.6);
+  if (i === n && s > tat) den((s - tat) / Math.max(0.2, het - tat));   // cuối chương
+  if (typeof window.vePhuDe === 'function') window.vePhuDe(p);
 };
 
 export const Chuong = () => {

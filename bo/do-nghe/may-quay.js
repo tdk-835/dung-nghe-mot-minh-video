@@ -101,3 +101,9 @@ if (typeof kdSang === 'function' && !kdSang._mq) {
 }
 // mayDiem(x, y) → [x, y] trên màn hình của một điểm trong cảnh (dùng cho window.DN_LOI_DEN — toạ độ màn hình — khi cảnh có cắt khung)
 function mayDiem(x, y) { var M = ctx.getTransform(); return [M.a * x + M.c * y + M.e, M.b * x + M.d * y + M.f]; }
+
+// ---- 10. Kiểu chuyển cảnh (bộ dựng Remotion đọc CANH[i].chuyen; luật: MAY-QUAY.md mục "Chuyển cảnh") ----
+// mayChuyen(canh, 'cat' | 'hoa' | 'hoaCham' | 'den') → trả lại chính cảnh đó; hoặc sau mảng: CANH[i].chuyen = 'cat'
+// Tự động (không cần khai): cảnh có cú hù / ngay sau cú hù → cắt; hai cảnh thoại liền nhau (mayThoai/mayQuaVai) → cắt; còn lại hoà 0,5 s.
+// Phải khai tay: cùng nơi đổi cỡ / chèn cận đồ vật cùng nơi → 'cat' · đổi nơi kèm trôi thời gian, hồi tưởng → 'hoaCham' · nhảy đêm, hết một hồi → 'den'.
+function mayChuyen(c, kieu) { if (c) c.chuyen = kieu; return c; }

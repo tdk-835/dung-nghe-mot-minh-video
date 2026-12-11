@@ -3,9 +3,24 @@ Bản 1 chốt 2026-12-10. Bản 2 sửa theo lỗi soi được trong "Chèo đ
 Hàm máy: `do-nghe/may-quay.js` (cách gọi ở `do-nghe/API.md` mục "Máy quay"). Soát: `python cong-cu/soat_may.py <chương>`.
 
 ## Cắt & nhịp
-- Cắt dứt khoát khi xong một ý / đổi người nói / đổi góc. Nối hai chương: mờ dần qua khoảng nghỉ của giọng.
+- Cắt khi xong một ý / đổi người nói / đổi góc; **kiểu chuyển (cắt / hoà / qua đen) theo mục "Chuyển cảnh" dưới**.
 - Mỗi shot 3–6 s, trung bình ~4 s. Câu dài hơn ~6 s → tách 2–3 shot trong cùng cảnh (`mayShot`). Không shot nào đứng một khung quá 8 s.
 - Quay lại một nơi đã thấy: đổi cỡ cảnh hoặc góc. **Một khung (cùng nơi, cùng góc, cùng cỡ) dùng tối đa 2 lần / chương.**
+
+## Chuyển cảnh (anh duyệt quy trình 2026-12-12)
+Soi "Chèo đò đêm": mọi chỗ đổi cảnh đều hoà 0,5 s → hai cảnh chồng nhau (ông Lâm lẫn vào xà lan), cùng phòng đổi cỡ ra "hai Nhân", bàn tay ma hiện mờ dần trước câu hù (mất cú giật); nối chương lại cắt cứng không nghỉ.
+Chọn kiểu chuyển theo NGHĨA của chỗ nối, không hoà đều tất cả:
+| Kiểu | Khi nào | Cách có |
+|---|---|---|
+| **Cắt thẳng** `'cat'` | Cùng nơi đổi cỡ / đổi góc · chèn cận đồ vật ở cùng nơi · thoại cắt qua lại · cảnh có cú hù và cảnh ngay sau cú hù | Hù, thoại: **tự động** (bộ dựng thấy `mayGiat` / `mayDoa` / `kdChop` / `kdRung` / `mayThoai` / `mayQuaVai`). Cùng nơi đổi cỡ: **khai tay** `CANH[i].chuyen = 'cat'` |
+| **Hoà** `'hoa'` (0,5 s) | Đổi nơi trong cùng buổi, cảnh kể thường | Mặc định — không cần khai |
+| **Hoà chậm** `'hoaCham'` (1 s) | Đổi nơi kèm trôi thời gian (chiều → tối, hôm sau), vào / ra hồi tưởng | Khai tay |
+| **Qua đen** `'den'` (2 khung đen, sáng dần 0,6 s) | Nhảy sang đêm, hết một hồi, khoảng thở sau cao trào | Khai tay |
+| **Đầu / cuối chương** | Mờ từ đen 0,6 s ở đầu (giọng đã đọc khi hình sáng dần; phụ đề luôn rõ); mờ ra đen sau câu cuối → chỗ nối chương thành tối → sáng | Tự động. Hook muốn mở cắt thẳng: `CANH[0].chuyen = 'cat'` |
+- Cắt trong MỘT câu (đổi cỡ bằng `mayShot` / `mayKhung` / `mayDoa`) luôn là cắt thẳng.
+- Không hoà vào cảnh hù: ma / bàn tay không được hiện mờ trước giây hù. Cảnh trước cú hù để yên, cắt thẳng vào.
+- Khai trong `canh.js`, ngay sau mảng `window.CANH = [ … ];`: `CANH[9].chuyen = 'cat'; CANH[5].chuyen = 'hoaCham';` (số = câu − 1), hoặc bọc tại chỗ `mayChuyen(S(…), 'cat')`.
+- Soi: mở `xem-chuong-0N.mp4` ở mỗi chỗ nối (±0,3 s) — không được thấy hai người / hai cảnh chồng nhau ở cùng nơi, không thấy ma trước cú hù.
 
 ## Cỡ cảnh — trộn đủ 4 cỡ trong mỗi chương
 | Cỡ | `mayKhung(cx, cy, co)` | Dùng khi | Tỉ lệ gợi ý / chương |
