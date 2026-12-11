@@ -244,7 +244,7 @@ function nguoi(t, x, y, s, o = {}) {
     const ctl = (P, v, s1) => [P[0] - v.d[0] * 10 + s1 * v.n[0] * 3, P[1] - v.d[1] * 10 + s1 * v.n[1] * 3];
     p.moveTo(Lp[0][0], Lp[0][1]); { const k = ctl(Lp[1], V[1], 1); p.quadraticCurveTo(k[0], k[1], Lp[1][0], Lp[1][1]); }
     for (let j = 2; j < N; j++) { const m = [(Lp[j - 1][0] + Lp[j][0]) / 2, (Lp[j - 1][1] + Lp[j][1]) / 2]; p.quadraticCurveTo(Lp[j - 1][0], Lp[j - 1][1], m[0], m[1]); }
-    if (robe && o.ao === 'aoDai') {   // áo dài lúc ngồi / quỳ: gấu bo tròn theo đùi, không thành tấm vuông
+    if (robe && (o.ao === 'aoDai' || o.ao === 'aoGam')) {   // áo dài lúc ngồi / quỳ: gấu bo tròn theo đùi, không thành tấm vuông
       const M = [(Lp[N - 1][0] + Rp[N - 1][0]) / 2, (Lp[N - 1][1] + Rp[N - 1][1]) / 2], mR = [(Rp[N - 1][0] + Rp[N - 2][0]) / 2, (Rp[N - 1][1] + Rp[N - 2][1]) / 2];
       p.quadraticCurveTo(Lp[N - 1][0], Lp[N - 1][1], M[0], M[1]); p.quadraticCurveTo(Rp[N - 1][0], Rp[N - 1][1], mR[0], mR[1]);
     } else { p.lineTo(Lp[N - 1][0], Lp[N - 1][1]); p.lineTo(Rp[N - 1][0], Rp[N - 1][1]); }
@@ -252,8 +252,8 @@ function nguoi(t, x, y, s, o = {}) {
       const e = j === 1 ? Rp[1] : [(Rp[j][0] + Rp[j - 1][0]) / 2, (Rp[j][1] + Rp[j - 1][1]) / 2]; p.quadraticCurveTo(Rp[j][0], Rp[j][1], e[0], e[1]); }
     { const k = ctl(Rp[1], V[1], -1); p.quadraticCurveTo(k[0], k[1], Rp[0][0], Rp[0][1]); }
     p.quadraticCurveTo((Lp[0][0] + Rp[0][0]) / 2 + V[0].d[0] * 4, (Lp[0][1] + Rp[0][1]) / 2 + V[0].d[1] * 4, Lp[0][0], Lp[0][1]); p.closePath();
-    _to2(p, ao, L, { sau: 7, van: ao2.van ? () => ao2.van(o) : null });
-    if (o.ao2Mau && o.ao === 'aoDai' && !sit && !nam) { const a = V[N - 1].l, b = V[N - 1].r, d = V[N - 1].d, k = 7; ctx.save(); ctx.clip(p); ctx.fillStyle = o.ao2Mau; ctx.beginPath(); ctx.moveTo(a[0] - d[0] * 9, a[1] - d[1] * 9); ctx.lineTo(b[0] - d[0] * 9, b[1] - d[1] * 9); ctx.lineTo(b[0] - d[0] * (9 - k), b[1] - d[1] * (9 - k)); ctx.lineTo(a[0] - d[0] * (9 - k), a[1] - d[1] * (9 - k)); ctx.closePath(); ctx.fill(); ctx.restore(); }   // viền gấu áo dài: theo mép gấu thật ở MỌI góc
+    _to2(p, ao, L, { sau: 7, van: ao2.van ? () => ao2.van(o, { lung, ww: ww * ac, yEo: Ym(yEo) }) : null });   // van nhận thêm khung lưng (dây thắt lưng nhìn từ sau)
+    if (o.ao2Mau && (o.ao === 'aoDai' || o.ao === 'aoGam') && !sit && !nam) { const a = V[N - 1].l, b = V[N - 1].r, d = V[N - 1].d, k = 7; ctx.save(); ctx.clip(p); ctx.fillStyle = o.ao2Mau; ctx.beginPath(); ctx.moveTo(a[0] - d[0] * 9, a[1] - d[1] * 9); ctx.lineTo(b[0] - d[0] * 9, b[1] - d[1] * 9); ctx.lineTo(b[0] - d[0] * (9 - k), b[1] - d[1] * (9 - k)); ctx.lineTo(a[0] - d[0] * (9 - k), a[1] - d[1] * (9 - k)); ctx.closePath(); ctx.fill(); ctx.restore(); }   // viền gấu áo dài: theo mép gấu thật ở MỌI góc
     const sL = Math.sin(lean), cL = Math.cos(lean), cui = lean + cong > 0.9 && ac > 0.45;
     if (lung && o.ongNghe && !cui) { const yc = bien[0].y + 3; ctx.lineCap = 'round'; ctx.strokeStyle = NV2.vien; ctx.lineWidth = 5.2; ctx.beginPath(); ctx.moveTo(-15, yc + 2); ctx.quadraticCurveTo(0, yc + 11, 15, yc + 2); ctx.stroke(); ctx.strokeStyle = '#1D252F'; ctx.lineWidth = 3.2; ctx.stroke(); }   // ống nghe nhìn sau lưng: dây vắt ngang gáy
     if (lung || cui || cong > 0.2 || (lean > 0.25 && !(ao2.luonVe && !sit)) || !ao2.chiTiet) return;   // cúi rõ: bỏ khuy/viền (vạt dưới hông không nghiêng theo)
@@ -276,7 +276,7 @@ function nguoi(t, x, y, s, o = {}) {
   if (o.mu === 'nonLa' && !nam && lean + cong > 0.9) { const N3 = [(sw + 34) * (c < 0 ? -1 : 1) * Math.min(1, Math.abs(c) * 1.6), -4, 8 - 100 * Math.max(0, Math.abs(sn) - 0.4) / 0.6], n = pj(N3);   // nón đặt cạnh người, nhìn nghiêng thì đặt trước đầu   // lạy: nón lá bỏ xuống đặt cạnh gối
     ve.push([c > -0.3 || Math.abs(sn) > 0.8 ? 70 : -45, () => { const rx = 32 * (0.5 + 0.5 * Math.abs(c)), p = new Path2D(); p.ellipse(n[0], n[1], rx, 9, 0, 0, Math.PI * 2); _to2(p, '#b89c62', L, { sau: 4 });
       const q2 = new Path2D(); q2.moveTo(n[0] - rx * 0.45, n[1] - 1); q2.lineTo(n[0], n[1] - 14); q2.lineTo(n[0] + rx * 0.45, n[1] - 1); q2.quadraticCurveTo(n[0], n[1] + 3, n[0] - rx * 0.45, n[1] - 1); q2.closePath(); _to2(q2, '#c9b07a', L, { sau: 3 }); }]); }
-  const tocXoa = layDong && D.layK > 0.5 && ['dai', 'ngang', 'buoc', 'bim'].includes(o.toc || (o.gioi === 'nu' ? 'dai' : 'ngan'));   // lạy: tóc dài xõa xuống sàn trước đầu
+  const tocXoa = layDong && D.layK > 0.5 && !['khanSo', 'muRom', 'khanMoQua'].includes(o.mu) && ['dai', 'ngang', 'buoc', 'bim'].includes(o.toc || (o.gioi === 'nu' ? 'dai' : 'ngan'));   // lạy: tóc dài xõa xuống sàn trước đầu
   if (tocXoa) { const tm = o.tocMau || (o.tuoi === 'gia' ? '#a7a3a0' : o.tuoi === 'trung' ? '#2a2526' : '#181517'), dz0 = dau3[2], P = (x, y, z) => pj([x, y, z]);
     const rw = ['dai', 'ngang'].includes(o.toc || 'dai') ? 1 : 0.6, g = [P(-15 * rw, dau3[1] - 12, dz0 - 2), P(-19 * rw, -6, dz0 + 6), P(-22 * rw, 0, dz0 + 18), P(0, 4, dz0 + 34 * rw), P(22 * rw, 0, dz0 + 18), P(19 * rw, -6, dz0 + 6), P(15 * rw, dau3[1] - 12, dz0 - 2)];   // màn tóc rủ từ đỉnh đầu xuống sàn phía trước
     ve.push([lung ? -37 : 11, () => { const p = new Path2D(); p.moveTo(...g[0]); p.quadraticCurveTo(...g[1], ...g[2]); p.quadraticCurveTo(...g[3], ...g[4]); p.quadraticCurveTo(...g[5], ...g[6]); p.closePath(); _to2(p, tm, L, { sau: 4 });
@@ -435,7 +435,7 @@ function dauNguoi(t, o, L, m) {
   const nu = o.gioi === 'nu', tuoi = o.tuoi || 'tre', be = tuoi === 'be', gia = tuoi === 'gia', trung = tuoi === 'trung';
   const toc = o.toc || (nu ? 'dai' : 'ngan'), tocMau = o.tocMau || (gia ? '#a7a3a0' : trung ? '#2a2526' : '#181517'), q = m.q, ngh = m.ngh, lung = m.lung;
   const dx = ngh ? 0 : q * 7, net = o.net || 0, V = NV2_NET[net % 10], F = o.mt || {};
-  const rim = { rim: true, sau: 4 }, c = { ngh, lung, q, tocMau, rim, L, nu, be, gia, dx };
+  const rim = { rim: true, sau: 4 }, c = { ngh, lung, q, tocMau, rim, L, nu, be, gia, dx, cui: m.cui || 0 };   // cui: mũ/khăn biết đầu đang cúi (khăn sô lúc lạy)
   const dauP = () => { const p = new Path2D();
     if (ngh) {
       p.moveTo(-17, -6); p.quadraticCurveTo(-19, -25, 2, -25); p.quadraticCurveTo(17, -24, 18, -8); p.lineTo(19, -2);
@@ -615,6 +615,123 @@ const VAT = {
   kiemGo: (x, y) => { ctx.save(); ctx.translate(x, y); ctx.rotate(0.9);   /* lưỡi chĩa lên phía TRƯỚC mặt, không đâm ngược vào người (anh bắt 2026-12-11) */ ctx.fillStyle = '#8a5a32'; ctx.fillRect(-2.5, -70, 5, 64); ctx.fillRect(-8, -6, 16, 4); _net(1); ctx.strokeRect(-2.5, -70, 5, 64); ctx.restore(); },
 };
 
+// ---------------------------------------------------------------- TỦ ĐỒ: KIỂU ÁO / MŨ / ĐỒ CẦM THÊM (luồng quần áo 2026-12-12)
+// Đồ tang theo tục Việt: con trai — áo sô (vải gai thô, không viền gấu, sổ xơ) + mũ rơm (vòng rơm trên khăn sô) + dây chuối thắt lưng + gậy (cha mất: gậy tre tròn, mẹ mất: gậy vông vuông).
+// con gái / con dâu — áo sô + khăn sô trùm đầu, không gậy · cháu — khăn tang trắng (dải vải buộc quanh đầu, 2 đuôi thả sau gáy) · chắt — khăn tang vàng.
+const _SO = '#C7C1B2', _ROM = '#AD925B';
+function _daySo(x0, x1, y, mau, dt) {   // dây chuối / dây rơm bện: 2 sợi xoắn
+  ctx.lineCap = 'round'; ctx.strokeStyle = NV2.vien; ctx.lineWidth = 6.4; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+  ctx.strokeStyle = mau; ctx.lineWidth = 4.2; ctx.stroke();
+  ctx.strokeStyle = 'rgba(60,40,20,0.55)'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = Math.min(x0, x1) + 2; x < Math.max(x0, x1) - 1; x += dt || 4.5) { ctx.moveTo(x - 1.6, y + 2); ctx.lineTo(x + 1.6, y - 2); } ctx.stroke();
+}
+function _gauXo(xa, xb, y) {   // gấu áo sô không viền: mép rách không đều + sợi xơ ngắn vừa (anh chốt: ngắn hơn bản đầu; lúc ngồi/quỳ không vẽ)
+  ctx.lineCap = 'round'; for (let x = xa + 2; x < xb - 1; x += 3.2) { const r = ((x * 7.3) % 7 + 7) % 7, l = 2.5 + r * 0.8; ctx.strokeStyle = r > 4 ? 'rgba(70,58,40,0.75)' : 'rgba(205,200,186,0.95)'; ctx.lineWidth = r > 4 ? 0.9 : 1.6; ctx.beginPath(); ctx.moveTo(x, y - 2); ctx.quadraticCurveTo(x + 1.5, y + l * 0.5, x + (r - 3) * 0.6, y + l); ctx.stroke(); }
+  _net(1, 'rgba(70,58,40,0.6)'); ctx.beginPath(); ctx.moveTo(xa, y - 1); for (let x = xa; x < xb; x += 6) ctx.lineTo(x + 3, y - 1 + (((x * 3) % 5 + 5) % 5) - 2); ctx.stroke();
+}
+Object.assign(NV2_AO, {
+  aoSo: { dai: -36, xoe: 9, tayRong: true,
+    van: (o, V) => {   // vải sô: gai thô đan thưa, sợi to nhỏ không đều, vệt xơ, chỗ thủng — thấy cả từ sau lưng
+      for (let i = -16; i <= 16; i++) { const r = ((i * 37 + 11) % 9 + 9) % 9; ctx.strokeStyle = `rgba(95,80,55,${0.1 + r * 0.025})`; ctx.lineWidth = 0.8 + (r % 3) * 0.5; ctx.beginPath(); ctx.moveTo(i * 5.6 + r * 0.4, -330); ctx.lineTo(i * 5.6 + 2 + (r % 4), 0); ctx.stroke(); }
+      for (let y = -322; y < 0; y += 6) { const r = ((y * 7) % 11 + 11) % 11; ctx.strokeStyle = `rgba(95,80,55,${0.06 + r * 0.018})`; ctx.lineWidth = 0.7 + (r % 3) * 0.4; ctx.beginPath(); ctx.moveTo(-95, y); ctx.quadraticCurveTo(0, y + 2 + r * 0.3, 95, y + 1); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(70,55,35,0.45)'; ctx.lineWidth = 1; for (let k = 0; k < 26; k++) { const x = ((k * 53) % 170) - 85, y = -((k * 97) % 290) - 8; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 3, y + 3, x + 7 + (k % 3), y + 1); ctx.stroke(); }   // sợi xơ quăn
+      ctx.fillStyle = 'rgba(40,34,26,0.35)'; for (let k = 0; k < 4; k++) { const x = ((k * 71) % 120) - 60, y = -40 - ((k * 89) % 200); ctx.beginPath(); ctx.ellipse(x, y, 2.6, 1.4, 0.4, 0, 7); ctx.fill(); }   // lỗ thủng nhỏ
+      if (V && V.lung && o.thatLung !== false) _daySo(-V.ww - 4, V.ww + 4, V.yEo + 4, o.dayMau || _ROM); },   // dây chuối nhìn từ sau: vòng qua lưng
+    chiTiet: (o, K) => { if (K.ngh) { if (o.thatLung !== false) _daySo(K.nen(0) - 26, K.nen(0) + 1, K.yEo + 4, o.dayMau || _ROM); if (!K.ngoi) _gauXo(K.nen(0) - 34, K.nen(0) + 8, K.hem); return; }
+      _net(); ctx.beginPath(); ctx.moveTo(K.nen(-9), K.yCo + 2); ctx.lineTo(K.nen(3), K.yCo + 16); ctx.lineTo(K.nen(10), K.yEo); ctx.stroke();   // vạt chéo áo tràng
+      if (!K.ngoi) _gauXo(K.nen(-K.hw - 8), K.nen(K.hw + 8), K.hem);
+      if (o.thatLung !== false) { const m = o.dayMau || _ROM, xn = K.nen(4); _daySo(K.nen(-K.ww - 4), K.nen(K.ww + 4), K.yEo + 4, m);
+        ctx.strokeStyle = NV2.vien; ctx.lineWidth = 5.6; ctx.beginPath(); ctx.moveTo(xn, K.yEo + 5); ctx.quadraticCurveTo(xn - 3, K.yEo + 26, xn - 1, K.yEo + 46); ctx.moveTo(xn + 2, K.yEo + 5); ctx.quadraticCurveTo(xn + 6, K.yEo + 22, xn + 5, K.yEo + 38); ctx.stroke();
+        ctx.strokeStyle = m; ctx.lineWidth = 3.4; ctx.stroke();   // 2 đầu dây thả trước bụng
+        ctx.beginPath(); ctx.ellipse(xn + 1, K.yEo + 5, 5, 4, 0, 0, 7); ctx.fillStyle = m; ctx.fill(); _net(1.2); ctx.stroke(); } } },   // nút buộc
+  tuThan: { dai: -40, xoe: 7, tayNgan: false,   // áo tứ thân (gái quê xưa): vạt trước để ngỏ thấy yếm (ao2Mau) trên, váy đụp (quanMau) dưới; thắt lưng bao buông 2 dải
+    chiTiet: (o, K) => { if (K.ngh) return; const yem = o.ao2Mau || '#AD925B', vay = o.quanMau || '#141B20', x0 = K.nen(0), w = 11 + 3 * (1 - K.q);
+      ctx.fillStyle = yem; ctx.beginPath(); ctx.moveTo(x0 - w * 0.9, K.yCo + 6); ctx.lineTo(x0 + w * 0.9, K.yCo + 6); ctx.lineTo(x0 + w, K.yEo); ctx.lineTo(x0 - w, K.yEo); ctx.closePath(); ctx.fill(); _net(1.2); ctx.stroke();
+      ctx.fillStyle = vay; ctx.beginPath(); ctx.moveTo(x0 - w, K.yEo + 8); ctx.lineTo(x0 + w, K.yEo + 8); ctx.lineTo(x0 + w + 6, K.hem); ctx.lineTo(x0 - w - 6, K.hem); ctx.closePath(); ctx.fill(); _net(1.2); ctx.stroke();
+      const tl = o.thatLungMau || '#4E5746'; ctx.fillStyle = tl; ctx.fillRect(K.nen(-K.ww - 2), K.yEo - 1, K.nen(K.ww + 2) - K.nen(-K.ww - 2), 9); _net(1.2); ctx.strokeRect(K.nen(-K.ww - 2), K.yEo - 1, K.nen(K.ww + 2) - K.nen(-K.ww - 2), 9);
+      for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x0 + d * 3, K.yEo + 8); ctx.lineTo(x0 + d * 6, K.yEo + 52); ctx.lineTo(x0 + d * 11, K.yEo + 50); ctx.lineTo(x0 + d * 7, K.yEo + 8); ctx.closePath(); ctx.fillStyle = tl; ctx.fill(); _net(1.1); ctx.stroke(); } } },
+  quanPhuc: { dai: -146, chiTiet: (o, K) => { if (K.ngh) { _net(); ctx.fillStyle = o.thatLungMau || '#3B2C1F'; ctx.fillRect(K.nen(-6), K.yEo + 30, K.nen(10) - K.nen(-6), 7); return; }   // quân phục / cảnh phục: cổ bẻ, 2 túi ngực nắp, cầu vai, thắt lưng
+      NV2_AO.somi.chiTiet(o, K); _net(1.2);
+      for (const d of [-1, 1]) { const x = K.nen(d * 14), y = K.yVai + 22; ctx.strokeRect(x - 7, y, 14, 15); ctx.beginPath(); ctx.moveTo(x - 7, y + 4); ctx.lineTo(x + 7, y + 4); ctx.stroke();
+        ctx.fillStyle = o.ao2Mau || _toi2(K.ao, 0.82); ctx.beginPath(); ctx.moveTo(K.nen(d * (K.sw - 2)), K.yVai + 4); ctx.lineTo(K.nen(d * (K.sw - 16)), K.yVai - 1); ctx.lineTo(K.nen(d * (K.sw - 16)), K.yVai + 4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      const x0 = K.nen(-K.ww - 1), x1 = K.nen(K.ww + 1); ctx.fillStyle = o.thatLungMau || '#3B2C1F'; ctx.fillRect(x0, K.yHong - 10, x1 - x0, 7); ctx.strokeRect(x0, K.yHong - 10, x1 - x0, 7); ctx.fillStyle = '#AD925B'; ctx.fillRect(K.nen(0) + K.q * 3 - 4, K.yHong - 11, 8, 9); } },
+  aoToi: { dai: -70, xoe: 22, tayRong: true,   // áo tơi lá (đi mưa, xưa): lá cọ xếp lớp so le, mép tua
+    van: () => { for (let y = -300; y < 0; y += 16) { ctx.strokeStyle = 'rgba(40,30,15,0.5)'; ctx.lineWidth = 1.3; ctx.beginPath(); for (let x = -110; x < 110; x += 7) { const o2 = (y / 16) % 2 ? 3.5 : 0; ctx.moveTo(x + o2, y); ctx.lineTo(x + o2 + 1.5, y + 14); } ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,240,200,0.10)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-110, y + 1); ctx.lineTo(110, y + 1); ctx.stroke(); } },
+    chiTiet: (o, K) => { if (!K.ngoi) _gauXo(K.nen(-K.hw - 22), K.nen(K.hw + 22), K.hem); } },
+});
+NV2_AO.tang = NV2_AO.aoSo;   // tên cũ
+NV2_AO.vest = { dai: -140, chiTiet: (o, K) => { if (K.ngh) return; const x = K.nen(0) + K.q * 3;   // com-lê: sơ mi trắng chữ V + cà vạt (ao2Mau) + ve áo vest
+    ctx.fillStyle = '#DEDCD4'; ctx.beginPath(); ctx.moveTo(K.nen(-10), K.yCo); ctx.lineTo(K.nen(10), K.yCo); ctx.lineTo(x, K.yVai + 46); ctx.closePath(); ctx.fill(); _net(1.1); ctx.stroke();
+    ctx.fillStyle = o.ao2Mau || '#8A4A44'; ctx.beginPath(); ctx.moveTo(x - 3, K.yCo + 4); ctx.lineTo(x + 3, K.yCo + 4); ctx.lineTo(x + 4, K.yVai + 38); ctx.lineTo(x, K.yVai + 44); ctx.lineTo(x - 4, K.yVai + 38); ctx.closePath(); ctx.fill(); ctx.stroke();
+    _net(1.3); ctx.beginPath(); ctx.moveTo(K.nen(-11), K.yCo - 1); ctx.lineTo(K.nen(-17), K.yVai + 18); ctx.lineTo(x, K.yVai + 48); ctx.lineTo(K.nen(17), K.yVai + 18); ctx.lineTo(K.nen(11), K.yCo - 1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, K.yVai + 48); ctx.lineTo(x, K.hem); ctx.stroke(); ctx.fillStyle = NV2.vien; for (const y of [K.yVai + 60, K.yVai + 80]) { ctx.beginPath(); ctx.arc(x + 4, y, 1.6, 0, 7); ctx.fill(); } } };
+NV2_AO.vayCuoi = { dai: -6, xoe: 30, tayNgan: true, chiTiet: (o, K) => { if (K.ngh) return; _net(1.2); ctx.beginPath(); ctx.moveTo(K.nen(-K.sw + 8), K.yVai + 6); ctx.quadraticCurveTo(K.nen(-6), K.yVai + 22, K.nen(0), K.yVai + 14); ctx.quadraticCurveTo(K.nen(6), K.yVai + 22, K.nen(K.sw - 8), K.yVai + 6); ctx.stroke();   // váy cưới hiện đại: cổ tim, eo chít, chân váy dài loe chấm đất
+    ctx.beginPath(); ctx.moveTo(K.nen(-K.ww), K.yEo + 2); ctx.quadraticCurveTo(K.nen(0), K.yEo + 8, K.nen(K.ww), K.yEo + 2); ctx.stroke();
+    _net(1, 'rgba(120,110,95,0.35)'); for (const d of [-0.6, -0.2, 0.2, 0.6]) { ctx.beginPath(); ctx.moveTo(K.nen(d * K.ww), K.yEo + 8); ctx.quadraticCurveTo(K.nen(d * (K.hw + 14)), (K.yEo + K.hem) / 2, K.nen(d * (K.hw + 28)), K.hem - 2); ctx.stroke(); } } };   // nếp xếp chân váy
+NV2_AO.aoGam = Object.assign({}, NV2_AO.aoDai, { van: (o) => { ctx.strokeStyle = o.vanMau || 'rgba(173,146,91,0.35)'; ctx.lineWidth = o.vanMau ? 1.8 : 1.4; for (let y = -320; y < 0; y += 22) for (let x = -100; x < 100; x += 22) { const xx = x + ((y / 22) % 2 ? 11 : 0); ctx.beginPath(); ctx.arc(xx, y, 5, 0, 7); ctx.moveTo(xx - 8, y); ctx.lineTo(xx + 8, y); ctx.stroke(); } } });   // áo dài gấm (lý trưởng, địa chủ, quan xưa): hoa văn chữ thọ tròn
+
+// ---- MŨ / KHĂN (tọa độ đầu: đỉnh y≈-31, thái dương x≈±22; c.dx lệch tâm mặt ở 3/4; c.ngh nghiêng nhìn sang +x; c.lung sau lưng)
+function _duoiKhan(c, mau, dai, rong) {   // 2 đuôi khăn thả sau gáy: nghiêng thấy 1 đuôi bay ra sau, sau lưng thấy cả 2, chính diện/3-4 khuất sau đầu
+  if (!c.ngh && !c.lung) return; const ds = c.lung ? [-5, 5] : [0];
+  for (const d of ds) { const x0 = c.lung ? d : -18, p = new Path2D(), lx = c.lung ? d * 0.6 : -10;
+    p.moveTo(x0 - rong / 2, -8); p.quadraticCurveTo(x0 + lx - rong / 2, dai * 0.5, x0 + lx * 1.3 - rong / 2, dai); p.lineTo(x0 + lx * 1.3 + rong / 2, dai + 2); p.quadraticCurveTo(x0 + lx + rong / 2, dai * 0.5, x0 + rong / 2, -8); p.closePath(); _to2(p, mau, c.L, { sau: 2 }); }
+}
+Object.assign(MU_NV, {
+  khanTang: (o, c) => { const mau = o.muMau || _SO, d = c.dx;   // dải khăn tang buộc quanh đầu ngang trán, nút + 2 đuôi sau gáy
+    _duoiKhan(c, mau, 46, 7);
+    const p = new Path2D(); if (c.ngh) { p.moveTo(-23, -14); p.quadraticCurveTo(0, -20, 21, -17); p.lineTo(21, -9); p.quadraticCurveTo(0, -12, -23, -6); }
+    else { p.moveTo(-23, -13); p.quadraticCurveTo(d, -21, 23, -13); p.lineTo(23, -5); p.quadraticCurveTo(d, -13, -23, -5); } p.closePath(); _to2(p, mau, c.L, { sau: 2 });
+    if (c.lung) { ctx.beginPath(); ctx.ellipse(0, -9, 5, 4, 0, 0, 7); ctx.fillStyle = mau; ctx.fill(); _net(1.1); ctx.stroke(); } },
+  khanSo: (o, c) => { const mau = o.muMau || _SO, d = c.dx, p = new Path2D(), k = c.cui > 0.5 ? 0.25 : 1, Y = (v) => v > -4 ? -4 + (v + 4) * k : v;   // khăn sô trùm kín đầu, phủ xuống gáy và 2 bên vai · cúi lạy: vạt khăn ôm sát đầu (không vểnh)
+    if (c.lung) { p.moveTo(-25, -4); p.quadraticCurveTo(-25, -35, 0, -35); p.quadraticCurveTo(25, -35, 25, -4); p.lineTo(26, Y(30)); p.quadraticCurveTo(0, Y(36), -26, Y(30)); p.closePath(); }
+    else if (c.ngh) { p.moveTo(14, -8); p.quadraticCurveTo(18, -34, -4, -35); p.quadraticCurveTo(-26, -34, -25, -6); p.lineTo(-30 + 5 * (1 - k), Y(40)); p.quadraticCurveTo(-14, Y(44), -4, Y(38)); p.lineTo(-2, Y(6)); p.quadraticCurveTo(4, -6, 14, -8); p.closePath(); }
+    else { p.moveTo(-24, Y(26)); p.lineTo(-23, -8); p.quadraticCurveTo(-24, -35, d, -35); p.quadraticCurveTo(24, -35, 23, -8); p.lineTo(24, Y(26)); p.lineTo(18, Y(24)); p.lineTo(17, -12); p.quadraticCurveTo(d, -22, -17, -12); p.lineTo(-18, Y(24)); p.closePath(); }
+    _to2(p, mau, c.L, { sau: 3, van: () => { ctx.strokeStyle = 'rgba(120,105,80,0.2)'; ctx.lineWidth = 1; for (let x = -30; x < 30; x += 5) { ctx.beginPath(); ctx.moveTo(x, -40); ctx.lineTo(x + 2, 46); ctx.stroke(); } } }); },
+  muRom: (o, c) => { MU_NV.khanSo(Object.assign({}, o, { muMau: o.khanMau || _SO }), c);   // mũ rơm: vòng rơm bện đội trên khăn sô (con trai)
+    const d = c.ngh ? -3 : c.dx, r = new Path2D(), w = c.ngh ? 24 : 26;   // vòng rơm: dải bện to quanh đầu ngang trán, chỏm hơi vồng
+    if (c.ngh) { r.moveTo(-w, -12); r.quadraticCurveTo(0, -27, w - 4, -22); r.lineTo(w - 3, -12); r.quadraticCurveTo(0, -15, -w, -2); }
+    else { r.moveTo(-w, -18); r.quadraticCurveTo(d, -31, w, -18); r.lineTo(w, -7); r.quadraticCurveTo(d, -19, -w, -7); } r.closePath();
+    _to2(r, o.romMau || _ROM, c.L, { sau: 2, van: () => { _net(1, 'rgba(70,50,20,0.55)'); ctx.beginPath(); for (let x = -w; x < w; x += 3.4) { ctx.moveTo(x, -30); ctx.lineTo(x + 4, 0); } ctx.stroke(); } });
+    _net(1.3, 'rgba(70,50,20,0.7)'); ctx.beginPath(); if (c.ngh) { ctx.moveTo(-w + 2, -7); ctx.quadraticCurveTo(0, -20, w - 4, -17); } else { ctx.moveTo(-w + 2, -12.5); ctx.quadraticCurveTo(d, -25, w - 2, -12.5); } ctx.stroke(); },   // đường bện giữa
+  muCoi: (o, c) => { const d = c.ngh ? 3 : c.dx, p = new Path2D(), mau = o.muMau || '#4E5746';   // mũ cối (bộ đội): chỏm tròn cao + vành quanh
+    p.moveTo(-29, -12); p.quadraticCurveTo(-27, -47, d, -47); p.quadraticCurveTo(27, -47, 29, -12); p.quadraticCurveTo(d, -6, -29, -12); p.closePath(); _to2(p, mau, c.L, { sau: 5 });
+    const v = new Path2D(); v.ellipse(d * 0.6, -12, 33, 5.5, 0, 0, Math.PI * 2); _to2(v, _toi2(mau, 0.85), c.L, { sau: 2 });
+    if (!c.lung && !c.ngh) { ctx.fillStyle = '#AD925B'; ctx.beginPath(); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 4 * Math.PI / 5; ctx[k ? 'lineTo' : 'moveTo'](d + Math.cos(a) * 5, -27 + Math.sin(a) * 5); } ctx.closePath(); ctx.fill(); } },
+  muKepi: (o, c) => { const d = c.ngh ? 4 : c.dx, mau = o.muMau || '#7D6B45', p = new Path2D();   // mũ kê-pi (công an): đỉnh bẹt rộng, lưỡi trai đen, huy hiệu
+    p.moveTo(-23, -14); p.lineTo(-30, -36); p.quadraticCurveTo(d, -44, 30, -36); p.lineTo(23, -14); p.quadraticCurveTo(d, -10, -23, -14); p.closePath(); _to2(p, mau, c.L, { sau: 4 });
+    ctx.fillStyle = '#8A4A44'; ctx.fillRect(-23, -19, 46, 5);
+    if (!c.lung) { const l = new Path2D(); if (c.ngh) { l.moveTo(16, -15); l.quadraticCurveTo(30, -14, 34, -9); l.quadraticCurveTo(24, -9, 14, -11); } else { l.moveTo(-20, -14); l.quadraticCurveTo(d, -2, 20, -14); l.quadraticCurveTo(d, -9, -20, -14); } l.closePath(); _to2(l, '#1D252F', c.L, { sau: 1 });
+      if (!c.ngh) { ctx.fillStyle = '#AD925B'; ctx.beginPath(); ctx.arc(d, -27, 4.5, 0, 7); ctx.fill(); _net(1); ctx.stroke(); } } },
+  muBaoHiem: (o, c) => { const d = c.ngh ? 3 : c.dx, mau = o.muMau || '#58626F', p = new Path2D();   // mũ bảo hiểm nửa đầu (xe ôm, người đi xe máy)
+    p.moveTo(-26, -10); p.quadraticCurveTo(-27, -43, d, -43); p.quadraticCurveTo(27, -43, 26, -10); p.quadraticCurveTo(d, -14, -26, -10); p.closePath(); _to2(p, mau, c.L, { sau: 5 });
+    _net(1.4, '#1D252F'); ctx.beginPath(); ctx.moveTo(-21, -8); ctx.quadraticCurveTo(-20, 14, -10, 24); ctx.moveTo(21, -8); ctx.quadraticCurveTo(20, 14, 10, 24); if (!c.lung && !c.ngh) ctx.stroke(); },
+  muBaoHo: (o, c) => { const d = c.ngh ? 3 : c.dx, mau = o.muMau || '#AD925B', p = new Path2D();   // mũ bảo hộ công nhân: chỏm có gờ giữa, vành trước
+    p.moveTo(-27, -11); p.quadraticCurveTo(-27, -44, d, -44); p.quadraticCurveTo(27, -44, 27, -11); p.lineTo(32, -9); p.quadraticCurveTo(d, -4, -32, -9); p.closePath(); _to2(p, mau, c.L, { sau: 5 });
+    _net(1.2); ctx.beginPath(); ctx.moveTo(d - 4, -43); ctx.quadraticCurveTo(d - 4, -26, d - 3, -11); ctx.moveTo(d + 4, -43); ctx.quadraticCurveTo(d + 4, -26, d + 3, -11); if (!c.ngh) ctx.stroke(); },
+  khanMoQua: (o, c) => { const d = c.dx, mau = o.muMau || '#1E2128', p = new Path2D();   // khăn mỏ quạ (gái Bắc xưa): khăn vuông gấp chéo trùm đầu, mỏ nhọn trên trán, 2 vạt rủ 2 bên má
+    if (c.lung) { p.moveTo(-25, -6); p.quadraticCurveTo(-25, -36, 0, -36); p.quadraticCurveTo(25, -36, 25, -6); p.lineTo(4, 30); p.lineTo(-4, 30); p.closePath(); }
+    else if (c.ngh) { p.moveTo(22, -24); p.quadraticCurveTo(10, -38, -10, -35); p.quadraticCurveTo(-26, -30, -25, -6); p.lineTo(-20, 22); p.lineTo(-6, 18); p.lineTo(-4, -2); p.quadraticCurveTo(6, -18, 22, -24); p.closePath(); }
+    else { p.moveTo(-25, 18); p.lineTo(-24, -12); p.quadraticCurveTo(-22, -34, d - 2, -36); p.lineTo(d, -27); p.lineTo(d + 2, -36); p.quadraticCurveTo(22, -34, 24, -12); p.lineTo(25, 18); p.lineTo(19, 16); p.lineTo(18, -14); p.quadraticCurveTo(d, -24, -18, -14); p.lineTo(-19, 16); p.closePath(); }
+    _to2(p, mau, c.L, { sau: 3 }); },
+  khanRan: (o, c) => { const d = c.ngh ? -2 : c.dx, mau = o.muMau || '#2B3F44', p = new Path2D();   // khăn rằn (Nam Bộ) quấn đầu: dải ca rô quanh trán, nút bên
+    p.moveTo(-24, -10); p.quadraticCurveTo(-24, -32, d, -32); p.quadraticCurveTo(24, -32, 24, -10); p.quadraticCurveTo(d, -18, -24, -10); p.closePath();
+    _to2(p, mau, c.L, { sau: 3, van: () => { ctx.fillStyle = 'rgba(222,220,212,0.75)'; for (let x = -26; x < 26; x += 8) for (let y = -34; y < -6; y += 8) if ((((x + 26) + (y + 34)) / 8) % 2 === 0) ctx.fillRect(x, y, 4.5, 4.5); } });
+    if (!c.lung) { ctx.beginPath(); ctx.ellipse(c.ngh ? -18 : 21, -14, 5, 4, 0.5, 0, 7); ctx.fillStyle = mau; ctx.fill(); _net(1); ctx.stroke(); } },
+  muYTa: (o, c) => { if (c.ngh && false) return; const d = c.ngh ? 0 : c.dx, p = new Path2D();   // mũ y tá: mũ vải trắng gập, viền xanh
+    p.moveTo(-17, -17); p.lineTo(-15, -31); p.lineTo(15, -31); p.lineTo(17, -17); p.quadraticCurveTo(d, -21, -17, -17); p.closePath(); ctx.save(); ctx.translate(d * 0.5, 0); _to2(p, '#DEDCD4', c.L, { sau: 2 }); ctx.fillStyle = '#303D58'; ctx.fillRect(-16, -20, 32, 3); ctx.restore(); },
+  khanVanCuoi: (o, c) => { const d = c.ngh ? -2 : c.dx, mau = o.muMau || '#8A4A44', vien = o.muVien || '#AD925B', p = new Path2D();   // khăn vấn cô dâu (khăn đóng cưới): vành tròn to hơn đầu, quấn nhiều lớp chéo, viền vàng, che kín tóc
+    p.moveTo(-30, -6); p.quadraticCurveTo(-36, -40, d, -41); p.quadraticCurveTo(36, -40, 30, -6); p.quadraticCurveTo(d, -15, -30, -6); p.closePath(); _to2(p, mau, c.L, { sau: 5 });
+    ctx.save(); ctx.clip(p); ctx.lineWidth = 2.6; for (let k = -4; k <= 4; k++) { ctx.strokeStyle = 'rgba(40,14,12,0.35)'; ctx.beginPath(); ctx.moveTo(-34 + k * 9, -2); ctx.quadraticCurveTo(-20 + k * 9, -26, -2 + k * 9, -48); ctx.stroke(); ctx.strokeStyle = 'rgba(255,225,200,0.16)'; ctx.beginPath(); ctx.moveTo(-31 + k * 9, -2); ctx.quadraticCurveTo(-17 + k * 9, -26, 1 + k * 9, -48); ctx.stroke(); }   // lớp khăn quấn chéo
+    ctx.restore(); _net(2.4, vien); ctx.beginPath(); ctx.moveTo(-29, -9); ctx.quadraticCurveTo(d, -18, 29, -9); ctx.stroke();   // viền vàng mép dưới
+    _net(1.6, vien); ctx.beginPath(); ctx.moveTo(-31, -22); ctx.quadraticCurveTo(d, -31, 31, -22); ctx.stroke(); },
+});
+Object.assign(VAT, {
+  gayTre: (x, y) => { const p = new Path2D(); p.moveTo(x - 2.6, y - 22); p.lineTo(x + 2.6, y - 22); p.lineTo(x + 5.6, -2); p.lineTo(x + 0.4, -2); p.closePath(); _to2(p, '#b89c62', [0.5, -0.6], { sau: 2, lw: 1.2 });   // gậy tang tre tròn (cha mất): thẳng xuống đất, có đốt
+    _net(1.2); for (let k = 1; k < 6; k++) { const t2 = k / 6, yy = y - 22 + (-2 - (y - 22)) * t2, xx = x + 3 * t2; ctx.beginPath(); ctx.moveTo(xx - 2.8, yy); ctx.lineTo(xx + 2.8, yy); ctx.stroke(); } },
+  gayVong: (x, y) => { const p = new Path2D(); p.moveTo(x - 3, y - 22); p.lineTo(x + 3, y - 22); p.lineTo(x + 6, -2); p.lineTo(x, -2); p.closePath(); _to2(p, '#5a4230', [0.5, -0.6], { sau: 3, lw: 1.3 });   // gậy vông vuông (mẹ mất): đẽo 4 cạnh
+    _net(0.9, 'rgba(255,240,220,0.3)'); ctx.beginPath(); ctx.moveTo(x - 0.5, y - 22); ctx.lineTo(x + 2.5, -2); ctx.stroke(); },
+});
+
 // ---------------------------------------------------------------- DÀN DIỄN VIÊN (dùng lại mọi truyện — truyện mới chỉ đổi tên)
 // Trong truyện: nguoi(t, x, y, s, vai('THANH_NIEN_NU', { mat: 'so' })) — tên nhân vật nằm trong lời, không nằm trong hình.
 // Kênh thêm / đè vai ở kenh/nhan-vat.js: const DAN = { MA_MOI: { …trường như dưới… } }
@@ -669,6 +786,51 @@ function vai(ma, them) {
   const o = Object.assign({}, bang[ma], them || {}); delete o.ten; if (!o.mt) o.mt = NV2_MAT[ma] || _matTuDong(ma); return o;
 }
 function dsVai() { return Object.assign({}, DAN_GOC, (typeof DAN !== 'undefined') ? DAN : {}); }
+
+// ---------------------------------------------------------------- TỦ ĐỒ THEO DỊP / NGHỀ / THỜI XƯA (bảng: node cong-cu/bang_quan_ao.js <kênh>)
+// Dùng: vai('THANH_NIEN_NAM', TU_DO.CHU_RE) · gộp thêm: vai('MA', Object.assign({}, TU_DO.TANG_CON_GAI, { mat: 'buon' }))
+// Màu chỉ lấy mã đã có trong bảng màu kênh (luat/BANG-MAU.md). 'nhan' = tên hiển thị trên bảng.
+const TU_DO = {
+  // ĐÁM TANG — theo tục: con trai áo sô + mũ rơm + dây chuối + gậy; con gái/dâu áo sô + khăn sô; cháu khăn trắng; chắt khăn vàng
+  TANG_CON_TRAI_CHA: { nhan: 'con trai — tang cha', nhom: 'tang', ao: 'aoSo', aoMau: '#C7C1B2', quanMau: '#C7C1B2', mu: 'muRom', vat: VAT.gayTre, tay: 'xach' },
+  TANG_CON_TRAI_ME:  { nhan: 'con trai — tang mẹ', nhom: 'tang', ao: 'aoSo', aoMau: '#C7C1B2', quanMau: '#C7C1B2', mu: 'muRom', vat: VAT.gayVong, tay: 'xach' },
+  TANG_CON_GAI:      { nhan: 'con gái / con dâu', nhom: 'tang', ao: 'aoSo', aoMau: '#C7C1B2', quanMau: '#C7C1B2', mu: 'khanSo' },
+  TANG_CHAU:         { nhan: 'cháu (khăn trắng)', nhom: 'tang', ao: 'aoSo', aoMau: '#C7C1B2', quanMau: '#C7C1B2', thatLung: false, mu: 'khanTang' },
+  TANG_CHAT:         { nhan: 'chắt (khăn vàng)', nhom: 'tang', mu: 'khanTang', muMau: '#AD925B' },
+  VIENG_TANG:        { nhan: 'khách viếng', nhom: 'tang', aoMau: '#1D252F', quanMau: '#141B20' },
+  // CƯỚI
+  CO_DAU:            { nhan: 'cô dâu (áo dài gấm, khăn vấn)', nhom: 'cuoi', ao: 'aoGam', aoMau: '#8A4A44', ao2Mau: '#AD925B', vanMau: 'rgba(214,180,110,0.7)', quanMau: '#DEDCD4', toc: 'bui', mu: 'khanVanCuoi' },   // cưới truyền thống: áo dài gấm đỏ thêu vàng + khăn vấn đỏ viền vàng che kín tóc
+  CHU_RE:            { nhan: 'chú rể (áo gấm, khăn đóng)', nhom: 'cuoi', ao: 'aoGam', aoMau: '#303D58', ao2Mau: '#AD925B', vanMau: 'rgba(214,180,110,0.7)', quanMau: '#DEDCD4', mu: 'khanDong', muMau: '#303D58' },   // khăn đóng cùng màu áo
+  CO_DAU_MOI:        { nhan: 'cô dâu hiện đại (váy cưới)', nhom: 'cuoi', ao: 'vayCuoi', aoMau: '#DEDCD4', quanMau: '#DEDCD4', toc: 'bui' },
+  TET_CO_GAI:        { nhan: 'Tết — cô gái (áo dài vàng)', nhom: 'le', ao: 'aoDai', aoMau: '#AD925B', ao2Mau: '#7D6B45', quanMau: '#DEDCD4', toc: 'dai' },
+  TET_BE:            { nhan: 'Tết — bé gái (áo dài)', nhom: 'le', ao: 'aoDai', aoMau: '#8A4A44', ao2Mau: '#AD925B', quanMau: '#DEDCD4' },
+  ONG_DO:            { nhan: 'ông đồ (cho chữ ngày Tết)', nhom: 'le', ao: 'aoDai', aoMau: '#43405A', quanMau: '#DEDCD4', mu: 'khanDong', muMau: '#1D252F' },
+  CHU_RE_MOI:        { nhan: 'chú rể hiện đại (com-lê)', nhom: 'cuoi', ao: 'vest', aoMau: '#1D252F', ao2Mau: '#8A4A44', quanMau: '#1D252F' },
+  KHACH_CUOI:        { nhan: 'khách cưới (nữ)', nhom: 'cuoi', ao: 'aoDai', aoMau: '#43405A', quanMau: '#DEDCD4' },
+  // TẾT · GIỖ · ĐI CHÙA
+  TET_NAM:           { nhan: 'Tết / giỗ — nam (áo the)', nhom: 'le', ao: 'aoDai', aoMau: '#1D252F', quanMau: '#DEDCD4', mu: 'khanDong' },
+  TET_NU:            { nhan: 'Tết / giỗ — nữ', nhom: 'le', ao: 'aoDai', aoMau: '#43405A', ao2Mau: '#AD925B', quanMau: '#DEDCD4', mu: 'khanVan', muMau: '#43405A' },
+  DI_CHUA:           { nhan: 'đi chùa (áo tràng)', nhom: 'le', ao: 'lam', aoMau: '#594734', quanMau: '#594734' },
+  // NGHỀ
+  BO_DOI:            { nhan: 'bộ đội', nhom: 'nghe', ao: 'quanPhuc', aoMau: '#4E5746', quanMau: '#4E5746', mu: 'muCoi' },
+  CONG_AN:           { nhan: 'công an', nhom: 'nghe', ao: 'quanPhuc', aoMau: '#7D6B45', ao2Mau: '#8A4A44', quanMau: '#7D6B45', mu: 'muKepi' },
+  BAC_SI:            { nhan: 'bác sĩ', nhom: 'nghe', ao: 'blouse', aoMau: '#DEDCD4', quanMau: '#141B20', ongNghe: true },
+  Y_TA:              { nhan: 'y tá', nhom: 'nghe', ao: 'blouse', aoMau: '#DEDCD4', quanMau: '#DEDCD4', mu: 'muYTa' },
+  GIAO_VIEN:         { nhan: 'cô giáo', nhom: 'nghe', ao: 'aoDai', aoMau: '#303D58', quanMau: '#DEDCD4' },
+  HOC_SINH:          { nhan: 'học sinh nam', nhom: 'nghe', ao: 'dongPhuc', aoMau: '#DEDCD4', quanMau: '#303D58' },
+  NONG_DAN:          { nhan: 'nông dân', nhom: 'nghe', ao: 'baBa', aoMau: '#4E5746', quanMau: '#3A3324', mu: 'nonLa', chanTran: true },
+  LAI_DO:            { nhan: 'lái đò / ngư dân', nhom: 'nghe', ao: 'baBa', aoMau: '#2B3F44', quanMau: '#3A3324', mu: 'nonLa', chanTran: true },
+  BAN_CHO:           { nhan: 'bán hàng chợ', nhom: 'nghe', ao: 'baBa', aoMau: '#443E38', quanMau: '#141B20', mu: 'nonLa' },
+  CONG_NHAN:         { nhan: 'công nhân', nhom: 'nghe', ao: 'somi', aoMau: '#303D58', quanMau: '#303D58', mu: 'muBaoHo' },
+  XE_OM:             { nhan: 'xe ôm', nhom: 'nghe', ao: 'khoac', aoMau: '#58626F', quanMau: '#141B20', mu: 'muBaoHiem' },
+  NGUOI_MIEN_TAY:    { nhan: 'người miền Tây', nhom: 'nghe', ao: 'baBa', aoMau: '#443E38', quanMau: '#141B20', mu: 'khanRan' },
+  // THỜI XƯA (truyện dân gian)
+  GAI_QUE_XUA:       { nhan: 'gái quê xưa (tứ thân)', nhom: 'xua', ao: 'tuThan', aoMau: '#594734', ao2Mau: '#AD925B', quanMau: '#141B20', thatLungMau: '#4E5746', toc: 'ngan', mu: 'khanMoQua', muMau: '#1D252F', chanTran: true },   // tóc gọn trong khăn, không xõa đè khăn
+  TRAI_CAY_XUA:      { nhan: 'trai cày xưa (áo cánh nâu)', nhom: 'xua', ao: 'baBa', aoMau: '#594734', quanMau: '#594734', chanTran: true },
+  LY_TRUONG:         { nhan: 'lý trưởng (áo gấm)', nhom: 'xua', ao: 'aoGam', aoMau: '#1D252F', quanMau: '#DEDCD4', mu: 'khanDong' },
+  DIA_CHU:           { nhan: 'địa chủ / bá hộ', nhom: 'xua', ao: 'aoGam', aoMau: '#594734', quanMau: '#DEDCD4', mu: 'khanDong' },
+  DI_MUA_XUA:        { nhan: 'đi mưa (áo tơi)', nhom: 'xua', ao: 'aoToi', aoMau: '#7D6B45', quanMau: '#3A3324', mu: 'nonLa', chanTran: true },
+};
 
 // NHIỄU HẠT PHIM (gọi cuối cảnh)
 function dnHat(t, manh = 0.06) {
