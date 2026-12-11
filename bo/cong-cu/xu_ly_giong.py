@@ -9,6 +9,9 @@
 3b. Thoại người sống nói nhanh hơn 3,2 chữ/giây → tự kéo chậm (rubberband, giữ cao độ, chậm tối đa 15 %).
    Muốn chậm hơn (người già, người ốm, lời thú tội): dòng "# chậm: 0,8" ngay trước câu.
    "[lặng N]" trong loi.md đè số lặng doc_giong ghi sẵn trong moc.json (sửa lặng không cần đọc lại giọng).
+3c. Chất giọng kể "rợn" (mặc định kênh, anh chọn 12/2026): hạ giọng thêm ~2 nửa cung, chậm 8 %, bớt sáng, thêm một lớp
+   giọng trầm rất nhỏ dưới đáy (-15 dB, thấp 1 quãng tám) và tiếng vọng dài. Tắt: "chat": "goc" ở vai "người kể" trong bang-giong.json.
+   Tiếng vọng được ngân vào khoảng nghỉ sau câu (không cắt cụt), nên khoảng nghỉ không đổi.
 4. Câu ghép tay (vd tiếng guốc thật + lời): đặt sẵn giong/cau-NN.thay.wav → dùng nguyên, không nắn.
 → ghi lại giong/giong.mp3 (stereo 48 kHz, -16 LUFS) + moc.json. Câu gốc cau-NN.wav không bị sửa: chạy lại bao nhiêu lần cũng được."""
 import json, os, re, subprocess, sys
@@ -28,7 +31,14 @@ SAU_MA = 3.2   # sau tiếng ma gọi: 3–3,5 s
 bo_dau = lambda s: re.sub(r"[̀-ͯ]", "", __import__("unicodedata").normalize("NFD", s.lower())).replace("đ", "d").strip()
 
 BG = os.path.join(os.path.dirname(os.path.abspath(CHG.rstrip("/\\"))), "bang-giong.json")
-MA = {k.strip().lower() for k, v in json.load(open(BG, encoding="utf-8")).items() if v.get("ma") is True} if os.path.exists(BG) else set()
+_bg = json.load(open(BG, encoding="utf-8")) if os.path.exists(BG) else {}
+MA = {k.strip().lower() for k, v in _bg.items() if v.get("ma") is True}
+CHAT = str(next((v.get("chat", "ron") for k, v in _bg.items() if k.strip().lower() == "người kể"), "ron")).strip().lower()
+# chất "rợn" (bản 3 anh chọn): hạ giọng × 0,89, chậm 0,92, ấm dưới / bớt sáng, lớp trầm đáy, vọng ngân vào khoảng nghỉ
+RON_CAO, RON_CHAM, RON_NGAN = 0.89, 0.92, 0.6
+RON_MAU = "equalizer=f=180:t=q:w=1:g=3,equalizer=f=3500:t=q:w=1.5:g=-3,lowpass=f=7000"
+RON_DAY = "rubberband=pitch=0.5:formant=shifted,lowpass=f=1200,volume=-15dB"
+RON_VONG = "aecho=0.8:0.6:60|130:0.25|0.15,aecho=0.8:0.7:90|210|380:0.3|0.2|0.12"
 
 # đọc loi.md đúng cách doc_giong đọc (để khớp số câu), kèm loại đoạn / nghỉ / hiệu ứng
 cau, doan, nghi_sau, hieu_ung, lang_loi, cham = [], "qua khu", None, None, None, None
@@ -93,10 +103,12 @@ for i, c in enumerate(cau):
         if n >= 60: do[i] = hz
 GOC = float(np.median(list(do.values()))) if do else 0
 CAU_MA = []   # câu ma: bù độ to ở lượt 2, sau khi có hết câu kể đã xử lý
-print(f"cao độ gốc người kể: {GOC:.1f} Hz (đo {len(do)} câu)")
+print(f"cao độ gốc người kể: {GOC:.1f} Hz (đo {len(do)} câu) · chất giọng kể: {CHAT}")
 parts, t, lang = [], 0.4, 0.4
 ff("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "0.4", os.path.join(XL, "dau.wav")); parts.append(os.path.join(XL, "dau.wav"))
+ngh = lambda i, c, la_ma: c["nghi"] if c["nghi"] is not None else (SAU_MA if la_ma else DOAN[c["doan"]][1])
 for i, (c, m) in enumerate(zip(cau, moc)):
+    ngan_sau = 0.0   # giây tiếng vọng đã ngân vào khoảng nghỉ sau câu (nằm trong tệp câu)
     goc, ra = os.path.join(RA, f"cau-{i + 1:02d}.wav"), os.path.join(XL, f"{i + 1:02d}.wav")
     thay = os.path.join(RA, f"cau-{i + 1:02d}.thay.wav"); la_ma = c["ten"] in MA
     if os.path.exists(thay): ff("-i", thay, "-af", ST, ra); note = "ghép tay"
@@ -109,7 +121,17 @@ for i, (c, m) in enumerate(zip(cau, moc)):
         note = "tiếng ma" + (" qua điện thoại" if c["hu"] else "") if la_ma else "lọc điện thoại"
     elif i in do and GOC:
         dich = GOC * 2 ** (DOAN[c["doan"]][0] / 12); r = max(0.9, min(1.1, dich / do[i]))
-        ff("-i", goc, "-af", f"rubberband=pitch={r:.4f}:formant=preserved,{ST}", ra); note = f"{do[i]:.0f}→{do[i] * r:.0f} Hz ({c['doan']})"
+        if CHAT == "ron":
+            ngan = min(RON_NGAN, ngh(i, c, la_ma)); r2 = r * RON_CAO
+            ff("-i", goc, "-filter_complex",
+               f"[0]aresample=48000,aformat=channel_layouts=mono,rubberband=pitch={r2:.4f}:tempo={RON_CHAM}:formant=preserved,{RON_MAU},apad=pad_dur={ngan:.2f},asplit[x][y];"
+               f"[y]{RON_DAY}[z];[x][z]amix=inputs=2:normalize=0,{RON_VONG},{ST}", ra)
+            L0, L1 = lufs(goc), lufs(ra)   # bộ vọng (aecho) làm nhỏ ~8–10 dB → bù về đúng độ to câu gốc
+            if L0 is not None and L1 is not None and abs(L0 - L1) > 0.1:
+                tam = ra[:-4] + ".tam.wav"; ff("-i", ra, "-af", f"volume={L0 - L1:.2f}dB", tam); os.replace(tam, ra)
+            ngan_sau = ngan; note = f"{do[i]:.0f}→{do[i] * r2:.0f} Hz rợn ({c['doan']})"
+        else:
+            ff("-i", goc, "-af", f"rubberband=pitch={r:.4f}:formant=preserved,{ST}", ra); note = f"{do[i]:.0f}→{do[i] * r:.0f} Hz ({c['doan']})"
     elif c["ten"]:   # thoại người sống: nói nhanh quá thì kéo chậm (rubberband giữ cao độ)
         tp = c["cham"]
         if tp is None:
@@ -119,9 +141,10 @@ for i, (c, m) in enumerate(zip(cau, moc)):
     else: ff("-i", goc, "-af", ST, ra); note = "giữ nguyên"
     lg = c["lang"] if c["lang"] is not None else (m.get("lang_truoc", 0) or 0); m["lang_truoc"] = lg
     if lg and i: g0 = os.path.join(XL, f"l{i + 1:02d}.wav"); ff("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{lg:.2f}", g0); parts.append(g0); t += lg; lang += lg
-    d = dai(ra); m.update(bat_dau=round(t, 2), ket_thuc=round(t + d, 2)); parts.append(ra)
-    g = c["nghi"] if c["nghi"] is not None else (SAU_MA if la_ma else DOAN[c["doan"]][1])
-    gf = os.path.join(XL, f"g{i + 1:02d}.wav"); ff("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{g:.2f}", gf); parts.append(gf); t += d + g; lang += g
+    d = dai(ra) - ngan_sau; m.update(bat_dau=round(t, 2), ket_thuc=round(t + d, 2)); parts.append(ra)
+    g = ngh(i, c, la_ma); g_con = max(0.0, g - ngan_sau)
+    if g_con > 0.005: gf = os.path.join(XL, f"g{i + 1:02d}.wav"); ff("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{g_con:.2f}", gf); parts.append(gf)
+    t += d + g; lang += g
     print(f"  câu {i + 1} · {note} · nghỉ {g:g} s")
 # lượt 2: tiếng ma = giọng kể (đã xử lý) − MA_DUOI dB
 if CAU_MA:

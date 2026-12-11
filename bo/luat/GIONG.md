@@ -9,7 +9,7 @@ Giữ luật kênh: **mỗi người một giọng** (bang-giong.json, thoại l
 - Tốc chuẩn (chữ / giây): giọng kể 2,6–3,1 · thoại 2,6–3,2 · người già, người ốm, ma 2,2–2,9.
 - Tốc người kể 0,90–1,10 (kênh: 0,92). Cảm giác chậm đến từ **ngắt nghỉ**, không phải đọc chậm. **Không bao giờ đọc to để dọa.**
 - Suốt truyện mỗi vai một mã giọng; các chương chỉ lệch tốc / cao độ ≤ ±10 %. Đổi giọng người kể giữa chừng thì phải đọc lại cả truyện.
-- Người kể kênh hiện tại: **Dg Nguyễn (trầm)** `JnYgWPGqZl8gyvnE7Mdm`, tốc 0,92, cao độ gốc ≈ 87–89 Hz.
+- Người kể kênh hiện tại: **Dg Nguyễn (trầm)** `JnYgWPGqZl8gyvnE7Mdm`, tốc 0,92, cao độ gốc ≈ 87–89 Hz. Sau chất "rợn" của `xu_ly_giong` còn khoảng 80 Hz (mục 4b).
 
 ## 2 · Cao độ theo loại đoạn
 Giọng thật mỗi người một cao độ gốc → KHÔNG ép về số Hz tuyệt đối (giọng 87 Hz kéo lên 120 Hz là méo). Áp **độ lệch** so với gốc, lấy từ bảng chuẩn (chuẩn 121 Hz):
@@ -37,6 +37,7 @@ Giọng thật mỗi người một cao độ gốc → KHÔNG ép về số Hz 
 - Lần gọi cuối đổi hiệu ứng: dòng `# hiệu ứng: điện thoại` ngay trước câu.
 
 ## 4b · Số đo giọng (máy giữ — anh duyệt 2026-12-12)
+- **Chất giọng kể mặc định "rợn"** (anh chọn 12/2026): `xu_ly_giong` hạ giọng kể × 0,89, chậm 0,92, ấm dưới bớt sáng, lớp trầm đáy −15 dB, tiếng vọng ngân vào khoảng nghỉ, bù độ to bằng câu gốc. Tắt: `"chat": "goc"` ở vai người kể trong `bang-giong.json`. Giọng kể dài thêm khoảng 8–12 % (cảnh canh theo `moc.json` dài theo khi chạy lại `xu_ly_giong`). Câu ghép tay `cau-NN.thay.wav` không bị xử lý.
 - Tiếng ma nhỏ hơn giọng kể 2 dB, **đo SAU khi lọc**. `xu_ly_giong` tự bù (lọc dưới 300 Hz làm mất 8–10 dB; trước đây ma nhỏ hơn 7–10 dB).
 - Chuẩn độ to cả chương **tuyến tính, cùng một mức tăng**. Không dùng loudnorm một lượt cho giọng: nó tự kéo câu nhỏ lên, làm tiếng ma và câu hook thì thầm to bằng câu thường.
 - Thoại người sống nhanh hơn 3,2 chữ / giây thì máy tự kéo chậm (tối đa 15 %, giữ cao độ). Chậm hơn nữa: dòng `# chậm: 0,8` ngay trước câu (lời người già, người ốm, lời thú tội).
