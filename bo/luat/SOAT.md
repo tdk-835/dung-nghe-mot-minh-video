@@ -24,7 +24,7 @@ Anh giục gửi mà cổng chưa qua → nói thật còn thiếu bước nào,
 | 1. Máy soát | `node cong-cu/soat_loi.js <dự án>/chuong-0N` cho **mọi** chương | Mọi chương in "Máy không bắt lỗi nào" |
 | 2. Soát logic truyện | Đọc lại **toàn bộ** `loi.md` theo thứ tự, đi đủ 9 ô ở mục "Soát logic" dưới đây | 9 ô đều có câu trả lời; chỗ vướng đã báo anh **trước khi** đọc giọng |
 | 3. Soát hình từng người | Mở `<chương>/soat-nguoi.jpg` mọi chương, đối chiếu bảng "Lỗi anh từng bắt" (`luat/HINH.md`) | Mở hết các ô, ô nghi đã cắt ảnh to |
-| 3b. Soát màu | Đi 6 ô màu của `luat/BANG-MAU.md` mục 7 trên tờ soát mọi cảnh | Mọi cảnh qua 6 ô; cảnh vướng đã sửa |
+| 3b. Soát màu | Đi 8 ô màu của `luat/BANG-MAU.md` mục 7 trên tờ soát mọi cảnh | Mọi cảnh qua 8 ô; cảnh vướng đã sửa |
 | 4. Soát động tác | Liệt kê mọi hành động (cảnh, ai, làm gì), đối chiếu `luat/DONG-TAC.md` | Không còn động tác ngoài bảng |
 | 5. Soát video thật | `python cong-cu/soat_video.py <dự án>` (mỗi cảnh 2 lúc, 12 ô/tờ → `chuong-NN/soat-video/to-XX.jpg`), mở **hết mọi tờ**, ghi từng tờ đã mở + lỗi vào `soat-video/da-mo.txt` | Đã mở đủ số ô máy in ra ("TỔNG N ô") |
 | 6. Nghe | Nghe lại mọi câu vừa đọc lại giọng, khớp chữ phụ đề | Giọng đúng chữ, đúng người nói |
@@ -38,10 +38,10 @@ Lỗi anh bắt mới → thêm ngay một dòng vào bảng "Lỗi anh từng b
 3. **Tờ luật ↔ kết**: liệt kê từng điều, bị phá / bị thử ở cảnh nào; số điều bị phá khớp câu kết và tên chương. Nhân vật **làm** gì thì đối chiếu với **chữ** của luật (luật cấm "đáp" mà nhân vật có đáp là đã phá).
 4. **Đồ vật ↔ lời**: lời kể không nhắc đồ đã bỏ khỏi hình (mui, đèn…); hình không thiếu đồ lời nhắc; đồ vật "vẫn đang…" phải có câu đặt trước (dựng điện thoại thì phải có câu dựng).
 5. **Thời gian**: mọi mốc giờ, ngày, "còn N đêm", "bảy đêm trước" cộng đúng; việc nhanh / chậm khớp giờ (chèo như chạy mà tới muộn thì phải có lý do).
-6. **Người**: tuổi, ngoại hình, cách gọi khớp hình ("cụ" thì tóc bạc, mặt già; "chống gậy" thì gậy trong tay); một nhân vật chỉ một tên gọi trong phụ đề.
+6. **Người**: tuổi, ngoại hình, cách gọi khớp hình ("cụ" thì tóc bạc, mặt già; "chống gậy" thì gậy trong tay); một nhân vật chỉ một tên gọi trong phụ đề. **Trang phục**: mỗi cảnh, đồ của từng người khớp nơi chốn và ngày trong lời kể (ngày đám / cưới / Tết mặc đúng đồ ngày; đang làm thì đồ nghề; ở nhà thì đồ thường; đổi đồ giữa cảnh phải có lý do) — `do-nghe/NHAN-VAT.md` mục "Chọn trang phục theo cảnh".
 7. **Động cơ**: mỗi người làm việc gì cũng có lý do người xem suy ra được (kẻ xấu vì sao biết món đồ quan trọng; ma vì sao gửi tin cho người này).
 8. **Hook / twist**: đủ 12 ô `luat/HOOK-TWIST.md`, đúng vị trí % theo độ dài thật của video.
 9. **Ma**: bậc lộ mặt chỉ tăng (`luat/HINH.md` "Quy trình ma lộ mặt"); một con ma một bộ áo từ đầu tới cuối, kể cả qua camera / điện thoại; lời tả ma khớp hình.
 
 ## Mẫu báo anh
-> Soát xong N chương: máy sạch N/N · logic 9/9 ô (vướng: …) · màu 6 ô: X cảnh soi, Y cảnh sửa · soát người X ô · video thật Y tờ / Z ô đã mở · lỗi tìm được: … · đã sửa và dựng lại chương: … · chưa làm: … (nếu có).
+> Soát xong N chương: máy sạch N/N · logic 9/9 ô (vướng: …) · màu 8 ô: X cảnh soi, Y cảnh sửa · soát người X ô · video thật Y tờ / Z ô đã mở · lỗi tìm được: … · đã sửa và dựng lại chương: … · chưa làm: … (nếu có).

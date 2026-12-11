@@ -23,8 +23,10 @@ Phụ đề tự vẽ ở đáy: chữ trắng đậm trên nền đen mờ, t�
 ## Nhân vật
 Kênh này dùng `nguoi()` + `vai()` theo `do-nghe/NHAN-VAT.md` (không dùng `kdNguoi`). Khai vai 1 lần trong `kenh/nhan-vat.js` rồi dùng lại → cùng một người ở mọi cảnh.
 
+**Quần áo**: chỉ dùng bộ trong tủ đồ `TU_DO` (`do-nghe/NHAN-VAT.md` mục "Tủ đồ"). Đồ tang đúng tục (áo sô, không áo dài trắng); váy cưới không ngồi; áo dài / áo thụng ngồi không vẽ tà; gái quê xưa tóc trong khăn mỏ quạ. **Chọn đồ theo cảnh** (ngày đặc biệt → đồ ngày; đang làm → đồ nghề; ở nhà → đồ thường): mục "Chọn trang phục theo cảnh" trong `do-nghe/NHAN-VAT.md`.
+
 ### Bảng màu kênh
-Theo **`luat/BANG-MAU.md`** (tờ duy nhất về màu, phiên bản 2.0, anh chốt 2026-12-12): tông `tu_nhien` mặc định, `am` chỉ hook + twist; da người sống ấm, ma lạnh; cây đêm tối ngả lam; người tách nền (viền trăng); 6 ô soát màu; quy trình đổi màu. Bảng tông cũ (lanh_toi, do_tram, sepia…) đã bỏ.
+Theo **`luat/BANG-MAU.md`** (tờ duy nhất về màu, phiên bản 2.0, anh chốt 2026-12-12): tông `tu_nhien` mặc định, `am` chỉ hook + twist; da người sống ấm, ma lạnh; cây đêm tối ngả lam; người tách nền (viền trăng); 8 ô soát màu; quy trình đổi màu. Bảng tông cũ (lanh_toi, do_tram, sepia…) đã bỏ.
 
 ### Góc nhìn (anh chốt 2026-12-10)
 - **Chọn góc theo bảng "Góc nhân vật" trong `luat/MAY-QUAY.md`**: 3/4 trước là góc mặc định của người sống; chính diện để dành cho ma / thứ bất thường; sau lưng khi sắp phát hiện; nghiêng khi đối mặt hoặc đi ngang. Chèo đò không dùng 3/4.
@@ -120,7 +122,8 @@ Mọi chương, trước khi dựng video: chạy `node cong-cu/soat_loi.js <ch�
 | Người to hơn cả bến (sai tỉ lệ với cảnh) | Chân người đặt đúng mặt ván, cỡ người khớp cỡ bến / đò trong cùng khung (bến `kdBen` k 1,5 → người ≈ 1,0–1,1). |
 | Gậy dựng giữa nhà không tựa vào đâu | Đồ dựng nghiêng phải có điểm tựa (mép ghế, tường, bàn). |
 | Gậy rời tay / gậy thò quá mặt đất (cụ "chống gậy" mà gậy đứng riêng dưới đất, hoặc đầu gậy xuyên xuống dưới chân — anh bắt 2026-12-11) | Gậy vẽ bằng `vat`/`vatTrai` từ bàn tay xuống **đúng y mặt đất của cảnh** (đổi toạ độ cảnh → toạ độ người như `c8Loc`/`gay6`), không dùng số y cố định trong toạ độ người. Cầm đồ khác bằng tay kia thì gậy vẫn ở tay còn lại. Mọi cảnh lời có "chống gậy" phải thấy gậy trong tay. |
-| Màu: người sống và ma cùng da xám xanh; tre đêm xanh chói hơn người; áo xám / xanh than chìm vào nền đêm; hook tối đục không có điểm sáng (anh bắt 2026-12-12) | Theo `luat/BANG-MAU.md`: da người ấm, ma lạnh; cây đêm tối ngả lam; áo sáng hơn nền một bậc + viền trăng; hook có điểm sáng rõ. Soát 6 ô màu mục 7. |
+| Đèn dầu loá trắng, quầng cháy (anh bắt 2026-12-12) | `kdSang('denDau')` đã tự vẽ đèn ở `src.den` — không vẽ thêm `kdDenDau` cùng chỗ (2 đèn chồng → quầng trắng). Mỗi nguồn sáng vẽ một lần; quầng theo `luat/BANG-MAU.md`. |
+| Màu: người sống và ma cùng da xám xanh; tre đêm xanh chói hơn người; áo xám / xanh than chìm vào nền đêm; hook tối đục không có điểm sáng (anh bắt 2026-12-12) | Theo `luat/BANG-MAU.md`: da người ấm, ma lạnh; cây đêm tối ngả lam; áo sáng hơn nền một bậc + viền trăng; hook có điểm sáng rõ. Soát 8 ô màu mục 7. |
 | Cầm đồ 1 tay: tay dài tay ngắn, tay xa mọc ra từ ngực, đồ treo dưới bàn tay; cầm hương 1 tay bị cụt (anh bắt 2026-12-11) | `cam` nay: khuỷu buông cạnh sườn, bàn tay hạ gần ngang tay buông; nhìn nghiêng tay cầm là tay GẦN máy (`K.camI`); đồ vẽ trong lòng bàn tay. Cầm hương luôn tự chuyển sang `huong` (chắp 2 tay). Soi `soi_o.js` có `{"tay":"cam","vat":"dienThoai"}` đủ 6 góc. |
 | Lời gọi "cụ" mà nhân vật tóc đen, mặt trung niên (anh bắt 2026-12-11) | Vai có tuổi trong lời ("cụ", "bà cụ") → `tuoi: 'gia'` + `tocMau: '#a7a3a0'`; soát khớp mọi cảnh có vai đó. |
 | Lời kể nhắc đồ đã bỏ khỏi hình ("dưới mui", "ngọn đèn bão" sau khi đò đã trơn — anh bắt 2026-12-11) | Bỏ / đổi một món đồ trong hình thì tìm (`grep`) mọi `loi.md` + chú thích `canh.js` + `bo-canh.js` còn nhắc món đó, sửa lời và đọc lại giọng cùng lượt. |

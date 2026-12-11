@@ -48,7 +48,25 @@ Ghế đẩu không tựa (cố ý). Thiếu lượt 2 thì nhìn từ sau ngư�
 - Da: người sống trung tính hơi ấm, ma lạnh — giá trị đã chốt ở `luat/BANG-MAU.md` mục 8 (sẵn trong `NV2_DA` / `DAN_GOC`). Không dùng `da: 'sang'/'tai'…` cũ. Áo sáng hơn nền sau lưng ít nhất một bậc.
 - Kiểu vai → màu áo: nhân vật chính `#58626F` (`THANH_NIEN_NAM`) · bạn đồng hành trẻ `#303D58` (`THANH_NIEN_NU`, trẻ con) · người có uy `#5E6366` (`TRUNG_NIEN_NAM`, `THAY_CUNG_GIA`) · người sắp mất `#443E38` (`ONG_GIA`) · mẹ `#43405A` (`TRUNG_NIEN_NU`) · hàng xóm có bí mật `#2B3F44` (`BA_GIA`) · chú bác `#4E5746` (`NONG_DAN`) · đồng phục `#828C95` (`THIEU_NIEN_NAM`, `BAC_SI`) · tu sĩ nâu sepia · áo đỏ (bà đồng, gấu thầy pháp) `#8A4A44`.
 - Truyện mới đổi vai sang kiểu khác (ví dụ ông già là người có uy) thì đè màu trong `kenh/nhan-vat.js`, chỉ lấy màu trong bảng.
+- **Mỗi vai chính một họ màu áo riêng** (anh bắt 2026-12-12: cả dàn cùng xám xanh, ngồi chung bàn không phân biệt được). Màu riêng một phim đè trong `bo-canh.js` của phim bằng `AO_PHIM` + bọc `vai()` (mẫu và bảng áo đã duyệt: `luat/BANG-MAU.md` mục 8); ống tay áo vẽ tay trong `canh.js` phải đổi cùng màu. Không sửa màu gốc trong `DAN_GOC` cho riêng một phim.
 - Ma: thân `#3B2427`, tóc `#030100`, tay `#6C4747`, không áo trắng sáng, không lọc trắng xám.
+
+## Tủ đồ (anh chốt 2026-12-12)
+- `TU_DO` trong `do-nghe/nguoi-kenh.js`: 34 bộ đồ dùng lại cho mọi tập. Gọi `vai('MA', TU_DO.TEN)` (đè lên áo của vai).
+- Xem bảng: `node cong-cu/bang_quan_ao.js "<thư mục kênh>"` → `kenh/bang-nhan-vat/tu-do-1..9.png` (đứng / ngồi) + `tu-do-di-1..6.png` (dáng đi). Vai mới cần đồ gì thì tra bảng này trước, không tự chế.
+- **Đồ tang đúng tục**: con trai áo sô + mũ rơm + dây chuối + gậy (tang cha gậy tre, tang mẹ gậy vông); con gái / con dâu áo sô + khăn sô, không gậy; cháu khăn trắng; chắt khăn vàng; khách viếng mặc đồ tối. Vải sô `#C7C1B2`. **Không dùng áo dài trắng làm đồ tang** (trông như áo cưới).
+- **Đồ cưới**: truyền thống = áo dài gấm (`aoGam`) + khăn vấn (cô dâu, đỏ trầm `#8A4A44`) / khăn đóng (chú rể); hiện đại = `vayCuoi` / vest. **Váy cưới chỉ đứng / đi, không cho ngồi** (vẽ ngồi xấu, anh đã bỏ).
+- **Áo dài / áo thụng khi ngồi: KHÔNG vẽ tà** (anh thử nhiều kiểu, chê xấu, chốt bỏ). Tua gấu áo sô / áo tơi ngắn vừa, không vẽ tua khi ngồi / quỳ.
+- **Gái quê xưa**: tóc gọn trong khăn mỏ quạ, không xõa.
+
+## Chọn trang phục theo cảnh (anh chốt 2026-12-12)
+Anh: "khi đi làm chọn đúng đồ nghề, ngày gì như cưới, đám ma chọn đúng đồ ngày; ở nhà mặc đồ bình thường, không phải chọn đồ nghề đồ ngày; với các ngày phải tuân thủ mặc đúng đồ".
+Mỗi cảnh, trước khi gọi `vai()`, xác định nhân vật đang **ở đâu / làm gì / ngày gì**, rồi chọn đồ theo thứ tự ưu tiên:
+1. **Ngày đặc biệt — bắt buộc, không ngoại lệ**: đám ma → bộ `TU_DO` nhóm `'tang'` đúng vai vế (con trai tang cha / mẹ, con gái / dâu, cháu, chắt, khách viếng); đám cưới → nhóm `'cuoi'` (cô dâu, chú rể, khách); Tết, giỗ, lễ, đi chùa → nhóm `'le'`. Ngày này thắng cả đồ nghề (bác sĩ đi đám ma bố vẫn mặc đồ tang, không mặc blouse).
+2. **Đang làm việc — đúng đồ nghề**, nhóm `'nghe'`: bác sĩ / y tá ở viện, công an / bộ đội khi làm nhiệm vụ, giáo viên / học sinh ở trường, nông dân ra đồng, lái đò trên sông, bán hàng ở chợ, công nhân ở công trường, xe ôm chạy xe. Hết giờ làm, về nhà thì thay sang đồ thường.
+3. **Ở nhà / đời thường** — đồ ngày thường của vai (`vai('MA')`, không truyền `TU_DO`), không dùng đồ nghề, đồ ngày. Đêm ngủ mặc đồ thường mặc nhà.
+4. **Truyện thời xưa** (dân gian) → nhóm `'xua'`; dịp đặc biệt thời xưa vẫn theo ý 1.
+Cùng một nhân vật đổi đồ giữa các cảnh phải có lý do trong truyện (đi làm về, đi đám, sang ngày khác); trong một cảnh liên tục không được tự đổi đồ.
 
 ## Luật đã chốt — không đổi
 - **Tay chắp** (vái, khấn, tu sĩ): dáng đã duyệt, không sửa. Khi chắp tay thì không cầm vật — bộ vẽ tự bỏ `vat`.

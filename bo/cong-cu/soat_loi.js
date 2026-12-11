@@ -4,7 +4,8 @@
 //   1. Soát mã canh.js: góc 3/4, chèo sai kiểu (tay 'cam' + mái chèo), ngồi ghế trên đò.
 //   2. Vẽ từng cảnh ở 40 % và 90 %, đo khung thật của từng người (vẽ riêng lên tấm nháp):
 //      đầu bị cắt mép trên · người lòi ra ngoài khung · hai người đứng cùng tầm mà cao thấp lệch (sai tỉ lệ) · lỗi chạy mã.
-//      BẢNG MÀU (luat/BANG-MAU.json, khung 90 %): chưa gắn tông · độ sáng ngoài 0,15–0,40 · đỏ tươi > 0,3 % · trắng tinh > 1 %.
+//      BẢNG MÀU (luat/BANG-MAU.md mục 5 + 7, khung 90 %): chưa gắn tông · độ sáng ngoài 0,15–0,55 (thường) / 0,10–0,35 (am) · đỏ tươi > 0,3 % · trắng tinh > 1 %
+//      · hai vai sống khác nhau trong một cảnh mặc áo gần cùng màu · chương 00 cảnh 1 (khung đầu hook) không có điểm sáng rõ dưới đường chân trời.
 //   3. Cắt ảnh phóng to quanh từng người (có cả khoảng dưới chân để xem lơ lửng) → <chương>/soat-nguoi.jpg để soi bằng mắt
 //      theo bảng "Lỗi anh từng bắt" (tay thừa / nét thừa / vật che sai lớp / lơ lửng / thấy dưới nước).
 // Ra: <chương>/soat-loi.txt (danh sách lỗi máy bắt, mỗi dòng: cảnh · % · lỗi) + soat-nguoi.jpg. Còn lỗi máy bắt → thoát mã 1.
@@ -37,7 +38,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       const d = g.getImageData(0, 0, 1920, 1080).data; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       for (let yy = 0; yy < 1080; yy += 2) for (let xx = 0; xx < 1920; xx += 2) if (d[(yy * 1920 + xx) * 4 + 3] > 40) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
       const p = m.transformPoint(new DOMPoint(x, y)), ten = (o && (o.ten || o.ma || o.id)) || '';
-      window.SOAT.push({ x0, y0, x1, y1, chan: [p.x, p.y], s: s * Math.hypot(m.a, m.b), ten, dang: o && o.dang, goc: o && o.goc });
+      window.SOAT.push({ x0, y0, x1, y1, chan: [p.x, p.y], s: s * Math.hypot(m.a, m.b), ten, dang: o && o.dang, goc: o && o.goc,
+        ao: o && o.aoMau, ma: !!(o && o.daMau), ai: o ? JSON.stringify([o.mt, o.tocMau, o.gioi, o.tuoi, o.toc]) : '' });   // ai: nhận ra cùng một nhân vật (mặt + tóc)
       return goc.call(this, t, x, y, s, o); };
   });
   const daiTong = {};
@@ -51,7 +53,11 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       for (let k = 0; k < px.length; k += 4) { const r = px[k] / 255, g = px[k + 1] / 255, b = px[k + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), sa = mx ? (mx - mn) / mx : 0;
         V += mx; S += sa; if (px[k] >= 245 && px[k + 1] >= 245 && px[k + 2] >= 245) nTrang++;
         if (mx === r && sa > 0.65 && mx > 0.55 && (g - b) / Math.max(1e-6, mx - mn) < 0.25 && (b - g) / Math.max(1e-6, mx - mn) < 0.5) nDo++; }
-      const mau = { v: V / N, s: S / N, doTuoi: nDo / N, trang: nTrang / N, tong: (c && c.tong) || window.TONG_CHUONG || 'tu_nhien' };
+      const mau = { v: V / N, s: S / N, doTuoi: nDo / N, trang: nTrang / N, tong: (c && c.tong) || window.TONG_CHUONG || 'tu_nhien', cungAo: c && c.cungAo };
+      { const y0 = Math.round(1080 * 0.45), dd = cv.getContext('2d').getImageData(0, y0, 1920, 1080 - y0).data, ms = new Uint32Array(256);   // điểm sáng dưới chân trời (cho hook)
+        for (let k = 0; k < dd.length; k += 4) ms[Math.max(dd[k], dd[k + 1], dd[k + 2])]++;
+        let dem = 0, trung = 0; const nua = dd.length / 8; for (let v = 0; v < 256; v++) { dem += ms[v]; if (dem >= nua) { trung = v; break; } }
+        const nguong = Math.max(130, Math.round(4.5 * trung)); let nS = 0; for (let v = nguong; v < 256; v++) nS += ms[v]; mau.diemSang = nS; }
       const cat = window.SOAT.filter(p => p.x1 > p.x0).map((p, k) => {   // ảnh phóng to: khung người + 25 % hai bên + 80 px dưới chân
         const w = p.x1 - p.x0, x0 = Math.max(0, p.x0 - w * 0.25), y0 = Math.max(0, p.y0 - 20), x1 = Math.min(1920, p.x1 + w * 0.25), y1 = Math.min(1080, p.y1 + 80);
         const o = document.createElement('canvas'); o.width = 300; o.height = 380; const g = o.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, 300, 380);
@@ -68,6 +74,12 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       if (M.doTuoi > 0.003) loi.push(`${c} · bảng màu: đỏ tươi ${pc(M.doTuoi)} khung (cấm, dùng đỏ đã rút màu #8A4A44)`);
       if (M.trang > 0.01) loi.push(`${c} · bảng màu: trắng tinh ${pc(M.trang)} khung (cấm; thu nhỏ quầng trăng / đèn, dùng trắng lạnh #DDE5E9)`); }
     const ds = r.ds.filter(p => p.x1 > p.x0);
+    if (path.basename(CH) === 'chuong-00' && i === 0 && r.mau.diemSang < 1000) loi.push(`${c} · bảng màu: khung đầu hook không có điểm sáng rõ (${r.mau.diemSang} điểm sáng dưới chân trời, cần ≥ 1000) — thêm vệt trăng loáng nước loangTrang(t, x, yMặtNước) + mauAm(…, { lanh }) hoặc đèn thật (luat/BANG-MAU.md mục 5)`);
+    if (f > 0.5) { const song = ds.filter(p => p.ao && !p.ma && p.x1 > 0 && p.x0 < 1920), hx = (h) => { const v = parseInt(String(h).replace('#', '').slice(0, 6), 16), f = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }, r = f(v >> 16 & 255), g = f(v >> 8 & 255), b = f(v & 255),   // mã màu → Lab (ΔE gần đúng mắt người)
+        t = (x) => (x > 0.008856 ? Math.cbrt(x) : 7.787 * x + 16 / 116), X = t((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), Y = t(0.2126 * r + 0.7152 * g + 0.0722 * b), Z = t((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
+      for (let p = 0; p < song.length; p++) for (let q = p + 1; q < song.length; q++) { const A = song[p], B = song[q]; if (A.ai === B.ai || !/^#?[0-9a-f]{6}/i.test(A.ao) || !/^#?[0-9a-f]{6}/i.test(B.ao)) continue;
+        const [a1, a2, a3] = hx(A.ao), [b1, b2, b3] = hx(B.ao), kc = Math.hypot(a1 - b1, a2 - b2, a3 - b3);
+        if (kc < 12) (r.mau.cungAo ? canhBao : loi).push(`${c} · bảng màu: hai vai khác nhau mặc áo gần cùng màu (${A.ao} / ${B.ao}, ΔE ${Math.round(kc)} < 12) — mỗi vai chính một họ màu áo (luat/BANG-MAU.md mục 3; đổi trong AO_PHIM của bo-canh.js)${r.mau.cungAo ? ' · cảnh ghi cungAo: ' + r.mau.cungAo : ''}`); } }
     ds.forEach((p, k) => { const w = p.x1 - p.x0, h = p.y1 - p.y0, ai = `người ${k + 1}${p.ten ? ' (' + p.ten + ')' : ''}`;
       if (p.y0 <= 0 && p.y1 < 1070) loi.push(`${c} · ${ai} · đầu bị cắt ở mép trên`);
       const ngoai = Math.max(0, -p.x0) + Math.max(0, p.x1 - 1920); if (w > 0 && ngoai / w > 0.3 && f > 0.5) loi.push(`${c} · ${ai} · lòi ra ngoài khung ${Math.round(ngoai / w * 100)}%`);

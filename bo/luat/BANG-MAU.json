@@ -152,12 +152,34 @@
     }
   },
   "nhan_vat": {
-    "ghi_chu": "Ma mau trong tong lanh. Canh 'mot_mau' (sepia, do_tram) thi anh xa theo do sang vao dai_mau cua tong do.",
-    "da_goc": "#B2BDC2",
+    "ghi_chu": "2.0 (2026-12-12): da nguoi song trung tinh hoi am, dem may tu doi sang da_dem; ma giu da lanh. Ao: moi vai chinh mot ho mau rieng, de theo phim trong bo-canh.js (AO_PHIM). Bang 'vai' duoi day la mau goc cua kenh. Gia tri day du: BANG-MAU.md muc 8.",
+    "da_goc": "#C9BDAD",
     "da_dao_dong": [
-      "#A3B0B6",
-      "#B7BBBE"
+      "#D0C6B8",
+      "#C1B3A2"
     ],
+    "da_dem": {
+      "sang": "#DCC4A8",
+      "tai": "#D6BB9C",
+      "ngam_gia": "#CDAF90"
+    },
+    "da_ma": "#A9B3B7",
+    "da_cu_bo": "#B2BDC2",
+    "vien_trang": {
+      "mau_trang": "#D6E2F2",
+      "mau_den_trong_nha": "#FFD49E",
+      "dam": 0.65,
+      "day_px": "max(2.2, min(5, 3 * co_nguoi))"
+    },
+    "ao_mau_phim_cheo_do_dem": {
+      "THANH_NIEN_NAM": "#3A4E6E",
+      "ONG_GIA": "#7E6244",
+      "TRUNG_NIEN_NU": "#5B3E50",
+      "HAI_LUC": "#5C4038",
+      "TRUNG_NIEN_NAM": "#5C4038",
+      "NGUOI_LANG": "#5E5A2E",
+      "BAN_NHAN": "#3E5A4A"
+    },
     "vai": {
       "nhan_vat_chinh": {
         "ao": "#58626F",
@@ -350,6 +372,58 @@
         1,
         2
       ]
+    }
+  },
+  "lop_2_0": {
+    "tre_dem": {
+      "than": "#33474C",
+      "la": "#28393F"
+    },
+    "quang_am_den": {
+      "mau": "#FFA854",
+      "dam": 0.24,
+      "ban_kinh": [
+        160,
+        380
+      ],
+      "dieu_kien": "chi khi thay loi den (>= 8 diem sang >= 190, dam mau >= 0.4, o 64 px)"
+    },
+    "nen_ban_tho_quang": {
+      "mau": "#FFA050",
+      "ban_kinh": 190,
+      "dam": 0.22
+    },
+    "hook_diem_sang": {
+      "loang_trang": "#E8EEF8",
+      "vung_trang_lanh": "rgba(185,205,235,0.22)"
+    },
+    "ba_loai_canh": {
+      "thuong": {
+        "tong": "tu_nhien",
+        "do_sang": [
+          0.15,
+          0.55
+        ],
+        "dich_do_sang": 0.38,
+        "dam_mau_ngay": 0.34,
+        "dam_mau_dem": 0.3
+      },
+      "hook": {
+        "tong": "am",
+        "do_sang": [
+          0.1,
+          0.35
+        ],
+        "bat_buoc": "mot diem sang ro o khung dau (loangTrang + lanh)"
+      },
+      "twist": {
+        "tong": "am",
+        "do_sang": [
+          0.1,
+          0.35
+        ],
+        "vung_am": "chi o den that; khong den thi nang vung toi nhung khong vuot 0.35"
+      }
     }
   }
 }

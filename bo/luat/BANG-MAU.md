@@ -1,6 +1,7 @@
 # BẢNG MÀU KÊNH VÀ LUẬT DÙNG — BẮT BUỘC (phiên bản 2.0, anh chốt 2026-12-12)
 
-Đây là **tờ duy nhất** nói về màu. Chỗ nào khác (HINH.md, CLAUDE.md, SKILL.md, NHAN-VAT.md) chỉ trỏ về đây; khác nhau thì tờ này đúng.
+Đây là **tờ duy nhất** nói về màu — **một quy tắc, bắt buộc cho mọi video, không ngoại lệ**. Chỗ nào khác (HINH.md, CLAUDE.md, SKILL.md, NHAN-VAT.md, SOAT.md) chỉ trỏ về đây; khác nhau thì tờ này đúng.
+**Ba lớp giữ luật**: (1) máy vẽ tự làm phần màu (da, viền trăng, tre đêm, quầng đèn — không cần nhớ); (2) `soat_loi.js` chặn lỗi đo được (mục 7 bước 4) — còn lỗi là không được dựng; (3) soát bằng mắt **8 ô màu** (mục 7 bước 5) trên mọi cảnh — chưa qua thì `kiem_soat.py` không cho gửi video.
 Số đo máy đọc ở `luat/BANG-MAU.json`; mã áp màu ở `do-nghe/bang-mau.js` (lớp màu mỗi khung) và `do-nghe/nguoi-kenh.js` (màu người).
 Anh: "a muốn video phải màu thật đẹp".
 
@@ -22,12 +23,13 @@ Anh: "a muốn video phải màu thật đẹp".
 | Lớp | Luật | Cấm |
 |---|---|---|
 | **Trời, nước đêm** | lam thẫm (`#0E1626` trời, `#121A1E` nước), có trăng hoặc nguồn sáng làm điểm sáng nhất | đen kịt mất chi tiết cả mảng lớn |
-| **Cây, tre, lá ban đêm** | **tối và ngả lam**, sáng kém người đứng cạnh; chỉ mép lá hứng trăng mới sáng | xanh lá tươi / dạ quang ban đêm (anh bắt 2026-12-12: tre ch02 chói hơn người) |
+| **Cây, tre, lá ban đêm** | **tối và ngả lam** (`#33474C` thân, `#28393F` lá — `kdTre` tự đổi khi cảnh đêm), sáng kém người đứng cạnh; chỉ mép lá hứng trăng mới sáng | xanh lá tươi / dạ quang ban đêm (anh bắt 2026-12-12: tre ch02 chói hơn người) |
 | **Nhà, gỗ, đò** | nâu gỗ ấm (`#3B2C1F`–`#54402A`), có vân | gỗ xám như đá |
-| **Người sống — da** | **trung tính hơi ấm**, không xám xanh (giá trị chốt: xem mục 8) | da xám xanh giống ma |
-| **Người sống — áo** | theo kiểu vai (NHAN-VAT.md), **sáng hơn nền sau lưng ít nhất một bậc**; đêm có **viền trăng** mảnh ở mép người phía nguồn sáng | áo cùng độ sáng với nền (người chìm — anh bắt 2026-12-12) |
-| **Ma** | lạnh: xám xanh nhợt / thân tối `#3B2427`, tóc `#030100`, tay `#6C4747`; một con ma một bộ áo từ đầu tới cuối | ma ấm như người; áo trắng sáng loá |
-| **Nguồn sáng** | vàng cam mềm (`#FFC27A` quầng, `#FFCF7A` lửa), chỉ quanh nguồn sáng thật | quầng cháy trắng, ánh sáng không có nguồn |
+| **Người sống — da** | **trung tính hơi ấm** (`#C9BDAD`); đêm dưới trăng / đèn máy tự đổi sang ấm hơn (`#D6BB9C`) để da không xám đi — số đủ ở mục 8 | da xám xanh giống ma |
+| **Người sống — áo** | theo kiểu vai (NHAN-VAT.md), **sáng hơn nền sau lưng ít nhất một bậc**; đêm có **viền trăng** mảnh ở mép người phía nguồn sáng (máy tự vẽ). **Mỗi vai chính một họ màu áo riêng** — trong một cảnh không có hai vai cùng xám / cùng xanh; màu riêng từng phim đè trong `bo-canh.js` (`AO_PHIM`, mẫu: `cheo-do-dem`) | áo cùng độ sáng với nền (người chìm — anh bắt 2026-12-12); cả dàn cùng một tông xám xanh (anh bắt 2026-12-12) |
+| **Ma** | lạnh: da xám xanh nhợt `#A9B3B7` (máy không bao giờ đổi da ma sang ấm, không vẽ viền trăng cho ma) / thân tối `#3B2427`, tóc `#030100`, tay `#6C4747`; một con ma một bộ áo từ đầu tới cuối | ma ấm như người; áo trắng sáng loá |
+| **Nguồn sáng** | vàng cam mềm (`#FFC27A` quầng, `#FFCF7A` lửa), chỉ quanh nguồn sáng thật; cảnh đêm máy thêm quầng ấm `#FFA854` quanh đèn khai trong `kdSang(…, { den })` **chỉ khi thấy lõi đèn** | quầng cháy trắng, ánh sáng không có nguồn, quầng cam quanh mặt người (máy từng nhận nhầm da ấm là đèn) |
+| **Nước đêm có trăng** | vệt trăng loáng trên mặt nước `#E8EEF8` (`loangTrang(t, x, yMặtNước)`) dưới trăng | vệt loáng ở cảnh không có trăng |
 | **Đồ tâm linh** | đỏ rút màu (`#8A3A32` nhang, `#8A4A44` giấy đỏ, `#6B3F39` khăn thờ), vàng mã `#AD925B` | đỏ tươi trên đồ thường |
 | **Phụ đề** | trắng lạnh `#DDE5E9` trên nền đen mờ, ≤ 2 dòng, không tên người nói | chữ khác ở 180 px đáy |
 
@@ -37,9 +39,18 @@ Anh: "a muốn video phải màu thật đẹp".
 3. **Không gì chói hơn người** ở cảnh thường: cây, nước, trăng, đèn không được kéo mắt ra mép khung.
 4. **Ma ≠ người**: cảnh có cả người lẫn ma (kể cả ma mờ phía sau) thì nhìn màu da là phân biệt được.
 
-## 5. Hook và twist
-- **Hook (chương 00)**: tông `am`, nhưng phải có **một điểm sáng rõ** ngay khung đầu (mặt nước loáng trăng, đèn trên đò, đèn dầu) để mắt có chỗ bám; không mở bằng khung tối đục chỉ có lưng người (anh bắt 2026-12-12).
-- **Twist**: tông `am`, vũng sáng ấm đặt ngay trên mặt / tay / vật bị lật. Twist lộ mặt ma thì mặt ma là chỗ sáng (lạnh) rõ nhất khung.
+## 5. Ba loại cảnh: thường · hook · twist
+| | Cảnh thường | Hook (chương 00) | Twist |
+|---|---|---|---|
+| Tông | `tu_nhien` (không ghi gì) | `am` + `mauAm` | `am` + `mauAm` (hoặc để máy tự `mauAmTuDong`) |
+| Độ sáng khung (`soat_loi`) | 0,15–0,55; máy kéo về đích ≈ 0,38 | 0,10–0,35 | 0,10–0,35 |
+| Độ đậm màu | ngày ≈ 0,34 (tươi hơn một bậc) · đêm ≈ 0,30 | máy giữ theo tông `am` | như hook |
+| Điểm sáng | nguồn sáng thật của cảnh (trăng, đèn) | **bắt buộc một điểm sáng rõ ở khung đầu**: vệt trăng loáng nước `loangTrang(t, x, yMặtNước)` + vũng trăng lạnh `mauAm(den, { lanh: [[x, y, r, 0.22]] })`; đèn trên đò chỉ khi truyện có đèn | vũng ấm ngay trên mặt / tay / vật bị lật; lộ mặt ma thì mặt ma (lạnh) sáng rõ nhất |
+| Đèn | quầng ấm tự thêm ở đèn thật (đêm) | vũng ấm do `mauAm` đặt tay | vũng ấm chỉ ở đèn thật; cảnh không có đèn máy nâng vùng tối thêm nhưng **không vượt 0,35** |
+| Người | da ấm, viền trăng lạnh (ngoài trời) / viền ấm theo đèn (trong nhà), áo riêng từng vai | như thường, người vẫn tách nền | như thường; ma giữ lạnh |
+
+- **Hook**: không mở bằng khung tối đục chỉ có lưng người (anh bắt 2026-12-12).
+- **Twist**: tối hơn cảnh thường là đúng ý, nhưng không tối bệt — mắt phải thấy ngay chỗ bị lật.
 
 ## 6. Ảnh bìa
 Nền đen 60–65 %, đỏ tươi 2–7 % (chỉ chữ dòng 2 `#C01E24` và một điểm nhấn), trắng lạnh 2–5 %; nhân vật nửa trái, chữ nửa phải, 2–3 dòng × 1–2 từ, dòng 1 `#DDE5E9`. Đỏ tươi **chỉ** được dùng ở ảnh bìa, không bao giờ trong video.
@@ -51,8 +62,8 @@ Nền đen 60–65 %, đỏ tươi 2–7 % (chỉ chữ dòng 2 `#C01E24` và m�
 3. Lấy màu chỉ từ tờ này + `BANG-MAU.json`. Màu mới chưa có trong bảng → không tự chế: hỏi anh.
 
 **Khi soát (trước khi dựng, và trong bước 5 của `luat/SOAT.md`)**
-4. `node cong-cu/soat_loi.js <chương>` sạch (máy chặn: tông lạ, độ sáng ngoài 0,15–0,40, đỏ tươi > 0,3 %, trắng tinh > 1 %).
-5. Mở tờ soát, đi **6 ô màu** cho mọi cảnh: (a) chủ thể sáng nhất · (b) người tách nền · (c) không gì chói hơn người · (d) ma ≠ người · (e) cây / tre đêm tối và ngả lam · (f) đỏ chỉ trên đồ tâm linh. Ghi số cảnh vướng vào `TIEN-DO.md`.
+4. `node cong-cu/soat_loi.js <chương>` sạch. Máy chặn: tông lạ · độ sáng ngoài 0,15–0,55 (thường) / 0,10–0,35 (hook, twist) · đỏ tươi > 0,3 % · trắng tinh > 1 % · **hai vai sống khác nhau trong một cảnh mặc áo gần cùng màu** (ΔE < 12; đổi `AO_PHIM`; đám đông cố ý cùng đồng phục thì ghi `cungAo: 'lý do'` vào cảnh — máy chuyển thành CẦN KIỂM) · **chương 00 cảnh 1 không có điểm sáng rõ dưới chân trời** (< 1000 điểm sáng).
+5. Mở tờ soát, đi **8 ô màu** cho mọi cảnh: (a) chủ thể sáng nhất · (b) người tách nền · (c) không gì chói hơn người · (d) ma ≠ người · (e) cây / tre đêm tối và ngả lam · (f) đỏ chỉ trên đồ tâm linh · (g) mỗi vai một họ màu áo, không hai vai cùng xám / cùng xanh · (h) đúng loại cảnh mục 5 (hook có điểm sáng ở khung đầu, twist vũng ấm chỉ ở đèn thật, cảnh thường màu tự nhiên). Ghi số cảnh vướng vào `TIEN-DO.md`.
 6. Báo anh bằng con số: "màu: X cảnh đã soi, Y cảnh sửa".
 
 **Khi đổi bảng màu (sửa bộ vẽ hay tờ này)**
@@ -64,11 +75,17 @@ Nền đen 60–65 %, đỏ tươi 2–7 % (chỉ chữ dòng 2 `#C01E24` và m�
 ## 8. Giá trị đã chốt
 | Mục | Giá trị | Ở đâu trong mã |
 |---|---|---|
-| Da người sống | *đang chờ anh duyệt ảnh trước/sau (2026-12-12)* — cũ: `#B2BDC2` (xám xanh, bỏ) | `NV2_DA` trong `do-nghe/nguoi-kenh.js` |
-| Cây / tre đêm | *đang chờ duyệt* | hàm vẽ tre / cây trong `do-nghe/` |
-| Viền trăng | *đang chờ duyệt* | `do-nghe/nguoi-kenh.js` |
-| Điểm sáng hook | *đang chờ duyệt* | `canh.js` chương 00 / `do-nghe/` |
-| Lớp `tu_nhien` | độ sáng đích ≈ 0,36, bão hoà ≈ 0,30, phủ ấm `#6e6a5e` 12 % | `do-nghe/bang-mau.js` |
+| Da người sống (ngày / trong nhà) | `sang #D0C6B8` · `tai`, `vang #C9BDAD` · `ngam`, `gia #C1B3A2` — cũ `#B2BDC2` (xám xanh, bỏ; giữ ở `NV2_DA_CU` làm da ma khi cần) | `NV2_DA` trong `do-nghe/nguoi-kenh.js` |
+| Da người sống (đêm) | `sang #DCC4A8` · `tai`, `vang #D6BB9C` · `ngam`, `gia #CDAF90` — máy tự đổi khi `kdSang` là cảnh đêm (`dem`, `denDau`, `denPin`, `denXe`) | `DA_DEM` trong `do-nghe/bang-mau.js` |
+| Da ma | `#A9B3B7` (lạnh) / `#6C4747` (che mặt) — không đổi | `maTham` trong `bo-canh.js` từng phim, `daMau` |
+| Cây / tre đêm | thân `#33474C`, lá `#28393F` (cũ `#22382a` / `#1a2a20`, xanh lá) | `kdTre` trong `do-nghe/kinh-di.js` |
+| Viền trăng | cảnh đêm, người sống không có `daMau`: viền dày `max(2,2; min(5; 3·cỡ người))` px phía nguồn sáng, màu `#D6E2F2` (trăng) hoặc `#FFD49E` (trong nhà, chỉ có đèn), đậm 65 % (`DN_VIEN_TRANG`) | hàm bọc `nguoi()` trong `do-nghe/bang-mau.js` |
+| Quầng ấm quanh đèn (đêm) | `#FFA854`, đậm 24 %, bán kính 160–380 px; chỉ khi thấy lõi đèn (≥ 8 điểm sáng ≥ 190, đậm màu ≥ 0,4 trong ô 64 px) | `diemAm`, `loiDen` trong `do-nghe/bang-mau.js` |
+| Nến bàn thờ | thêm quầng `#FFA050` bán kính 190, đậm 22 % | `kdBanTho` trong `do-nghe/kinh-di.js` |
+| Điểm sáng hook | vệt trăng loáng nước `loangTrang` (18 vệt, dài 420, `#E8EEF8`) + vũng trăng lạnh `lanh` (`rgba(185,205,235,0,22)`) | `do-nghe/bang-mau.js`; gọi trong `canh.js` chương 00 |
+| Lớp `tu_nhien` | độ sáng đích ≈ 0,38, nâng vùng tối mạnh hơn, đậm màu ngày ≈ 0,34 / đêm ≈ 0,30, phủ ấm `#6e6a5e` 12 % | `do-nghe/bang-mau.js` |
+| Lớp `am` tự động | không có đèn thật thì nâng vùng tối 0,68–0,78 nhưng lùi về 0,55 nếu khung sáng quá 0,32 | `mauAmTuDong` trong `do-nghe/bang-mau.js` |
+| Áo riêng từng vai — mẫu phim *Chèo đò đêm* | Nhân chàm `#3A4E6E` · ông lái đò nâu vàng `#7E6244` · bà buôn tím mận `#5B3E50` · ông Hai Lực (trẻ + già) nâu đỏ sẫm `#5C4038` · người làng ô liu sẫm `#5E5A2E` · bạn Nhân xanh rêu `#3E5A4A` | `AO_PHIM` trong `ket-qua/cheo-do-dem/bo-canh.js` |
 
 ## 9. Lịch sử
 | Ngày | Đổi gì | Vì sao |
@@ -76,3 +93,4 @@ Nền đen 60–65 %, đỏ tươi 2–7 % (chỉ chữ dòng 2 `#C01E24` và m�
 | 2026-12-10 | Bảng 1.0–1.2: tông theo cảnh (lanh_toi mặc định, do_tram 30 %), rồi `am` làm tông chính | đo từ kênh mẫu |
 | 2026-12-11 | `tu_nhien` mặc định; `am` chỉ hook + twist; bỏ tông nhuộm cũ | anh: nhuộm cả chương đau mắt |
 | 2026-12-12 | 2.0: tờ luật duy nhất; da người sống ấm, ma lạnh; cây đêm tối ngả lam; người tách nền (viền trăng); hook có điểm sáng; quy trình đổi màu | anh: "video phải màu thật đẹp" — soi ch00/ch02 thấy ma–người cùng màu, tre chói, áo chìm, hook đục |
+| 2026-12-12 (chiều) | Điền giá trị 2.0 (mục 8); mục 5 thành bảng ba loại cảnh; áo riêng từng vai; quầng ấm chỉ ở đèn thật; tre đêm; da ma giữ lạnh | anh xem ảnh trước/sau lần 1–3 + áo trên cảnh thật Chèo đò đêm, bảo sửa cho hoàn hảo rồi ghi luật |
