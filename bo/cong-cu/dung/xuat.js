@@ -108,22 +108,39 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
     if ((x.canh | 0) < 1 || (x.canh | 0) > MC[c].moc.length) { console.log(`⚠ bỏ tiếng ${x.ten}: ${path.basename(CH[c])} không có cảnh ${x.canh} (chỉ ${MC[c].moc.length}) — sửa tieng.json`); return false; }
     return true; });
   const luc = (x) => { const c = soCh(x), M = MC[c], k = (x.canh | 0) - 1; return lech[c] + M.bd[k] + (+x.giay || 0); };
-  const hu = tieng.filter(x => x.hu).map(luc), D = tong.toFixed(2), FO = Math.max(0, tong - 3).toFixed(2);
-  const vol = hu.length ? hu.map(h => `if(between(t,${(h - 0.3).toFixed(2)},${h.toFixed(2)}),0,if(between(t,${h.toFixed(2)},${(h + 4).toFixed(2)}),0.4,1))`).reduce((a, b) => `${a}*${b}`) : '1';
+  // ===== TRỘN B (anh duyệt 2026-12-12, luat/TIENG.md mục "Trộn"): 4 bus — giọng · nhạc · NỀN NƠI CHỐN · tiếng động — + cú hù không nén
+  const hu = tieng.filter(x => x.hu).map(luc), D = tong.toFixed(2), FO = Math.max(0, tong - 3).toFixed(2), f2 = (v) => v.toFixed(2);
+  // (2) IM THẬT trước cú hù: mọi lớp trừ giọng tắt dần 0,25 s → im 0,9 s → HÙ → im tiếp 1 s rồi trở lại dần 1,5 s
+  const IM = 0.9, cong = hu.length ? hu.map(h => `if(lt(t,${f2(h)}),clip((${f2(h - IM)}-t)/0.25,0,1),clip((t-${f2(h + 1)})/1.5,0,1))`).join('*') : '1';
+  const nhacVol = hu.length ? `${cong}*` + hu.map(h => `if(between(t,${f2(h)},${f2(h + 4)}),0.4,1)`).join('*') : '1';
+  const laNen = (x) => x.nen || x.loai === 'song';
+  // (1) nền nơi chốn: chương nào đã khai nền ("nen": true) thì tắt tiếng đêm chung (nen-dem) trong chương đó
+  const coNen = CH.map((c, i) => tieng.some(x => laNen(x) && soCh(x) === i));
+  const demVol = [cong, ...CH.map((c, i) => coNen[i] ? `if(between(t,${f2(lech[i])},${f2(lech[i] + HD[i])}),0,1)` : '').filter(Boolean)].join('*');
   const vao = ['-i', giong, '-stream_loop', '-1', '-i', nhac, '-stream_loop', '-1', '-i', nen];
-  // NÉN THEO GIỌNG (luat/GIONG.md mục 6): có lời thì nhạc lùi nhẹ, tiếng động thường lùi mạnh → nền ≈ 28–30 dB dưới giọng; hết lời thì nền trở lại.
-  // Cú hù (x.hu) KHÔNG nén — nó phải giật. Nhạc vẫn tự lùi quanh cú hù như cũ (vol).
-  let loc = `[0:a]asplit=3[v][k1][k2];[1:a]atrim=0:${D},afade=t=in:d=2,afade=t=out:st=${FO}:d=3,volume=0.07,volume='${vol}':eval=frame[m0];[m0][k1]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=600[m];[2:a]atrim=0:${D},volume=0.04[n]`, tron = '[v][m][n]', k = 3;
-  const thuong = [], hu_ = [];
+  // (5) chia dải: nhạc khoét 3 kHz (vùng giọng) −4 dB, cắt dưới 40 Hz · nền + tiếng đêm cắt dưới 80 Hz · tiếng động cắt dưới 60 Hz (trừ tim/u/dap/hu giữ bass)
+  let loc = `[0:a]asplit=4[v][k1][k2][k3];[1:a]atrim=0:${D},afade=t=in:d=2,afade=t=out:st=${FO}:d=3,highpass=f=40,equalizer=f=3000:t=q:w=1.2:g=-4,volume=0.07,volume='${nhacVol}':eval=frame[m0];[m0][k1]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=600[m];[2:a]atrim=0:${D},highpass=f=80,volume=0.04,volume='${demVol}':eval=frame[n]`, tron = '[v][m][n]', k = 3;
+  const VANG = { song: 'aecho=0.8:0.5:70:0.12', nha: 'aecho=0.8:0.6:30|55:0.22|0.14', dai: 'aecho=0.8:0.75:110|230|370:0.32|0.22|0.14' };   // (6) tiếng vang theo không gian
+  const thuong = [], hu_ = [], nen_ = [];
   for (const x of tieng) { const f = path.join(DIR, 'tieng', x.ten + '.mp3'); if (!fs.existsSync(f)) { console.log(`⚠ thiếu tiếng ${x.ten} — chạy cong-cu/tieng_dong.py`); continue; }
-    const ms = Math.max(0, Math.round(luc(x) * 1000)); vao.push('-i', f); loc += `;[${k}:a]adelay=${ms}|${ms},volume=${(+x.am || 0.5).toFixed(2)}[t${k}]`; (x.hu ? hu_ : thuong).push(`[t${k}]`); k++; }
-  if (thuong.length) { loc += `;${thuong.join('')}amix=inputs=${thuong.length}:normalize=0:duration=longest[fx0];[fx0][k2]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=350[fx]`; tron += '[fx]'; }
+    const ms = Math.max(0, Math.round(luc(x) * 1000)); vao.push('-i', f);
+    const p = Math.max(-1, Math.min(1, +x.ben || 0)), L = Math.min(1, 1 - p), R = Math.min(1, 1 + p);   // (4) trái–phải theo vật trên hình
+    const hp = laNen(x) || ['tim', 'u', 'dap', 'hu'].includes(x.loai) ? '' : 'highpass=f=60,';
+    const vg = VANG[x.vang] ? VANG[x.vang] + ',' : '';
+    loc += `;[${k}:a]aformat=channel_layouts=mono,${hp}${vg}adelay=${ms},volume=${(+x.am || 0.5).toFixed(3)},pan=stereo|c0=${L.toFixed(2)}*c0|c1=${R.toFixed(2)}*c0[t${k}]`;
+    (x.hu ? hu_ : laNen(x) ? nen_ : thuong).push(`[t${k}]`); k++; }
+  // (1)(7) bus NỀN: các nền gối nhau (giay -0.5, dai cảnh+1 s) → cắt trầm → nới rộng 2 tai (Haas 14 ms) → cổng hù → lùi nhẹ khi có lời (ratio 2,5), hết lời dâng lại
+  if (nen_.length) { loc += `;${nen_.join('')}amix=inputs=${nen_.length}:normalize=0:duration=longest,highpass=f=80,pan=mono|c0=0.5*c0+0.5*c1,asplit[nl][nr0];[nr0]adelay=14[nr];[nl][nr]join=inputs=2:channel_layout=stereo,volume='${cong}':eval=frame[nb0];[nb0][k3]sidechaincompress=threshold=0.03:ratio=2.5:attack=80:release=900[nb]`; tron += '[nb]'; }
+  else loc += ';[k3]anullsink';
+  // (3) tiếng động: nén theo giọng NHẸ (ratio 3, cũ 6) — tiếng của truyện đặt vào khoảng hở giữa câu chứ không đè chữ
+  if (thuong.length) { loc += `;${thuong.join('')}amix=inputs=${thuong.length}:normalize=0:duration=longest,volume='${cong}':eval=frame[fx0];[fx0][k2]sidechaincompress=threshold=0.02:ratio=3:attack=15:release=350[fx]`; tron += '[fx]'; }
   else loc += ';[k2]anullsink';
-  tron += hu_.join(''); const vaoTron = 3 + (thuong.length ? 1 : 0) + hu_.length;
+  tron += hu_.join(''); const vaoTron = 3 + (nen_.length ? 1 : 0) + (thuong.length ? 1 : 0) + hu_.length;
   const tw = path.join(DIR, `_tron${CHI ? '-' + CHI : ''}.wav`);
   ff([...vao, '-filter_complex', `${loc};${tron}amix=inputs=${vaoTron}:normalize=0:duration=first,alimiter=limit=0.6:attack=4:release=60:level=false[a]`, '-map', '[a]', '-t', D, '-ar', '48000', tw]);
   const r = (spawnSync(FF, ['-hide_banner', '-i', tw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr || '');
   let L = {}; try { L = JSON.parse(r.slice(r.lastIndexOf('{'), r.lastIndexOf('}') + 1)); } catch (e) { }
+  if (L.input_lra) console.log(`  (8) độ chênh to–nhỏ LRA ${L.input_lra} LU (đích 8–12) · trước chuẩn hoá ${L.input_i} LUFS`);
   const ln = L.input_i ? `volume=${(-14 - parseFloat(L.input_i)).toFixed(2)}dB,alimiter=limit=0.84:attack=3:release=50:level=false` : 'loudnorm=I=-14:TP=-1.5';
   ff(['-i', hinh, '-i', tw, '-af', ln, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', D, '-movflags', '+faststart', CHI ? path.join(CH[0], `xem-chuong-${CHI}.mp4`) : path.join(DIR, 'video.mp4')]);
   for (const f of [ds, dg, hinh, giong, tw]) fs.rmSync(f, { force: true });

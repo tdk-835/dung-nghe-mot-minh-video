@@ -3,9 +3,11 @@
   python cong-cu/tieng_dong.py <thư mục dự án>
 Đọc <dự án>/tieng.json (Claude viết, 3-5 tiếng / chương, ít mà đúng lúc):
   [ {"ten": "go-cua", "loai": "go", "so": 3, "cach": 0.7, "chuong": 1, "canh": 2, "giay": 0.6, "dai": 3, "am": 0.5}, … ]
-  loai: hu · go · tim · buoc · giot · dap · gio · keo · u   (xem bảng LOAI / LIEN dưới)
+  loai: hu · go · tim · buoc · giot · dap · rung · chuong · ho · but · cheo · gio · keo · u · song · dem · tre · quan   (xem bảng LOAI / LIEN dưới)
+  "nen": true = lớp NỀN NƠI CHỐN (song/dem/tre/quan…): phủ cả cảnh, giay -0.5 để vào trước hình (J-cut), dai = cảnh + 1 s để hai nền gối nhau; tối đa 90 s
+  "ben": -1…1 = trái–phải theo vật trên hình · "vang": song | nha | dai = tiếng vang theo không gian (xuat.js áp)
   so = số lần (go, tim, buoc, giot) · cach = giây giữa 2 lần
-  chuong = số chương · canh = cảnh trong chương (tính từ 1) · giay = giây tính từ đầu cảnh · dai = độ dài (0.5-10 giây) · am = độ to so với giọng (0.2-0.9)
+  chuong = số chương · canh = cảnh trong chương (tính từ 1) · giay = giây tính từ đầu cảnh · dai = độ dài (0.5-90 giây) · am = độ to so với giọng (0.2-0.9)
   Tiếng "hu" (cú hù) thêm "hu": true → nhạc tự tắt 0,3 giây ngay trước nó rồi nhỏ lại 4 giây sau.
 → <dự án>/tieng/<ten>.mp3 (đã có thì bỏ qua — muốn tạo lại tiếng nào thì xoá tệp đó)"""
 import json, os, shutil, subprocess, sys
@@ -23,6 +25,10 @@ LOAI = {
     "buoc": (f"0.7*{R}*exp(-45*X)+0.6*sin(2*PI*85*X)*exp(-28*X)", "lowpass=f=1400", 4, 0.55),         # bước chân / dép
     "giot": ("sin(2*PI*(1500-900*X)*X)*exp(-26*X)", "aecho=0.6:0.5:120:0.3", 5, 1.1),                  # giọt nước
     "dap":  (f"{R}*exp(-14*X)+1.2*sin(2*PI*60*X)*exp(-7*X)", "lowpass=f=2500", 1, 9),                 # cửa đập mạnh
+    "rung": (f"(sin(2*PI*165*X)+0.55*sin(2*PI*330*X)+0.3*sin(2*PI*495*X)+0.35*{R})*(lt(X,0.5)+gt(X,0.72)*lt(X,1.22))*(1-exp(-80*mod(X,0.72)))", "highpass=f=110,lowpass=f=2600,equalizer=f=900:t=q:w=1.5:g=4", 3, 2.05),   # điện thoại rung trên mặt bàn gỗ: 2 hồi rung mỗi cuộc
+    "chuong": ("sin(2*PI*196*X)*exp(-1.1*X)+0.55*sin(2*PI*392.8*X)*exp(-1.6*X)+0.35*sin(2*PI*530*X)*exp(-2.4*X)+0.25*sin(2*PI*98*X)*exp(-0.8*X)", "lowpass=f=3000,aecho=0.8:0.7:180|360:0.3|0.18", 2, 2.4),   # chuông đồng chùa "boong" ngân dài
+    "ho":   (f"({R}*exp(-9*X)*(1-exp(-120*X))+0.5*{R}*gte(X,0.32)*exp(-11*(X-0.32)))", "bandpass=f=650:width_type=h:w=700,lowpass=f=2400", 2, 0.9),   # tiếng ho khan (2 hắng mỗi cơn)
+    "but":  (f"0.6*{R}*exp(-60*X)*(0.6+0.4*sin(2*PI*31*X))+0.3*{R}*lt(X,0.45)*(0.5+0.5*sin(2*PI*7*X))", "highpass=f=1800,lowpass=f=7000", 4, 0.55),   # ngòi bút sột soạt trên giấy
     "cheo": (f"{R}*(X*14*exp(-6*X))+0.4*sin(2*PI*70*X)*exp(-20*X)+0.25*{R}*gte(X,0.5)*exp(-5*(X-0.5))*(0.5+0.5*sin(2*PI*23*X))", "highpass=f=120,lowpass=f=2200,equalizer=f=500:t=q:w=1:g=3", 3, 2.6),   # sào gỗ khua nước: rào nước + bõm trầm + nước nhỏ khỏi sào (không tiếng ngân kim loại)
 }
 # tiếng liền: (nguồn lavfi, bộ lọc)
@@ -30,12 +36,15 @@ LIEN = {
     "gio": ("anoisesrc=color=pink:r=44100:a=0.6", "bandpass=f=520:width_type=h:w=420,tremolo=f=0.25:d=0.8"),                           # gió lùa
     "keo": ("aevalsrc=0.6*sin(2*PI*(95+35*sin(2*PI*0.6*t))*t)*(0.6+0.4*sin(2*PI*9*t)):s=44100", "highpass=f=70,lowpass=f=1400"),        # cửa gỗ kẽo kẹt
     "u":   ("aevalsrc=0.5*sin(2*PI*44*t)+0.5*sin(2*PI*46.5*t)+0.15*sin(2*PI*88*t):s=44100", "lowpass=f=240"),                          # ù trầm dồn căng
+    "dem":  ("0.22*sin(2*PI*4400*t)*gt(sin(2*PI*14*t)\\,0.25)*gt(sin(2*PI*0.9*t)\\,0.05)+0.15*sin(2*PI*3850*t)*gt(sin(2*PI*17*t+1)\\,0.3)*gt(sin(2*PI*0.63*t+2)\\,0.25)+0.012*(random(0)*2-1)", "highpass=f=200,lowpass=f=6500,aecho=0.8:0.6:90:0.25"),   # côn trùng đêm (dế, châu chấu) ngoài đồng
+    "tre":  ("anoisesrc=color=pink:r=44100:a=0.6", "bandpass=f=750:width_type=h:w=650,tremolo=f=0.17:d=0.85,tremolo=f=0.53:d=0.3"),   # gió lùa bụi tre (lá xào xạc, dâng hạ chậm)
+    "quan": ("0.08*sin(2*PI*4400*t)*gt(sin(2*PI*14*t)\\,0.3)*gt(sin(2*PI*0.7*t)\\,0.2)+0.025*(random(0)*2-1)", "lowpass=f=3500,highpass=f=90,aecho=0.8:0.7:35|60:0.25|0.15"),   # quán đêm: phòng gỗ lặng + dế xa ngoài hiên
     "song": ("anoisesrc=color=brown:r=44100:a=0.55", "highpass=f=70,lowpass=f=700,tremolo=f=0.35:d=0.7,tremolo=f=1.3:d=0.35"),   # sông đêm: nước vỗ mạn đò lăn tăn (nền rất nhỏ)
 }
 
 
 def tao(x, out, FF):
-    loai, dai = x.get("loai", ""), max(0.5, min(10.0, float(x.get("dai", 2))))
+    loai, dai = x.get("loai", ""), max(0.5, min(90.0, float(x.get("dai", 2))))
     if loai == "hu":
         shutil.copyfile(os.path.join(GOC, "tai-nguyen", "hu.mp3"), out); return
     ra = min(0.6, dai / 3); mo = f"afade=t=in:d=0.02,afade=t=out:st={dai - ra:.2f}:d={ra:.2f}"
@@ -44,6 +53,7 @@ def tao(x, out, FF):
         nguon = f"aevalsrc=if(lt(t\\,{so * cach:.3f})\\,{bt.replace('X', f'mod(t,{cach})').replace(',', chr(92) + ',')}\\,0):s={SR}"
     elif loai in LIEN:
         nguon, loc = LIEN[loai]
+        if not nguon.startswith(("anoisesrc", "aevalsrc")): nguon = f"aevalsrc={nguon}:s={SR}"
     else:
         sys.exit(f"Tiếng '{x['ten']}': loai '{loai}' chưa có. Dùng: hu, {', '.join(list(LOAI) + list(LIEN))}")
     subprocess.run([FF, "-v", "error", "-y", "-f", "lavfi", "-i", nguon, "-t", f"{dai:.2f}", "-af", f"{loc},{mo},loudnorm=I=-18:TP=-2",
