@@ -28,6 +28,7 @@ Anh giục gửi mà cổng chưa qua → nói thật còn thiếu bước nào,
 | 3c. Soát máy quay | `python cong-cu/soat_may.py <chương>` (luật `luat/MAY-QUAY.md`) | QUA: zoom ≤ 20 % số cảnh, giật ≤ 3, một khung ≤ 2 lần / chương; nghi khung lặp thì mở lại bằng mắt |
 | 4. Soát động tác | Liệt kê mọi hành động (cảnh, ai, làm gì), đối chiếu `luat/DONG-TAC.md` | Không còn động tác ngoài bảng |
 | 5. Soát video thật | `python cong-cu/soat_video.py <dự án>` (mỗi cảnh 2 lúc, 12 ô/tờ → `chuong-NN/soat-video/to-XX.jpg`), mở **hết mọi tờ**, ghi từng tờ đã mở + lỗi vào `soat-video/da-mo.txt` | Đã mở đủ số ô máy in ra ("TỔNG N ô") |
+| 5b. Soát giọng | `python cong-cu/soat_giong.py <dự án> chuong-0N` mọi chương (luật `luat/GIONG.md` mục 4b) | Không còn LỖI; cảnh báo đã báo anh |
 | 6. Nghe | Nghe lại mọi câu vừa đọc lại giọng, khớp chữ phụ đề | Giọng đúng chữ, đúng người nói |
 | 7. Ghi + cổng | `TIEN-DO.md`: ngày, số ô đã mở mỗi bước, lỗi tìm / đã sửa; rồi `python cong-cu/kiem_soat.py <dự án>` | Có dòng ghi cho lần gửi này **và** kiem_soat.py qua (mã 0) |
 

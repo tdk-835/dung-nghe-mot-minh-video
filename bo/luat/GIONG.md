@@ -3,7 +3,10 @@
 Giữ luật kênh: **mỗi người một giọng** (bang-giong.json, thoại là dòng `[thoại: Tên]` riêng). Người kể đọc phần kể, nhân vật đọc thoại của mình.
 
 ## 1 · Chọn giọng — thu thật, không chấm trên chữ
-- Mỗi vai: chọn 3 mã giọng ứng viên → `python cong-cu/thu_giong.py <dự án>/thu-giong "<câu khó nhất của vai, 12–15 chữ>" <mã1> <mã2> <mã3>` (**tốn credit, hỏi anh trước**) → gửi anh nghe → anh chốt → ghi `bang-giong.json`.
+- Mỗi vai thử 3 giọng: `python cong-cu/thu_giong.py <dự án>/thu-giong/<vai> "<câu khó nhất của vai>" <mã1> <mã2> <mã3> --loai ke|thoai|gia|ma --bang <dự án>/bang-giong.json` (**TỐN CREDIT, hỏi anh trước**). Đọc xong máy tự đo từng mẫu: cao độ (Hz), chữ / giây, độ to, tốc nên đặt, và cảnh báo mẫu nào gần cao độ một vai đã chốt (< 12 %). Gửi anh nghe **kèm bảng đo**.
+- Anh chốt giọng nào thì ghi vào `bang-giong.json` cả `"hz"` đo được và `"toc"` = tốc nên. Vai già / ốm thêm `"gia": true`.
+- Hai vai nói cùng một chương phải cách nhau **≥ 12 % cao độ**, hoặc khác hẳn chất giọng (khàn / trong) và anh nghe chốt không lẫn.
+- Tốc chuẩn (chữ / giây): giọng kể 2,6–3,1 · thoại 2,6–3,2 · người già, người ốm, ma 2,2–2,9.
 - Tốc người kể 0,90–1,10 (kênh: 0,92). Cảm giác chậm đến từ **ngắt nghỉ**, không phải đọc chậm. **Không bao giờ đọc to để dọa.**
 - Suốt truyện mỗi vai một mã giọng; các chương chỉ lệch tốc / cao độ ≤ ±10 %. Đổi giọng người kể giữa chừng thì phải đọc lại cả truyện.
 - Người kể kênh hiện tại: **Dg Nguyễn (trầm)** `JnYgWPGqZl8gyvnE7Mdm`, tốc 0,92, cao độ gốc ≈ 87–89 Hz.
@@ -24,7 +27,7 @@ Giọng thật mỗi người một cao độ gốc → KHÔNG ép về số Hz 
 | kết | 0 | 1,5 s | buồn, chậm; `[sad] [slowly]`, 3–5 s sau mỗi hệ quả |
 
 ## 3 · Ngắt nghỉ
-- Câu thường 0,6–1,2 s · sau câu gài manh mối 3–4,5 s · trước phát hiện / twist 2,5–4,5 s · sau twist 3–4 s · trước tiếng ma gọi 6–7,5 s · sau tiếng ma 3–3,5 s · sau câu chốt cuối ≈ 5 s.
+- Câu thường 0,6–1,2 s · sau câu gài manh mối 3–4,5 s · trước phát hiện / twist 2,5–4,5 s · sau twist 3–4 s · trước tiếng ma gọi ≥ 5 s · sau tiếng ma 3–3,5 s · sau câu chốt cuối ≈ 5 s.
 - Ghi trong `loi.md`: `[lặng N]` = im N s TRƯỚC câu sau · `# nghỉ sau: N` (đặt ngay trước câu) = im N s SAU câu đó.
 - **Tổng lặng ≤ 22 %** thời lượng chương (`xu_ly_giong.py` báo, quá thì thoát lỗi). Nghỉ ≥ 3 s phải có tiếng động hoặc hình chuyển động lấp vào (`tieng.json`).
 
@@ -33,11 +36,24 @@ Giọng thật mỗi người một cao độ gốc → KHÔNG ép về số Hz 
 - Xử lý (máy tự làm): lọc dưới 300 Hz, vang nhẹ, lệch tai trái, nhỏ hơn 2 dB.
 - Lần gọi cuối đổi hiệu ứng: dòng `# hiệu ứng: điện thoại` ngay trước câu.
 
+## 4b · Số đo giọng (máy giữ — anh duyệt 2026-12-12)
+- Tiếng ma nhỏ hơn giọng kể 2 dB, **đo SAU khi lọc**. `xu_ly_giong` tự bù (lọc dưới 300 Hz làm mất 8–10 dB; trước đây ma nhỏ hơn 7–10 dB).
+- Chuẩn độ to cả chương **tuyến tính, cùng một mức tăng**. Không dùng loudnorm một lượt cho giọng: nó tự kéo câu nhỏ lên, làm tiếng ma và câu hook thì thầm to bằng câu thường.
+- Thoại người sống nhanh hơn 3,2 chữ / giây thì máy tự kéo chậm (tối đa 15 %, giữ cao độ). Chậm hơn nữa: dòng `# chậm: 0,8` ngay trước câu (lời người già, người ốm, lời thú tội).
+- `[lặng N]` sửa trong `loi.md` là có tác dụng ngay khi chạy lại `xu_ly_giong`, không cần đọc lại giọng.
+- Lặng trước tiếng ma gọi ≥ 5 s (với trần lặng 22 % thì 6–7,5 s không vừa).
+- **Mọi chương phải gắn `# đoạn:`.** Chương không có dòng nào thì cả chương đọc một nhịp "quá khứ", nghỉ 0,9 s đều đều ("Chèo đò đêm" chương 1–8 bị lỗi này). `xu_ly_giong` giờ báo ⚠.
+- Soát: `python cong-cu/soat_giong.py <dự án> chuong-0N` (0 credit). Ma lệch 1–3,5 dB, lặng > 22 %, chạm đỉnh, `tieng.json` gắn cảnh không có, cú hù đè lời ma, `loi.md` mới hơn `giong.mp3` = **LỖI**, phải sửa. Thoại nhanh, chương thiếu `# đoạn:`, hai vai gần cao độ = cảnh báo, báo anh.
+
 ## 5 · Câu ghép tay
 Câu có tiếng thật chen lời (vd "Cộc. Rồi im. Rồi cộc." = tiếng guốc thật + giọng chỉ đọc "Một chiếc.") → ghép sẵn thành `giong/cau-NN.thay.wav` (48 kHz); máy dùng nguyên, không nắn cao độ. Viết chú thích `#` trong `loi.md`.
 
 ## 6 · Mix (khi dựng video)
 Tổng -14 LUFS · giọng kể mono giữa · nền thấp hơn giọng 28–30 dB, không im tuyệt đối · nhạc nổi 10–20 s ở 4–5 điểm cao trào, hạ gần im ở cảnh lật kết · tiếng ma / cú hù lệch tai · tiếng động đúng chất liệu, không câm giả, không đè lời kể (xem `luat/TIENG.md`).
+- `xuat.js --ghep` nén theo giọng: có lời thì tiếng động thường lùi mạnh, nhạc lùi nhẹ; cú hù không bị nén. Đo thử trên "Chèo đò đêm": giọng to hơn nền trung bình 31 dB (cũ 22).
+- Tiếng mỗi chương đệm / cắt cho bằng đúng `hinh.mp4` (cũ: tiếng đi trước hình dồn dần tới 78 ms ở chương 8).
+- `tieng.json`: số `"chuong"` là **số thư mục** (`chuong-03` → 3). Bản cũ lấy chương 1 = thư mục đầu tiên, nên dự án có `chuong-00` thì mọi tiếng động lệch lùi một chương — đã sửa.
+- Tiếng gắn vào cảnh không có thì máy **bỏ và báo ⚠** (cũ: dồn hết vào câu cuối chương).
 
 ## Trình tự mỗi chương
-`doc_giong.py` (tốn credit) → `xu_ly_giong.py` (trên máy) → dựng hình. **Chạy lại doc_giong thì phải chạy lại xu_ly_giong** (doc_giong ghi đè giong.mp3 bản thô).
+`doc_giong.py` (tốn credit) → `xu_ly_giong.py` (trên máy) → `soat_giong.py` (0 credit, phải sạch) → dựng hình. **Chạy lại doc_giong thì phải chạy lại xu_ly_giong** (doc_giong ghi đè giong.mp3 bản thô).
