@@ -36,6 +36,11 @@ GIONG = {   # vai: (mã giọng thư viện, tốc, tên) — giọng miền B�
 #   có bảng thì mọi [thoại: X] phải có X trong bảng (không phân biệt hoa thường); 2 nhân vật trùng mã giọng → dừng.
 BG = os.path.join(os.path.dirname(os.path.abspath(CHG.rstrip("/\\"))), "bang-giong.json")
 BANG = {k.strip().lower(): v for k, v in json.load(open(BG, encoding="utf-8")).items()} if os.path.exists(BG) else None
+if BANG:   # vai ma: "ma": true là cờ tiếng ma (xu_ly_giong) → mã giọng nằm ở "giong" (luat/GIONG.md mục 4)
+    for k, v in BANG.items():
+        if v.get("ma") is True:
+            if not v.get("giong"): sys.exit(f"bang-giong.json: vai ma '{k}' có \"ma\": true nhưng thiếu \"giong\": \"<mã giọng>\"")
+            v["ma"] = v["giong"]
 if BANG:
     _ma = {}
     for k, v in BANG.items():

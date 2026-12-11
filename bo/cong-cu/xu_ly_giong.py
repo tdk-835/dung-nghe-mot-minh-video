@@ -3,7 +3,7 @@
 1. Cao độ theo loại đoạn: đo cao độ gốc của người kể (trung vị cả chương), mỗi câu kể nắn về gốc + độ lệch của loại đoạn
    (hook -0,3 · luật -2 · cao trào -1,1 nửa cung …), giữ formant, tối đa ±10 %. Loại đoạn đặt trong loi.md bằng dòng "# đoạn: <loại>".
 2. Khoảng ngắt theo loại đoạn + "[lặng N]" + dòng "# nghỉ sau: N" (đặt ngay TRƯỚC câu, im N giây sau câu đó). Báo tổng lặng (≤ 22 %).
-3. Tiếng ma: vai có "ma": true trong bang-giong.json → lọc dưới 300 Hz, vang nhẹ, lệch tai trái, nhỏ hơn 2 dB.
+3. Tiếng ma: vai có "ma": true trong bang-giong.json → kiểu A "thì thầm sát tai" (hai giọng chồng + hơi thở, vang ngắn), lệch tai trái, nhỏ hơn 2 dB.
    Dòng "# hiệu ứng: điện thoại" trước câu → câu đó đi qua lọc điện thoại (lần ma gọi cuối).
    Độ to tiếng ma ĐO SAU khi lọc rồi bù cho ra ≈ 2 dB dưới giọng kể (lọc 300 Hz làm mất 8–10 dB).
 3b. Thoại người sống nói nhanh hơn 3,2 chữ/giây → tự kéo chậm (rubberband, giữ cao độ, chậm tối đa 15 %).
@@ -33,6 +33,10 @@ bo_dau = lambda s: re.sub(r"[̀-ͯ]", "", __import__("unicodedata").normalize("N
 BG = os.path.join(os.path.dirname(os.path.abspath(CHG.rstrip("/\\"))), "bang-giong.json")
 _bg = json.load(open(BG, encoding="utf-8")) if os.path.exists(BG) else {}
 MA = {k.strip().lower() for k, v in _bg.items() if v.get("ma") is True}
+# giọng ma kiểu A "thì thầm sát tai" (anh chọn 2026-12-12): hạ 1 nửa cung, chậm 0,9, kèm giọng trầm khàn -5 nửa cung + hơi thở gió, vang ngắn
+MA_A = ("aformat=channel_layouts=mono,asplit=3[mx][my][mz];[mx]rubberband=pitch=0.94:tempo=0.9[mm];"
+        "[my]rubberband=pitch=0.71:tempo=0.9,volume=0.45[ml];[mz]rubberband=pitch=0.94:tempo=0.9,highpass=f=2500,volume=0.7,adelay=30[ma];"
+        "[mm][ml][ma]amix=inputs=3:normalize=0,highpass=f=120,aecho=0.8:0.5:40|90:0.3|0.2")
 CHAT = str(next((v.get("chat", "ron") for k, v in _bg.items() if k.strip().lower() == "người kể"), "ron")).strip().lower()
 # chất "rợn" (bản 3 anh chọn): hạ giọng × 0,89, chậm 0,92, ấm dưới / bớt sáng, lớp trầm đáy, vọng ngân vào khoảng nghỉ
 RON_CAO, RON_CHAM, RON_NGAN = 0.89, 0.92, 0.6
@@ -113,7 +117,7 @@ for i, (c, m) in enumerate(zip(cau, moc)):
     thay = os.path.join(RA, f"cau-{i + 1:02d}.thay.wav"); la_ma = c["ten"] in MA
     if os.path.exists(thay): ff("-i", thay, "-af", ST, ra); note = "ghép tay"
     elif la_ma or c["hu"]:
-        loc = "highpass=f=300,lowpass=f=7000,aecho=0.8:0.6:60|140:0.25|0.15" if la_ma else "anull"
+        loc = MA_A if la_ma else "anull"
         if c["hu"]: loc += ",highpass=f=400,lowpass=f=3200,acrusher=bits=10:mix=0.25"
         if c["cham"]: loc += f",rubberband=tempo={c['cham']:.3f}"
         ff("-i", goc, "-af", f"{loc},aformat=channel_layouts=stereo,pan=stereo|c0=1.0*c0|c1=0.45*c1,aformat=sample_rates=48000", ra)

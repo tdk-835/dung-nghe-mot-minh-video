@@ -32,13 +32,13 @@ Giọng thật mỗi người một cao độ gốc → KHÔNG ép về số Hz 
 - **Tổng lặng ≤ 22 %** thời lượng chương (`xu_ly_giong.py` báo, quá thì thoát lỗi). Nghỉ ≥ 3 s phải có tiếng động hoặc hình chuyển động lấp vào (`tieng.json`).
 
 ## 4 · Tiếng ma
-- Vai ma đánh dấu `"ma": true` trong `bang-giong.json`. Câu gọi của ma **thu 1 lần**, dùng lại cho mọi lần gọi (chép `cau-NN.mp3` sang chương sau, cùng câu) — người xem quen tiếng, nghe lại là sợ.
-- Xử lý (máy tự làm): lọc dưới 300 Hz, vang nhẹ, lệch tai trái, nhỏ hơn 2 dB.
+- Vai ma đánh dấu `"ma": true` trong `bang-giong.json`, **mã giọng để ở `"giong"`** (vd `"Thắm": {"ma": true, "giong": "<mã>", "toc": 0.88}`; thiếu `"giong"` thì `doc_giong` dừng, không gửi `true` sang GenMax). Câu gọi của ma **thu 1 lần**, dùng lại cho mọi lần gọi (chép `cau-NN.mp3` sang chương sau, cùng câu) — người xem quen tiếng, nghe lại là sợ.
+- Xử lý (máy tự làm): **kiểu A "thì thầm sát tai"** (anh chọn 2026-12-12, nghe so 3 mẫu): hạ 1 nửa cung, chậm 0,9, chồng thêm giọng trầm khàn thấp 5 nửa cung (−7 dB) và lớp hơi thở gió (trên 2,5 kHz, trễ 30 ms), vang ngắn, lệch tai trái, nhỏ hơn giọng kể 2 dB.
 - Lần gọi cuối đổi hiệu ứng: dòng `# hiệu ứng: điện thoại` ngay trước câu.
 
 ## 4b · Số đo giọng (máy giữ — anh duyệt 2026-12-12)
 - **Chất giọng kể mặc định "rợn"** (anh chọn 12/2026): `xu_ly_giong` hạ giọng kể × 0,89, chậm 0,92, ấm dưới bớt sáng, lớp trầm đáy −15 dB, tiếng vọng ngân vào khoảng nghỉ, bù độ to bằng câu gốc. Tắt: `"chat": "goc"` ở vai người kể trong `bang-giong.json`. Giọng kể dài thêm khoảng 8–12 % (cảnh canh theo `moc.json` dài theo khi chạy lại `xu_ly_giong`). Câu ghép tay `cau-NN.thay.wav` không bị xử lý.
-- Tiếng ma nhỏ hơn giọng kể 2 dB, **đo SAU khi lọc**. `xu_ly_giong` tự bù (lọc dưới 300 Hz làm mất 8–10 dB; trước đây ma nhỏ hơn 7–10 dB).
+- Tiếng ma nhỏ hơn giọng kể 2 dB, **đo SAU khi lọc**. `xu_ly_giong` tự bù độ to sau khi lọc (trước đây ma nhỏ hơn 7–10 dB).
 - Chuẩn độ to cả chương **tuyến tính, cùng một mức tăng**. Không dùng loudnorm một lượt cho giọng: nó tự kéo câu nhỏ lên, làm tiếng ma và câu hook thì thầm to bằng câu thường.
 - Thoại người sống nhanh hơn 3,2 chữ / giây thì máy tự kéo chậm (tối đa 15 %, giữ cao độ). Chậm hơn nữa: dòng `# chậm: 0,8` ngay trước câu (lời người già, người ốm, lời thú tội).
 - `[lặng N]` sửa trong `loi.md` là có tác dụng ngay khi chạy lại `xu_ly_giong`, không cần đọc lại giọng.
