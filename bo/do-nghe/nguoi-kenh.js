@@ -106,7 +106,6 @@ const NV2_TAY = {
   cam:       (i, sx, K) => i === (K.camI ?? 1) ? [sx * 10, K.yVai + 80, 36] :   /* cầm 1 tay: khuỷu gập vuông sát sườn, cẳng tay nằm ngang ra trước để luôn thấy cẳng tay, không cụt / rời (anh bắt 2026-12-11) */ [sx * (K.sw + 4), K.yVai + 98, 3],
   cheo:      (i, sx, K) => { const f = K.xa ?? 1; return sx === f ? [f * (K.sw + 6), K.yHong + 4, 36] : [f * K.sw * 0.3, K.yNguc - 18, 62]; },   // chèo đò (đã chốt): tay PHẢI luôn ở trên vắt chéo ngực, tay TRÁI luôn ở dưới ngang hông bị sào che; quay hướng nào cũng không đổi tay   // chèo đò: tay PHẢI ở trên vắt chéo qua ngực, tay TRÁI ở dưới ngang hông, cả hai cùng nắm sào; sào vẽ bằng o.sao(tayTren, tayDuoi)
   tui:       (i, sx, K) => [sx * (K.sw - 4), K.yHong + 6, 4],
-  tuiMot:    (i, sx, K) => i === 1 ? [sx * (K.sw - 4), K.yHong + 6, 4] : NV2_TAY.buong(i, sx, K),   // 1 tay đút túi, 1 tay buông (người trẻ đứng chờ)
   chapSau:   (i, sx, K) => [sx * 4, K.yHong - 10, -17],   // chắp tay sau lưng (các cụ đứng nhìn): 2 cổ tay gặp nhau sau mông, khuỷu bè ra hai bên
   nang:      (i, sx, K) => i === 1 ? [sx * 6, K.yVai + 36, 62] : [sx * (K.sw + 4), K.yVai + 98, 3],   // nâng chén / đưa tay ra giữa VỪA PHẢI (khuỷu còn gập, không vươn thẳng) — cụng chén
   dua:       (i, sx, K) => i === 1 ? [sx * (K.sw + 2), K.yNguc + 38, 56] : [sx * (K.sw + 4), K.yVai + 98, 3],   // đưa đồ cho người đối diện ngang bụng (phong bì, tờ giấy)
@@ -143,13 +142,28 @@ function _songNV2(t, x, o) {
   const r = Object.assign({}, o), dg = o.dang || 'dung', hat = (((x || 0) * 0.0137 + String(o.aoMau || '').length * 0.71 + String(o.tuoi || '').length * 1.3) % 1 + 1) % 1, w = 2 * Math.PI * t;
   if (!['nam', 'namCo', 'chay', 'di', 'quyLay'].includes(dg)) r._tho = [0.009 * Math.sin(w / 3.4 + hat * 6.28), (dg === 'dung' ? 0.007 : 0.003) * Math.sin(w / 5.3 + hat * 9)];
   const chu = 3 + hat * 2.5; if ((t + hat * 7) % chu < 0.13 && dg !== 'nam' && [undefined, 'binh', 'so', 'buon', 'nghi', 'gian'].includes(o.mat)) r.mat = 'nham';
-  if (o.noi === undefined) { const th = window.DN_THOAI; if (th && th.dang && _khopVaiNV2(o, th.ai) && typeof dnMieng === 'function') r.noi = dnMieng(t) * 0.85; }
+  const nh = (u) => { const k = Math.floor(u), f = u - k, g = (n) => { const v = Math.sin(n * 127.1 + hat * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }; return g(k) + (g(k + 1) - g(k)) * f * f * (3 - 2 * f); };   // nhiễu chậm, êm (không lặp đều như sin)
+  const th = window.DN_THOAI, dangNoi = th && th.dang && _khopVaiNV2(o, th.ai);
+  if (o.noi === undefined && dangNoi && typeof dnMieng === 'function') { r.noi = dnMieng(t) * 0.85; if (th.tu != null) r._noiCu = [th.tu, th.con ?? 9, th.so || 0]; }
+  if (o.cuChi != null) r._noiCu = o.cuChi;
+  if (r._noiCu) window.DN_NOI_VI = { x: x || 0, t, tu: r._noiCu[0], con: r._noiCu[1] ?? 9 };   // chỗ người đang nói (người nghe nhìn sang)   // canh.js giao tay: o.cuChi = [giây từ lúc bắt đầu nói, giây còn lại, số câu] để có cử chỉ khi nói mà không cần DN_THOAI
+  const yen = ['dung', 'ngoiGhe', 'ngoiBet', 'ngoiXom'].includes(dg);
+  if (yen) { r._tayLac = [1.4 * Math.sin(w / 4.1 + hat * 5) + 4 * nh(t / 5.5 + 3), 1.2 * Math.sin(w / 3.3 + hat * 7) + 2 * nh(t / 6.5 + 7), 2 * Math.sin(w / 5.7 + hat * 3) + 7 * nh(t / 5 + 11), hat];   // tay đung theo nhịp thở + thỉnh thoảng đổi thế chậm
+    if (r._tho && dg === 'dung') r._tho = [r._tho[0], r._tho[1] + 0.014 * nh(t / 7 + 5)]; }   // đứng lâu: dồn trọng tâm sang chân này / chân kia, chậm
+  const ma = o.daMau || o.ma;   // ma không gật gù
+  if (yen && !ma && r._noiCu) { const c = r._noiCu, v = (u) => Math.max(0, Math.min(1, u)), e = (u) => u * u * (3 - 2 * u), g = e(v(c[0] / 0.4)) * e(v((c[1] ?? 9) / 0.4));   // ĐANG NÓI: gật nhẹ theo nhịp câu + nghiêng đầu chậm
+    r.cuiDau = (o.cuiDau || 0) + g * (0.05 * Math.max(0, Math.sin(2 * Math.PI * c[0] / 0.9)) + 0.03 * nh(t / 1.6)); r.nghieng = (o.nghieng || 0) + g * 0.05 * nh(t / 2.3 + 2); }
+  else if (yen && !ma && th && th.dang && !dangNoi) { const u = (t + hat * 5) % 3.2, gat = u < 0.6 ? Math.sin(Math.PI * u / 0.6) : 0;   // NGƯỜI NGHE: gật nhẹ chậm (~3 giây một lần), nghiêng đầu chú ý
+    r.cuiDau = (o.cuiDau || 0) + 0.045 * gat; r.nghieng = (o.nghieng || 0) + 0.035 * nh(t / 3 + 4); }
+  { const v = window.DN_NOI_VI; if (yen && !ma && !r._noiCu && v && Math.abs(v.t - t) < 0.25 && Math.abs(v.x - (x || 0)) > 40 && o.nhin == null) {   // NGƯỜI NGHE NHÌN SANG NGƯỜI NÓI: mắt liếc + đầu hơi nghiêng về phía đó, vào/ra êm
+    const e = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, k = e(v.tu / 0.5) * e(v.con / 0.5), d = Math.sign(v.x - (x || 0)) * (o.flip ? -1 : 1);
+    r.nhin = [d * 0.95 * k, 0]; r.nghieng = (r.nghieng ?? o.nghieng ?? 0) + d * 0.05 * k; } }   // canh.js giao tay: o.cuChi = [giây từ lúc bắt đầu nói, giây còn lại] để vẫy tay khi nói mà không cần DN_THOAI
   return r;
 }
 // đổi tay mượt: o.tayTu = dáng tay cũ, o.tayK 0..1 (0 = còn dáng cũ, 1 = đã sang o.tay) — dùng dnTay() trong kenh.js
-function _tayNghi(o) {   // dáng tay khi ĐỨNG YÊN không giao tay: cụ chắp sau lưng, trai trẻ mặc đồ thường 1 tay đút túi, còn lại buông. Đặt o.tay: 'buong' để tắt
+function _tayNghi(o) {   // dáng tay khi ĐỨNG YÊN không giao tay: cụ chắp sau lưng, còn lại buông (lệch nhẹ từng vai). Đặt o.tay: 'buong' để tắt
   if (o.tay || o.vat || o.vatTrai) return o.tay || 'buong'; if (o.tuoi === 'gia') return 'chapSau';
-  return o.gioi !== 'nu' && (o.tuoi === 'tre' || o.tuoi === 'thieu') && ['thun', 'somi', 'khoac', 'ngu', 'dongPhuc', 'vest', 'quanPhuc'].includes(o.ao || 'thun') ? 'tuiMot' : 'buong'; }
+  return 'buong'; }   // tay đút túi đã thử: bàn tay khuất trông như cụt tay (anh chê) → bỏ
 function _tayNV2(kieu, o, i, sx, K) { const f = (kk) => (NV2_TAY[kk] || NV2_TAY.buong)(i, sx, K), a = f(kieu), tu = o.tayTu, k = o.tayK;
   if (!tu || k == null || k >= 1 || tu === kieu || NV2_TAY_NEO.includes(tu) || NV2_TAY_NEO.includes(kieu) || kieu === 'layDong' || kieu === 'chay') return a;
   const b = f(tu), e = Math.max(0, k) * Math.max(0, k) * (3 - 2 * Math.max(0, k)); return b.map((v, j) => v + (a[j] - v) * e); }
@@ -294,7 +308,10 @@ function nguoi(t, x, y, s, o = {}) {
   // --- tay ---
   if (dang === 'dung' && !o.tay && o.tayTu == null && dK0 >= 1) { const tn = _tayNghi(o); if (tn !== 'buong') o = Object.assign({}, o, { tay: tn }); }   // đứng yên: dáng tay nghỉ theo tuổi (xem _tayNghi)
   if (dang === 'di' && (!o.tay || o.tay === 'buong' || o.tay === 'diTay') && o.tayTu == null) o = Object.assign({}, o, diK >= 1 ? { tay: 'diTay' } : { tay: 'diTay', tayTu: _tayNghi(o), tayK: diK });   // đi: tay buông tự đung đưa, to dần theo bước
-  const kieu = layDong ? 'layDong' : dang === 'chay' && !['cheMat', 'cheMieng', 'om'].includes(o.tay) ? 'chay' : (D.tay === 'chapVai' ? D.tay : nam ? 'buong' : o.tay || D.tay || 'buong'), K = { sw, hw, hy, yVai, yNguc, yEo, yHong: hy, yMieng: yCo - 30 * T.dau * kd + 17 * T.dau * kd, yMat: yCo - 30 * T.dau * kd, ph, buong: (() => { const n = (o.net || 0) * 3 + Math.round(((o.mt || {}).rong || 1) * 17) + Math.round(((o.mt || {}).matTo || 1) * 7), a = (n % 5) - 1.5, z = 1 + (n % 4) * 2;   // tay buông riêng từng vai
+  const kieu = layDong ? 'layDong' : dang === 'chay' && !['cheMat', 'cheMieng', 'om'].includes(o.tay) ? 'chay' : (D.tay === 'chapVai' ? D.tay : nam ? 'buong' : o.tay || D.tay || 'buong'), K = { sw, hw, hy, yVai, yNguc, yEo, yHong: hy, yMieng: yCo - 30 * T.dau * kd + 17 * T.dau * kd, yMat: yCo - 30 * T.dau * kd, ph, lac: o._tayLac, noiG: (() => { const c = o._noiCu; if (!c || !['dung', 'ngoiGhe', 'ngoiBet', 'ngoiXom'].includes(dang) || dK0 < 1) return 0; const v = (u) => Math.max(0, Math.min(1, u)), e = (u) => u * u * (3 - 2 * u);   // CỬ CHỈ KHI NÓI: 1 tay đưa ra trước ngực, nhấn nhịp theo câu, hạ dần khi hết câu
+    return e(v(c[0] / 0.45)) * e(v(c[1] / 0.45)) * (0.8 + 0.2 * Math.sin(2 * Math.PI * c[0] / 1.15)); })(),
+    noiKieu: (() => { const c = o._noiCu; if (!c) return [0, 0, 0]; const L = 2.4, u = c[0] / L, k = Math.floor(u), f = u - k, n = (c[2] || 0) * 3 + Math.round((o.mt || {}).rong * 7 || 0);   // đổi kiểu cử chỉ mỗi ~2,4 giây, câu khác bắt đầu bằng kiểu khác
+      const b = Math.max(0, Math.min(1, (f - 0.78) / 0.22)); return [(((n + k) % 4) + 4) % 4, (((n + k + 1) % 4) + 4) % 4, b * b * (3 - 2 * b)]; })(), buong: (() => { const n = (o.net || 0) * 3 + Math.round(((o.mt || {}).rong || 1) * 17) + Math.round(((o.mt || {}).matTo || 1) * 7), a = (n % 5) - 1.5, z = 1 + (n % 4) * 2;   // tay buông riêng từng vai
     return o.tuoi === 'gia' ? [-2, -3, 8 + z * 0.5] : o.tuoi === 'be' ? [1, 0, 2] : [a, (n % 3) - 1, z]; })() };
   if (kieu === 'cheo') K.xa = o.flip ? -1 : 1;
   K.camI = kieu === 'cam' && !o.vatTrai && !lung && Math.abs(sn) > 0.8 && sau(rot([-(sw - 5), yVai + 6, 0])) > sau(rot([sw - 5, yVai + 6, 0])) ? 0 : 1;   // cầm 1 tay: nhìn nghiêng / 3/4 thì tay cầm là tay GẦN máy, thấy đủ vai-khuỷu-bàn tay (anh bắt 2026-12-11: tay xa mọc ra từ ngực)   // chèo: phía tay TRÁI (tay dưới). Lật hướng (flip là soi gương) thì đổi chỉ số tay để vẫn là tay PHẢI ở trên
@@ -306,21 +323,28 @@ function nguoi(t, x, y, s, o = {}) {
       : (() => { const dich = (kk) => { const v = (NV2_TAY[kk] || NV2_TAY.buong)(i, sx, K); return NV2_TAY_NEO.includes(kk) ? v : rot(v); };
           const tu = o.tayTu, kk = o.tayK; if (!tu || kk == null || kk >= 1 || tu === kieu || kieu === 'chay') return NV2_TAY_NEO.includes(kieu) ? d3 : rot(d3);
           const a = dich(tu), b = dich(kieu), u = Math.max(0, kk), e = u * u * u * (u * (6 * u - 15) + 10); return a.map((v, j) => v + (b[j] - v) * e); })();
+    const nghi = ['buong', 'chapSau', 'dauGoi', 'diTay'].includes(kc) && !layDong;   // tay đang nghỉ: được đung nhẹ + vẫy khi nói; dáng đã chốt (chắp, cầm, chèo, lạy…) giữ nguyên
+    if (nghi && K.lac && kc !== 'diTay') { const q = i ? 1 : -0.8, f = kc === 'chapSau' || kc === 'dauGoi' ? 0.4 : 1; D3[0] += K.lac[0] * q * f; D3[1] += K.lac[1] * f; D3[2] += K.lac[2] * (i ? 1 : -0.7) * f; }
+    const noiI = o.vat ? 0 : o.vatTrai ? 1 : sau(rot([-(sw - 5), yVai + 6, 0])) > sau(rot([sw - 5, yVai + 6, 0])) ? 1 : 0;   // tay nói = tay GẦN máy (thấy rõ, không vắt ngang bụng)
+    let cuc = false;   // tay này đang làm cử chỉ nói (đã đưa ra trước)
+    if (nghi && kc !== 'diTay' && K.noiG > 0) {   // CỬ CHỈ KHI NÓI — 4 kiểu xoay vòng: 0 ngửa 1 tay ra trước · 1 xòe 2 tay · 2 đặt tay lên ngực · 3 mở tay sang bên; tay cầm đồ không cử chỉ
+      const gan = i === noiI, cam = (i === 1 && o.vat) || (i === 0 && o.vatTrai), dich = (kk) => cam ? null : kk === 0 ? (gan ? [sx * (sw + 4), yNguc + (sit ? 26 : 30), sit ? 38 : 34] : null) : kk === 1 ? [sx * (sw + 2), yNguc + (sit ? 28 : 34), sit ? 34 : 30] : kk === 2 ? (gan ? [sx * 3, yNguc + 8, 22] : null) : (gan ? [sx * (sw + 22), yNguc + (sit ? 26 : 34), 18] : null);
+      const R0 = D3.slice(), A = dich(K.noiKieu[0]), B = dich(K.noiKieu[1]), pA = A ? rot(A) : R0, pB = B ? rot(B) : R0; cuc = K.noiG * ((A ? 1 : 0) * (1 - K.noiKieu[2]) + (B ? 1 : 0) * K.noiKieu[2]) > 0.35;
+      for (let j = 0; j < 3; j++) D3[j] = R0[j] + ((pA[j] + (pB[j] - pA[j]) * K.noiKieu[2]) - R0[j]) * K.noiG; }   // tay ngửa trước bụng, gần người — ra dáng giảng giải, không chỉ trỏ   // tay nói: khuỷu sát sườn, cẳng tay ngửa đưa ngang ra ngoài — thấy đủ chiều dài 2 đoạn tay, không chĩa vào máy (anh bắt: tay dài tay ngắn)
     const tayUp = D3[1] > -24;   // bàn tay úp sàn
     // hướng khuỷu (khung thân): bình thường chúc xuống + hơi ra ngoài + ra sau; chạy: ra sau; tay úp sàn: bè ra hai bên
-    const Sb = [sx * (sw - 5), yVai + 6, 0], vP = kc === 'chapSau' ? [sx * 1.15, 0.55, -0.85] :   /* chắp sau lưng: khuỷu bè ra ngoài + ra sau → chính diện vẫn thấy bắp tay hai bên */ (camHuong || kc === 'chapTran') ? [sx * 1.5, 0.55, -0.35] : chap ? [sx * 0.85, 0.75, -0.15] :   /* cầm hương / nâng tay vái: khuỷu mở sang hai bên, không vắt chéo ngực */ kieu === 'chay' ? [sx * 0.25, 0.35, -1] : kc === 'cam' && i === K.camI ? [sx * 0.35, 1, 0.05] :   /* cầm 1 tay: khuỷu buông thẳng cạnh sườn */ kieu === 'omGoi' ? [sx * 1.6, 0.1, 0.25] : tayUp ? [sx, 0.35, -0.25] : [sx * 0.55, 1, -0.45];
+    const Sb = [sx * (sw - 5), yVai + 6, 0], vP = kc === 'chapSau' && !cuc ? [sx * 1.15, 0.55, -0.85] :   /* chắp sau lưng: khuỷu bè ra ngoài + ra sau → chính diện vẫn thấy bắp tay hai bên */ (camHuong || kc === 'chapTran') ? [sx * 1.5, 0.55, -0.35] : chap ? [sx * 0.85, 0.75, -0.15] :   /* cầm hương / nâng tay vái: khuỷu mở sang hai bên, không vắt chéo ngực */ kieu === 'chay' ? [sx * 0.25, 0.35, -1] : kc === 'cam' && i === K.camI ? [sx * 0.35, 1, 0.05] :   /* cầm 1 tay: khuỷu buông thẳng cạnh sườn */ kieu === 'omGoi' ? [sx * 1.6, 0.1, 0.25] : tayUp ? [sx, 0.35, -0.25] : [sx * 0.55, 1, -0.45];
     if ((camHuong || kc === 'chapTran') && !lung && Math.abs(c) > 0.2) D3[0] -= 0.55 * D3[2] * sn / c;   // 3/4: dời đôi tay về giữa người trên màn hình -> tay gần không vắt ngang ngực
     const P3 = kieu === 'layDong' && D.layK > 0.5 ? [sx * (hw * 0.62 + 18), -7, S3[2] - 26].map((v, j) => v - S3[j]) : rot(Sb.map((v, j) => v + vP[j] * 40)).map((v, j) => v - S3[j]);   // lạy: khuỷu hạ xuống sàn cạnh gối
     const [K3, W3] = _ik3(S3, D3, 52, 47, P3), S = pj(S3), khuyu = pj(K3), cot = pj(W3); coTay.push(cot); { const dx = cot[0] - khuyu[0], dy = cot[1] - khuyu[1], l = Math.hypot(dx, dy) || 1; longTay.push([cot[0] + dx / l * 8, cot[1] + dy / l * 8]); }   // giữa lòng bàn tay: sào chèo đi qua đây
     const dz = kieu === 'layDong' && D.layK > 0.5 ? (lung ? -30 : 8) + sau(S3) * 0.01 : (sau(S3) + sau(D3)) / 2 + (D3[2] > 14 && !(sau(S3) < -6 && D3[1] > hy - 30) ? (lung ? -24 : 24) : 0), xa = sau(S3) < -6,   /* tay XA với xuống thấp (nhặt đồ, tì đùi): nằm sau chân gần, không đè lên chân */ ma = xa ? _toi2(ao, 0.8) : ao, md = xa ? _toi2(da, 0.82) : da;
     if (lung && c < -0.6 && kieu === 'omGoi') ve.push([50, () => _to2(_chi2([S, khuyu], [10, 8.6]), ma, L, { sau: 4 })]);   // ôm gối nhìn từ sau: thấy bắp tay + khuỷu ôm hai bên lưng
     const xaCheo = kieu === 'cheo' && o.flip && !lung && sx === K.xa;   // chèo quay ngược: tay trái là tay xa → cả cánh tay nằm sau thân, chỉ bàn tay ló ra ở hông
-    ve.push([kc === 'chapSau' ? (lung ? 60 : Math.min(dz, -2)) : xaCheo ? -50 : lung ? (sau(S3) > 6 && D3[2] < 14 ? dz : dz - 20) : ['cheMat', 'cheMieng'].includes(kieu) ? dz : Math.min(dz, 11), () => {   // tay không đè lên mặt, trừ khi che mặt/miệng
+    ve.push([kc === 'chapSau' && !cuc ? (lung ? 60 : Math.min(dz, -2)) : xaCheo ? -50 : lung ? (sau(S3) > 6 && D3[2] < 14 ? dz : dz - 20) : ['cheMat', 'cheMieng'].includes(kieu) ? dz : Math.min(dz, 11), () => {   // tay không đè lên mặt, trừ khi che mặt/miệng
       if (xaCheo) return;   // chèo quay ngược: không vẽ ống tay xa (nét thừa anh khoanh), chỉ vẽ bàn tay ở hông
       if (ao2.tayNgan || o.tayNgan) { const giua = [(S[0] + khuyu[0]) / 2, (S[1] + khuyu[1]) / 2]; _to2(_chi2([S, khuyu, cot], [7.5, 6.2, 4.8]), md, L, { sau: 3 }); _to2(_chi2([S, giua], [10.5, 9]), ma, L, { sau: 4 }); }
       else _to2(_chi2([S, khuyu, cot], [10, 8.2, ao2.tayRong ? 9.5 : 6.6]), ma, L, { sau: 4 });
-      if (kc === 'tuiMot' && i === 1) { _net(1.2); ctx.beginPath(); ctx.moveTo(cot[0] - 5, cot[1] - 2); ctx.lineTo(cot[0] + 5, cot[1] + 1); ctx.stroke(); }   // đút túi: bàn tay khuất trong túi, chỉ thấy miệng túi
-      else if (!chap && !xaCheo) banTay(cot, tayUp ? [cot[0] - sn * 12, cot[1] - (1 - Math.abs(sn)) * 7] : khuyu, md, L, kc === 'cheMieng' && i === 0 ? [sx * c - sn, 0] : [-sx * c + sn, 0], tayUp ? 0.75 + 0.25 * Math.abs(sn) : 1);   // úp sàn: ngón hướng trước
+      if (!chap && !xaCheo) banTay(cot, tayUp ? [cot[0] - sn * 12, cot[1] - (1 - Math.abs(sn)) * 7] : khuyu, md, L, kc === 'cheMieng' && i === 0 ? [sx * c - sn, 0] : [-sx * c + sn, 0], tayUp ? 0.75 + 0.25 * Math.abs(sn) : 1);   // úp sàn: ngón hướng trước
       const tayDat = kieu === 'lay' || kieu === 'chongTay' || kieu === 'layDong';   // tay úp/chống sàn: không cầm đồ
       if (i === (kc === 'xach' || kc === 'nhat' ? 0 : kc === 'cam' ? K.camI : 1) && o.vat && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) { if (kc === 'cam') { const g = longTay[i]; o.vat(g[0], g[1] - 4); } else o.vat(cot[0], cot[1] + 8); _nguoiNgonCai(cot, md); }   // cầm 1 tay: đồ nằm trong lòng bàn tay, không treo dưới tay
       if (i === 0 && o.vatTrai && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) { o.vatTrai(cot[0], cot[1] + 8); _nguoiNgonCai(cot, md); }
@@ -546,11 +570,14 @@ function _matNV2(t, o, m) {
   if (trung || gia) { _net(gia ? 1.1 : 0.8, 'rgba(50,30,30,0.5)'); if (!ngh) { ctx.beginPath(); ctx.moveTo(dx - 6, 10); ctx.quadraticCurveTo(dx - 9, 15, dx - 7.5, 19); ctx.moveTo(dx + 8, 10); ctx.quadraticCurveTo(dx + 11, 15, dx + 9.5, 19); ctx.stroke(); }
     if (gia) { ctx.beginPath(); ctx.moveTo(dx - 9, -15); ctx.quadraticCurveTo(dx, -17, dx + 9, -15); ctx.moveTo(dx - 6, -18.5); ctx.quadraticCurveTo(dx, -20, dx + 6, -18.5); ctx.stroke(); } }
   const noi = Math.max(o.noi || 0, bc === 'kinhHai' ? 0.9 : bc === 'so' ? 0.3 : 0), my = be ? 15 : 16.5, mx = ngh ? 17 : dx * 1.2, mw = (ngh ? 3 : nu ? 5.6 : be ? 4.5 : 6.5) + (ngh ? 0 : V[5] * 0.6 + (F.mieng || 0)), my2 = my + Math.max(0, (F.mui || 0) * 0.35);
-  if (noi > 0.1) {   // miệng mở (anh chê há to đen ngòm, 2026-12-11): nói = hé vừa phải, môi trên phẳng, môi dưới cong; chỉ kinh hãi mới há rộng hơn
-    const kh = bc === 'kinhHai', h = 0.6 + (kh ? 2.6 : 1.5) * Math.min(1, noi), w = mw * (kh ? 0.4 : 0.48), mo = new Path2D();
-    mo.ellipse(mx, my + h * 0.5, w, h, 0, 0, 7);   // miệng tròn nhỏ (chữ o): không cong kiểu cười, không đen ngòm, không răng
+  if (noi > 0.06) {   // miệng mở (anh chê há to đen ngòm, 2026-12-11): nói = hé vừa phải, môi trên phẳng, môi dưới cong; chỉ kinh hãi mới há rộng hơn
+    const kh = bc === 'kinhHai', mo = new Path2D(); let h, w;
+    if (kh) { h = 0.6 + 2.6 * Math.min(1, noi); w = mw * 0.4; mo.ellipse(mx, my + h * 0.5, w, h, 0, 0, 7); }
+    else { const tt = (typeof t === 'number' ? t : 0) * 5.2, k = Math.floor(tt), f = tt - k, hs = (n) => { const v = Math.sin(n * 91.7 + mw * 13.1) * 43758.5453; return v - Math.floor(v); }, ss = f * f * (3 - 2 * f), rong = hs(k) + (hs(k + 1) - hs(k)) * ss;   // MIỆNG NÓI: mỗi tiếng một hình (a rộng · o tròn · e dẹt · m gần khép), chuyển êm giữa các tiếng
+      const mo0 = Math.min(1, noi) * (0.55 + 0.45 * (hs(k + 7) + (hs(k + 8) - hs(k + 7)) * ss)); w = mw * (0.36 + 0.34 * rong) * (ngh ? 0.8 : 1); h = 0.4 + 3 * mo0 * (1.15 - 0.4 * rong);
+      mo.moveTo(mx - w, my); mo.quadraticCurveTo(mx, my - h * 0.28, mx + w, my); mo.quadraticCurveTo(mx + w * 0.55, my + h * 1.5, mx, my + h * 1.55); mo.quadraticCurveTo(mx - w * 0.55, my + h * 1.5, mx - w, my); mo.closePath(); }   // môi trên phẳng, môi dưới tròn — không há đen ngòm   // miệng tròn nhỏ (chữ o): không cong kiểu cười, không đen ngòm, không răng
     ctx.fillStyle = '#5a2c2c'; ctx.fill(mo); _net(1.1); ctx.stroke(mo);
-    if (h > 1.8) { ctx.save(); ctx.clip(mo); ctx.fillStyle = 'rgba(160,84,84,0.75)'; ctx.beginPath(); ctx.ellipse(mx, my + h * 1.3, w * 0.7, h * 0.45, 0, 0, 7); ctx.fill(); ctx.restore(); } }
+    if (h > 1.6) { ctx.save(); ctx.clip(mo); ctx.fillStyle = 'rgba(160,84,84,0.75)'; ctx.beginPath(); ctx.ellipse(mx, my + h * (kh ? 1.3 : 1.45), w * 0.7, h * 0.45, 0, 0, 7); ctx.fill(); ctx.restore(); } }
   else { _net(1.3); ctx.beginPath(); const cong = { cuoi: -1.8, buon: 1.6, gian: 1, nghi: 0.6 }[bc] ?? 0; ctx.moveTo(mx - mw, my + cong * 0.5); ctx.quadraticCurveTo(mx, my - cong, mx + mw, my + cong * 0.5 - (bc === 'nghi' ? 1.2 : 0)); ctx.stroke();
     if (F.miengKieu === 'day' && !ngh) { _net(1, 'rgba(40,20,20,0.6)'); ctx.beginPath(); ctx.moveTo(mx - mw * 0.45, my + 3.2); ctx.quadraticCurveTo(mx, my + 5, mx + mw * 0.45, my + 3.2); ctx.stroke(); }   // môi dưới
     if ((nu || F.moi) && !ngh) { ctx.fillStyle = `rgba(150,80,80,${nu ? 0.35 + 0.2 * (F.moi || 0) : 0.18 * F.moi})`; ctx.beginPath(); ctx.ellipse(mx, my + 2, mw * 0.6, 1.4 + 0.6 * (F.moi || 0), 0, 0, 7); ctx.fill(); } }

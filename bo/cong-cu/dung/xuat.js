@@ -51,10 +51,10 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
     const duAn = path.dirname(DIR), M = mocCua(DIR), { br, pg, loi } = await mo(duAn, path.join(DIR, 'canh.js'));
     { const raw = execFileSync(FF, ['-v', 'error', '-i', M.g, '-ac', '1', '-ar', '6000', '-f', 's16le', '-'], { maxBuffer: 1 << 28 }), n = raw.length >> 1, am = [];   // độ to giọng theo khung → nhép môi
       for (let f = 0; f * 200 < n; f++) { let s2 = 0, c = 0; for (let q = f * 200; q < Math.min(n, f * 200 + 200); q++) { const v = raw.readInt16LE(q * 2) / 32768; s2 += v * v; c++; } am.push(Math.min(1, Math.sqrt(s2 / Math.max(1, c)) * 9)); }
-      const mx = Math.max(0.05, ...am); await pg.evaluate((a) => { window.DN_AM = a; }, am.map(v => v / mx > 0.18 ? 1 : 0)); }
+      const mx = Math.max(0.05, ...am); await pg.evaluate((a) => { window.DN_AM = a; }, am.map(v => Math.min(1, Math.max(0, (v / mx - 0.1) / 0.55)) ** 0.75)); }
     const so = await pg.evaluate(() => (window.CANH || []).length); if (so !== M.moc.length) console.log(`⚠ canh.js có ${so} cảnh, giọng có ${M.moc.length} câu — cảnh thiếu sẽ đen`);
     const khung = (i, t, u) => { const m = M.moc[i], p = t >= m.bat_dau - M.bd[i] - 0.1 ? { text: m.text, ai: m.ai === 'người kể' ? '' : (m.ten || m.ai), thoai: m.ai !== 'người kể' } : null;
-      const th = m.ai !== 'người kể' && t >= m.bat_dau - M.bd[i] && t <= m.ket_thuc - M.bd[i] ? { ai: m.ai, dang: true } : null;   // câu thoại đang phát → nhân vật đúng vai nhép miệng
+      const th = m.ai !== 'người kể' && t >= m.bat_dau - M.bd[i] && t <= m.ket_thuc - M.bd[i] ? { ai: m.ai, dang: true, tu: t - (m.bat_dau - M.bd[i]), con: m.ket_thuc - M.bd[i] - t, so: i } : null;   // câu thoại đang phát → nhân vật đúng vai nhép miệng
       return pg.evaluate(([i, t, u, p, mm, tg, th]) => { window.DN_TG = tg; window.DN_THOAI = th; const c = (window.CANH || [])[i]; if (c) c._m = mm; return window.veKhung(i, t, u, p); }, [i, t, u, p, { loiTu: m.bat_dau - M.bd[i], dai: M.kt[i] - M.bd[i], lang: m.lang_truoc || 0 }, M.bd[i] + t, th]); };
     if (CHE === '--xem') {
       const tam = path.join(DIR, '_xem'); fs.rmSync(tam, { recursive: true, force: true }); fs.mkdirSync(tam);

@@ -107,7 +107,7 @@ function dnKet(t, u) {
 
 // nhép môi theo giọng (bộ dựng nạp DN_AM, DN_TG): nguoi(t, …, vai(MA, { noi: dnMieng(t) }))
 function dnMieng(t) {   // độ mở miệng 0..1 theo giọng đọc ở thời điểm hiện tại (bộ dựng nạp DN_AM, DN_TG)
-  const A = window.DN_AM, tg = window.DN_TG; if (!A || tg == null) return 0; const f = Math.floor(tg * 30); return ((A[f - 1] || 0) + 2 * (A[f] || 0) + (A[f + 1] || 0)) / 4;   // làm mượt 3 khung, miệng không giật
+  const A = window.DN_AM, tg = window.DN_TG; if (!A || tg == null) return 0; const f = Math.floor(tg * 30); return ((A[f - 2] || 0) + 2 * (A[f - 1] || 0) + 3 * (A[f] || 0) + 2 * (A[f + 1] || 0) + (A[f + 2] || 0)) / 9;   // làm mượt 5 khung: miệng mở khép êm theo độ to giọng (không bật tắt)
 }
 
 // ---- CỬ ĐỘNG TRONG CẢNH (dùng trong canh.js) ----
