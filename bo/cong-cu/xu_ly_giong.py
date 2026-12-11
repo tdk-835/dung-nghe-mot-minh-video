@@ -3,7 +3,7 @@
 1. Cao độ theo loại đoạn: đo cao độ gốc của người kể (trung vị cả chương), mỗi câu kể nắn về gốc + độ lệch của loại đoạn
    (hook -0,3 · luật -2 · cao trào -1,1 nửa cung …), giữ formant, tối đa ±10 %. Loại đoạn đặt trong loi.md bằng dòng "# đoạn: <loại>".
 2. Khoảng ngắt theo loại đoạn + "[lặng N]" + dòng "# nghỉ sau: N" (đặt ngay TRƯỚC câu, im N giây sau câu đó). Báo tổng lặng (≤ 22 %).
-3. Tiếng ma: vai có "ma": true trong bang-giong.json → kiểu A "thì thầm sát tai" (hai giọng chồng + hơi thở, vang ngắn), lệch tai trái, nhỏ hơn 2 dB.
+3. Tiếng ma: vai có "ma": true trong bang-giong.json → kiểu giọng ma A / B / C theo "kieu_ma" của vai (mặc định A), lệch tai trái, nhỏ hơn 2 dB.
    Dòng "# hiệu ứng: điện thoại" trước câu → câu đó đi qua lọc điện thoại (lần ma gọi cuối).
    Độ to tiếng ma ĐO SAU khi lọc rồi bù cho ra ≈ 2 dB dưới giọng kể (lọc 300 Hz làm mất 8–10 dB).
 3b. Thoại người sống nói nhanh hơn 3,2 chữ/giây → tự kéo chậm (rubberband, giữ cao độ, chậm tối đa 15 %).
@@ -37,6 +37,18 @@ MA = {k.strip().lower() for k, v in _bg.items() if v.get("ma") is True}
 MA_A = ("aformat=channel_layouts=mono,asplit=3[mx][my][mz];[mx]rubberband=pitch=0.94:tempo=0.9[mm];"
         "[my]rubberband=pitch=0.71:tempo=0.9,volume=0.45[ml];[mz]rubberband=pitch=0.94:tempo=0.9,highpass=f=2500,volume=0.7,adelay=30[ma];"
         "[mm][ml][ma]amix=inputs=3:normalize=0,highpass=f=120,aecho=0.8:0.5:40|90:0.3|0.2")
+# 3 kiểu giọng ma (luat/GIONG.md mục 4) — chọn theo vai trong bang-giong.json: "kieu_ma": "A" | "B" | "C" (bỏ trống = A)
+MA_KIEU = {
+    "A": MA_A,   # thì thầm sát tai: ma ở ngay sau gáy
+    "B": ("aformat=channel_layouts=mono,rubberband=pitch=0.89:tempo=0.88,lowpass=f=2200,flanger=delay=3:depth=4:speed=0.3,"
+          "apad=pad_dur=1.2,aecho=0.8:0.8:250|520|900:0.45|0.3|0.2"),   # dưới nước: đục, vọng dài, gọi từ lòng sông
+    "C": ("aformat=channel_layouts=mono,rubberband=pitch=0.92:tempo=0.9,adelay=1200,apad=pad_dur=1,asplit[mp][mq];"
+          "[mq]areverse,aecho=0.8:0.9:300|600|900:0.5|0.35|0.2,areverse,volume=0.7[mr];"
+          "[mp]chorus=0.6:0.9:50|60:0.4|0.32:0.25|0.4:2|2.3[mc];[mc][mr]amix=inputs=2:normalize=0,highpass=f=150"),   # vọng ngược: tiếng vọng tới trước chữ, giọng bóng đôi
+}
+KIEU_MA = {k.strip().lower(): str(v.get("kieu_ma", "A")).strip().upper() for k, v in _bg.items() if v.get("ma") is True}
+for _k, _v in KIEU_MA.items():
+    if _v not in MA_KIEU: sys.exit(f"bang-giong.json: vai ma '{_k}' có \"kieu_ma\": \"{_v}\" — chỉ được A, B hoặc C")
 CHAT = str(next((v.get("chat", "ron") for k, v in _bg.items() if k.strip().lower() == "người kể"), "ron")).strip().lower()
 # chất "rợn" (bản 3 anh chọn): hạ giọng × 0,89, chậm 0,92, ấm dưới / bớt sáng, lớp trầm đáy, vọng ngân vào khoảng nghỉ
 RON_CAO, RON_CHAM, RON_NGAN = 0.89, 0.92, 0.6
@@ -117,7 +129,7 @@ for i, (c, m) in enumerate(zip(cau, moc)):
     thay = os.path.join(RA, f"cau-{i + 1:02d}.thay.wav"); la_ma = c["ten"] in MA
     if os.path.exists(thay): ff("-i", thay, "-af", ST, ra); note = "ghép tay"
     elif la_ma or c["hu"]:
-        loc = MA_A if la_ma else "anull"
+        loc = MA_KIEU[KIEU_MA[c["ten"]]] if la_ma else "anull"
         if c["hu"]: loc += ",highpass=f=400,lowpass=f=3200,acrusher=bits=10:mix=0.25"
         if c["cham"]: loc += f",rubberband=tempo={c['cham']:.3f}"
         ff("-i", goc, "-af", f"{loc},aformat=channel_layouts=stereo,pan=stereo|c0=1.0*c0|c1=0.45*c1,aformat=sample_rates=48000", ra)

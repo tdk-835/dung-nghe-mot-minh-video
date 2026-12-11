@@ -33,7 +33,11 @@ Giọng thật mỗi người một cao độ gốc → KHÔNG ép về số Hz 
 
 ## 4 · Tiếng ma
 - Vai ma đánh dấu `"ma": true` trong `bang-giong.json`, **mã giọng để ở `"giong"`** (vd `"Thắm": {"ma": true, "giong": "<mã>", "toc": 0.88}`; thiếu `"giong"` thì `doc_giong` dừng, không gửi `true` sang GenMax). Câu gọi của ma **thu 1 lần**, dùng lại cho mọi lần gọi (chép `cau-NN.mp3` sang chương sau, cùng câu) — người xem quen tiếng, nghe lại là sợ.
-- Xử lý (máy tự làm): **kiểu A "thì thầm sát tai"** (anh chọn 2026-12-12, nghe so 3 mẫu): hạ 1 nửa cung, chậm 0,9, chồng thêm giọng trầm khàn thấp 5 nửa cung (−7 dB) và lớp hơi thở gió (trên 2,5 kHz, trễ 30 ms), vang ngắn, lệch tai trái, nhỏ hơn giọng kể 2 dB.
+- Xử lý (máy tự làm): **chọn 1 trong 3 kiểu giọng ma** cho từng vai ma trong `bang-giong.json`: `"kieu_ma": "A"` / `"B"` / `"C"` (bỏ trống = A). Mọi kiểu đều lệch tai trái, nhỏ hơn giọng kể 2 dB.
+  - **A · Thì thầm sát tai** (mặc định, anh chọn 2026-12-12 cho Chèo đò đêm): hạ 1 nửa cung, chậm 0,9, chồng giọng trầm khàn thấp 5 nửa cung (−7 dB) + lớp hơi thở gió (trên 2,5 kHz, trễ 30 ms), vang ngắn. Hợp ma đứng ngay sau lưng, gọi sát gáy.
+  - **B · Dưới nước**: hạ 2 nửa cung, chậm 0,88, đục (lọc trên 2,2 kHz), chao nhẹ, vọng dài. Hợp ma chết đuối, gọi từ sông / giếng / ao.
+  - **C · Vọng ngược**: tiếng vọng dâng lên TRƯỚC chữ rồi chữ mới bật ra, giọng bóng đôi. Hợp ma gọi từ xa, từ bóng tối, câu lật twist. Câu dài thêm khoảng 2 giây, nhớ tính vào nhịp.
+  - Khi viết truyện mới: làm mẫu cả 3 kiểu từ câu ma đầu tiên (không tốn credit) cho anh nghe chọn, rồi ghi `kieu_ma` vào bảng giọng.
 - Lần gọi cuối đổi hiệu ứng: dòng `# hiệu ứng: điện thoại` ngay trước câu.
 
 ## 4b · Số đo giọng (máy giữ — anh duyệt 2026-12-12)
