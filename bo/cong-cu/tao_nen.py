@@ -8,7 +8,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duong
 from tieng_dong import LIEN, SR, GOC
-NEN = ["song", "dem", "tre", "quan"]
+NEN = ["song", "dem", "tre", "quan", "cho", "lang"]
 DAI, NOI = 60, 2   # dài 60 s; 2 s cuối hoà vào 2 s đầu → lặp không lộ chỗ nối
 
 if __name__ == "__main__":

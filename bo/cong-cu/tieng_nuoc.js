@@ -22,13 +22,14 @@ const SONG = ['songDem','doNgang','songNgang','songTren','benTren','doTren','maT
       const gn = nguoi; nguoi = function (t, x, y, s, o) { if (o && o.tay === 'cheo') co.cheo = 1; return gn.call(this, t, x, y, s, o); };
       const ra = []; for (let i = 0; i < n; i++) { co = {}; for (const u of [0.2, 0.6, 0.95]) { try { window.veKhung(i, 1 + u * 3, u, { text: '' }); } catch (e) {} } ra.push([!!co.song, !!co.cheo]); } return ra; }, [moc.length, SONG]);
     await pg.close();
-    T = T.filter(x => !(['song', 'cheo'].includes(x.loai) && (x.chuong | 0) === so));
+    T = T.filter(x => !(['song', 'cheo'].includes(x.loai) && (x.chuong | 0) === so && x.ten.startsWith(`c${so}-`)));   // chỉ xoá mục máy gắn (c<N>-song/cheo-…); mục khai tay (c<N>b-…) giữ nguyên
     const bd = moc.map((m, i) => (i === 0 ? 0 : Math.max(0, m.bat_dau - (m.lang_truoc || 0) - 0.1))), kt = moc.map((m, i) => (i + 1 < moc.length ? bd[i + 1] : d));
     let n1 = 0, n2 = 0;
     // cảnh chèn cận (ván bến, tờ giấy, mặt nước…) nằm GIỮA hai cảnh sông = vẫn ở trên sông → nền sông không được hụt
-    for (let i = 1; i < r.length - 1; i++) if (!r[i][0]) { let a = i - 1, b = i; while (b < r.length && !r[b][0]) b++; if (b < r.length && r[a][0]) for (let j = i; j < b; j++) r[j][0] = true; i = b; }
+    const tay = (i) => T.some(x => x.nen && (x.chuong | 0) === so && x.canh === i + 1 && !x.ten.startsWith(`c${so}-`));   // cảnh đã khai nền tay (chợ, làng…) thì không lấp sông
+    for (let i = 1; i < r.length - 1; i++) if (!r[i][0] && !tay(i)) { let a = i - 1, b = i; while (b < r.length && !r[b][0] && !tay(b)) b++; if (b < r.length && r[a][0]) for (let j = i; j < b; j++) r[j][0] = true; i = b; }
     r.forEach(([song, cheo], i) => { const L = kt[i] - bd[i];   // trộn B: sông = NỀN liền cả cảnh (vào trước 0,5 s, gối cảnh sau 0,5 s); chèo = một dải nhịp đều cả cảnh
-      if (song && !T.some(x => x.nen && x.loai !== 'song' && (x.chuong | 0) === so && x.canh === i + 1)) {   // cảnh đã khai nền khác (dem/tre/quan) thì không đè
+      if (song && !T.some(x => x.nen && (x.loai !== 'song' || !x.ten.startsWith(`c${so}-`)) && (x.chuong | 0) === so && x.canh === i + 1)) {   // cảnh đã khai nền khác (dem/tre/quan) thì không đè
         for (let o = 0; o < L - 0.3; o += 89) { const dd = Math.min(89, L - o); T.push({ ten: `c${so}-song-${i + 1}-${o}`, loai: 'song', nen: true, chuong: so, canh: i + 1, giay: +(o - 0.5).toFixed(2), dai: +(dd + 1).toFixed(2), am: AM_SONG }); n1++; } }
       if (cheo) for (let o = 0; o < L - 0.3; o += 89) { const dd = Math.min(89, L - o); T.push({ ten: `c${so}-cheo-${i + 1}-${o}`, loai: 'cheo', chuong: so, canh: i + 1, giay: o + 0.4, dai: +dd.toFixed(2), so: Math.max(1, Math.floor((dd - 0.4) / 2.6)), cach: 2.6, am: 0.14 }); n2++; } });
     console.log(`${ch}: cảnh sông ${r.filter(x => x[0]).length}, cảnh chèo ${r.filter(x => x[1]).length} → ${n1} tiếng sông, ${n2} tiếng chèo`); }

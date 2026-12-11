@@ -3,7 +3,7 @@
   python cong-cu/tieng_dong.py <thư mục dự án>
 Đọc <dự án>/tieng.json (Claude viết, 3-5 tiếng / chương, ít mà đúng lúc):
   [ {"ten": "go-cua", "loai": "go", "so": 3, "cach": 0.7, "chuong": 1, "canh": 2, "giay": 0.6, "dai": 3, "am": 0.5}, … ]
-  loai: hu · go · tim · buoc · giot · dap · rung · chuong · ho · but · cheo · gio · keo · u · song · dem · tre · quan   (xem bảng LOAI / LIEN dưới)
+  loai: hu · go · tim · buoc · giot · dap · rung · chuong · ho · but · toe · vung · cheo · gio · keo · u · song · dem · tre · quan · cho · lang   (xem bảng LOAI / LIEN dưới)
   "nen": true = lớp NỀN NƠI CHỐN (song/dem/tre/quan…): phủ cả cảnh, giay -0.5 để vào trước hình (J-cut), dai = cảnh + 1 s để hai nền gối nhau; tối đa 90 s
   "ben": -1…1 = trái–phải theo vật trên hình · "vang": song | nha | dai = tiếng vang theo không gian (xuat.js áp)
   so = số lần (go, tim, buoc, giot) · cach = giây giữa 2 lần
@@ -29,6 +29,8 @@ LOAI = {
     "chuong": ("sin(2*PI*196*X)*exp(-1.1*X)+0.55*sin(2*PI*392.8*X)*exp(-1.6*X)+0.35*sin(2*PI*530*X)*exp(-2.4*X)+0.25*sin(2*PI*98*X)*exp(-0.8*X)", "lowpass=f=3000,aecho=0.8:0.7:180|360:0.3|0.18", 2, 2.4),   # chuông đồng chùa "boong" ngân dài
     "ho":   (f"({R}*exp(-9*X)*(1-exp(-120*X))+0.5*{R}*gte(X,0.32)*exp(-11*(X-0.32)))", "bandpass=f=650:width_type=h:w=700,lowpass=f=2400", 2, 0.9),   # tiếng ho khan (2 hắng mỗi cơn)
     "but":  (f"0.6*{R}*exp(-60*X)*(0.6+0.4*sin(2*PI*31*X))+0.3*{R}*lt(X,0.45)*(0.5+0.5*sin(2*PI*7*X))", "highpass=f=1800,lowpass=f=7000", 4, 0.55),   # ngòi bút sột soạt trên giấy
+    "toe":  (f"{R}*exp(-7*X)*(1-exp(-200*X))+0.8*sin(2*PI*(95-45*X)*X)*exp(-9*X)", "lowpass=f=3500,highpass=f=50", 1, 3),   # rơi tõm xuống nước: bõm trầm + nước toé
+    "vung": (f"{R}*exp(-12*X)*(1-exp(-150*X))*(0.6+0.4*sin(2*PI*1.7*X))+0.5*sin(2*PI*120*X)*exp(-15*X)", "lowpass=f=2500,highpass=f=70", 6, 0.45),   # vùng vẫy, đập nước (so nhiều, cach ngắn)
     "cheo": (f"{R}*(X*14*exp(-6*X))+0.4*sin(2*PI*70*X)*exp(-20*X)+0.25*{R}*gte(X,0.5)*exp(-5*(X-0.5))*(0.5+0.5*sin(2*PI*23*X))", "highpass=f=120,lowpass=f=2200,equalizer=f=500:t=q:w=1:g=3", 3, 2.6),   # sào gỗ khua nước: rào nước + bõm trầm + nước nhỏ khỏi sào (không tiếng ngân kim loại)
 }
 # tiếng liền: (nguồn lavfi, bộ lọc)
@@ -39,6 +41,8 @@ LIEN = {
     "dem":  ("0.22*sin(2*PI*4400*t)*gt(sin(2*PI*14*t)\\,0.25)*gt(sin(2*PI*0.9*t)\\,0.05)+0.15*sin(2*PI*3850*t)*gt(sin(2*PI*17*t+1)\\,0.3)*gt(sin(2*PI*0.63*t+2)\\,0.25)+0.012*(random(0)*2-1)", "highpass=f=200,lowpass=f=6500,aecho=0.8:0.6:90:0.25"),   # côn trùng đêm (dế, châu chấu) ngoài đồng
     "tre":  ("anoisesrc=color=pink:r=44100:a=0.6", "bandpass=f=750:width_type=h:w=650,tremolo=f=0.17:d=0.85,tremolo=f=0.53:d=0.3"),   # gió lùa bụi tre (lá xào xạc, dâng hạ chậm)
     "quan": ("0.08*sin(2*PI*4400*t)*gt(sin(2*PI*14*t)\\,0.3)*gt(sin(2*PI*0.7*t)\\,0.2)+0.025*(random(0)*2-1)", "lowpass=f=3500,highpass=f=90,aecho=0.8:0.7:35|60:0.25|0.15"),   # quán đêm: phòng gỗ lặng + dế xa ngoài hiên
+    "cho":  ("anoisesrc=color=pink:r=44100:a=0.6", "bandpass=f=900:width_type=h:w=1400,tremolo=f=4.3:d=0.45,tremolo=f=6.7:d=0.35,tremolo=f=0.31:d=0.5,lowpass=f=3200"),   # chợ ban ngày: lao xao người nói xa (không rõ chữ)
+    "lang": ("0.14*sin(2*PI*(3100+700*sin(2*PI*11*t))*t)*gt(sin(2*PI*0.37*t)\\,0.88)+0.1*sin(2*PI*(2350+500*sin(2*PI*7*t))*t)*gt(sin(2*PI*0.53*t+1.3)\\,0.9)+0.012*(random(0)*2-1)", "highpass=f=150,lowpass=f=6000,aecho=0.8:0.6:120:0.2"),   # làng ban ngày: chim hót thưa, gió nhẹ
     "song": ("anoisesrc=color=brown:r=44100:a=0.55", "highpass=f=70,lowpass=f=700,tremolo=f=0.35:d=0.7,tremolo=f=1.3:d=0.35"),   # sông đêm: nước vỗ mạn đò lăn tăn (nền rất nhỏ)
 }
 
