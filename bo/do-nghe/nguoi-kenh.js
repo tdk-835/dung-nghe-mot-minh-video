@@ -99,7 +99,7 @@ const NV2_TAY = {
   om:        (i, sx, K) => [-sx * (K.sw - 8), K.yNguc + 16 + i * 6, 16],
   cheMieng:  (i, sx, K) => i === 0 ? [-2, K.yMieng + 11, 26] : [sx * (K.sw + 4), K.yVai + 98, 3],
   cheMat:    (i, sx, K) => [sx * 8, K.yMat + 12, 26],
-  chi:       (i, sx, K) => i === 1 ? [sx * (K.sw + 30), K.yVai + 4, 96] : [sx * (K.sw + 4), K.yVai + 98, 3],
+  chi:       (i, sx, K) => i === 1 ? [sx * (K.sw + 26), K.yVai + 16, 72] :   /* khuỷu gập nhẹ, không thẳng đơ như gậy (anh chê tay ông Lực, 2026-12-11) */ [sx * (K.sw + 4), K.yVai + 98, 3],
   gio:       (i, sx, K) => [sx * (K.sw + 14), K.yVai - 44, 28],
   vuon:      (i, sx, K) => [sx * 12, K.yVai + 8, 98],
   cam:       (i, sx, K) => i === 1 ? [sx * 14, K.yNguc + 34, 30] : [sx * (K.sw + 4), K.yVai + 98, 3],
@@ -310,8 +310,8 @@ function nguoi(t, x, y, s, o = {}) {
       else _to2(_chi2([S, khuyu, cot], [10, 8.2, ao2.tayRong ? 9.5 : 6.6]), ma, L, { sau: 4 });
       if (!chap && !xaCheo) banTay(cot, tayUp ? [cot[0] - sn * 12, cot[1] - (1 - Math.abs(sn)) * 7] : khuyu, md, L, kc === 'cheMieng' && i === 0 ? [sx * c - sn, 0] : [-sx * c + sn, 0], tayUp ? 0.75 + 0.25 * Math.abs(sn) : 1);   // úp sàn: ngón hướng trước
       const tayDat = kieu === 'lay' || kieu === 'chongTay' || kieu === 'layDong';   // tay úp/chống sàn: không cầm đồ
-      if (i === (kc === 'xach' || kc === 'nhat' ? 0 : 1) && o.vat && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) o.vat(cot[0], cot[1] + 8);
-      if (i === 0 && o.vatTrai && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) o.vatTrai(cot[0], cot[1] + 8);
+      if (i === (kc === 'xach' || kc === 'nhat' ? 0 : 1) && o.vat && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) { o.vat(cot[0], cot[1] + 8); _nguoiNgonCai(cot, md); }
+      if (i === 0 && o.vatTrai && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) { o.vatTrai(cot[0], cot[1] + 8); _nguoiNgonCai(cot, md); }
     }]);
     if (xaCheo) ve.push([20, () => banTay(cot, khuyu, md, L, [-sx * c + sn, 0], 1)]);
   }
@@ -600,6 +600,8 @@ const MU_NV = {
   nonLa: (o, c) => { const p = new Path2D(); p.moveTo(-40, -14); p.lineTo(c.dx, -44); p.lineTo(40, -14); p.quadraticCurveTo(0, -8, -40, -14); p.closePath(); _to2(p, '#c9b07a', c.L, { sau: 5 }); },
 };
 
+// ngón cái đè lên mép vật sau khi vẽ vật (luật HINH.md: vật nằm trong lòng bàn tay, ngón cái đè mép) — 2026-12-11
+function _nguoiNgonCai(cot, md) { ctx.save(); ctx.beginPath(); ctx.ellipse(cot[0], cot[1] + 4, 3.4, 6.2, 0.35, 0, 7); ctx.fillStyle = md; ctx.fill(); _net(1.2); ctx.stroke(); ctx.restore(); }
 // ---------------------------------------------------------------- VẬT CẦM TAY (o.vat / o.vatTrai)
 const VAT = {
   chuong: (x, y) => { const p = new Path2D(); p.moveTo(x - 6, y + 2); p.quadraticCurveTo(x - 6, y - 10, x, y - 10); p.quadraticCurveTo(x + 6, y - 10, x + 6, y + 2); p.lineTo(x + 8, y + 5); p.lineTo(x - 8, y + 5); p.closePath(); _to2(p, '#b8923e', [0.5, -0.6], { sau: 3 }); },
@@ -629,7 +631,7 @@ const DAN_GOC = {   // màu theo bảng màu kênh (luat/BANG-MAU.json, anh ch�
   CHU_TIEU:       { ten: 'chú tiểu', gioi: 'nam', tuoi: 'be', toc: 'troc', ao: 'lam', aoMau: '#594734', quanMau: '#5A5337', tay: 'chapTay', net: 3 },
   NI_CO:          { ten: 'ni cô', gioi: 'nu', tuoi: 'tre', toc: 'troc', ao: 'lam', aoMau: '#5E6366', quanMau: '#4E5746', tay: 'chapTay', net: 4 },
   THAY_PHAP:      { ten: 'thầy pháp', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'khanDong', muMau: '#3A3131', ao: 'aoDai', tocMau: '#798286', aoMau: '#1D252F', ao2Mau: '#8A4A44', quanMau: '#DEDCD4', rau: 'de', rauMau: '#798286', tay: 'lacChuong', vat: VAT.chuong, vatTrai: VAT.bua, net: 5 },
-  BA_DONG:        { ten: 'bà đồng', gioi: 'nu', tuoi: 'trung', toc: 'bui', mu: 'khanVan', ao: 'aoDai', tocMau: '#1E2128', aoMau: '#8A4A44', ao2Mau: '#AD925B', quanMau: '#DEDCD4', tay: 'cam', vat: VAT.nhang, net: 1 },
+  BA_DONG:        { ten: 'bà đồng', gioi: 'nu', tuoi: 'trung', toc: 'bui', mu: 'khanVan', ao: 'aoDai', tocMau: '#1E2128', aoMau: '#8A4A44', ao2Mau: '#AD925B', quanMau: '#DEDCD4', tay: 'huong', vat: VAT.nhang, net: 1 },   // cầm nén hương đứng thẳng (anh chốt bảng tay: 'huong', không cầm ngang ở cổ tay — 2026-12-11)
   THAY_CUNG_GIA:  { ten: 'ông thầy cúng già', gioi: 'nam', tuoi: 'gia', toc: 'hoi', mu: 'khanDong', ao: 'aoDai', tocMau: '#798286', aoMau: '#5E6366', quanMau: '#DEDCD4', rau: 'de', tay: 'cam', vat: VAT.nhang, net: 6 },
   BAC_SI:         { ten: 'bác sĩ trực đêm', gioi: 'nam', tuoi: 'tre', toc: 'ngan', ao: 'blouse', ongNghe: true, tocMau: '#1E2128', aoMau: '#DEDCD4', quanMau: '#141B20', kinh: true, net: 8 },
   NONG_DAN:       { ten: 'người làm ruộng', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'nonLa', ao: 'baBa', tocMau: '#1E2128', aoMau: '#4E5746', quanMau: '#3A3324', chanTran: true, net: 7 },

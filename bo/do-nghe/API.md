@@ -42,7 +42,7 @@ Phụ đề tự vẽ ở đáy → giữ ~180 px đáy không có chữ khác. 
 `kdMa(t, x, y, s, o)` — vẽ SAU kdSang. `o.kieu`:
 - `'nu'` — ma méo: cổ dài, đầu gãy, tay quá gối, tóc che mặt (`mat: 'khe'` = 1 mắt lộ qua khe tóc)
 - `'aoMua'` (người trùm áo mưa, mặt chìm trong mũ) · `'bong'` (bóng đen, `mat: 'sang'` 2 mắt sáng) · `'gia'` (bà già tóc rối)
-- `'matMo'` (cận mặt ma nhoè, cú hù 0,7–3 s) · `'matHoc'` (mặt ma lộ rõ cho cao trào — dùng 1 lần)
+- `'matMo'` (cận mặt ma nhoè, cú hù 0,7–3 s) · `'matHoc'` (mặt ma lộ rõ — dùng từ câu twist tới hết, không dùng trước twist; xem "Quy trình ma lộ mặt" trong `luat/HINH.md`)
 - `o.a` (độ hiện 0..1) · `o.troi` (lơ lửng px) · `o.chop: true` (chập chờn) · `o.cui` (cúi 0..1) · `o.nhin`
 `kdGoi(t, kieu, () => kdMa(…), o)` — cách gợi: `'mo'` (nhoè, o.mo, o.a) · `'loMep'` (chỉ lộ trong o.khung [x, y, w, h] — sau khung cửa) · `'sauSong'` (sau chấn song) · `'phanChieu'` (in dưới nước, o.yGuong) · `'chop'` (thấy o.thay giây mỗi o.chu giây)
 `kdTayMa(t, x, y, s, gócRad, { ra: 0..1 })` — bàn tay ma thò dần ra · `kdKhungTrong(t, 'guong'|'kinh'|'dienThoai'|'tv'|'loNhin', x, y, w, h, () => …)` — ma chỉ thấy qua khung trong khung.

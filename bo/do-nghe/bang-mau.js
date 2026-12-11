@@ -28,7 +28,14 @@
   window.toMau = function (c) {
     if (window.DN_BANG_MAU === false) return false;
     const P = T[(c && c.tong) || window.TONG_CHUONG || 'tu_nhien']; if (!P) return false;
-    if (P.tuNhien) { const g0 = document.getElementById('c').getContext('2d'); g0.save(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.globalCompositeOperation = 'darken'; g0.fillStyle = '#E8ECEC'; g0.fillRect(0, 0, 1920, 1080); g0.restore(); window._daMauAm = false; return false; }   // false → khung tự nâng vùng tối (nangToi): sáng rõ như ảnh mẫu anh gửi
+    if (P.tuNhien) {   // màu tự nhiên ĐỒNG NHẤT (anh 2026-12-11): giữ sắc vẽ, chỉ kéo nhẹ mọi cảnh về cùng một độ sáng / độ đậm màu + phủ một lớp ấm trung tính rất mỏng → cảnh nọ nối cảnh kia không nhảy màu
+      const cv0 = document.getElementById('c'), g0 = cv0.getContext('2d'), W0 = cv0.width, H0 = cv0.height; if (ban.width !== W0) { ban.width = W0; ban.height = H0; } const b0 = ban.getContext('2d');
+      g0.save(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.filter = 'none';
+      g0.globalCompositeOperation = 'color'; g0.globalAlpha = 0.12; g0.fillStyle = '#6e6a5e'; g0.fillRect(0, 0, W0, H0); g0.globalAlpha = 1;
+      const [v, sa, p97] = doKhung(cv0), kb = Math.min(kep(0.36 / Math.max(v, 0.02), 0.85, 1.35), 0.92 / Math.max(p97, 0.05)), ks = kep(0.30 / Math.max(sa, 0.02), 0.6, 1.15);
+      if (Math.abs(kb - 1) > 0.02 || Math.abs(ks - 1) > 0.02) { b0.globalCompositeOperation = 'copy'; b0.filter = `saturate(${ks.toFixed(3)}) brightness(${kb.toFixed(3)})`; b0.drawImage(cv0, 0, 0); b0.filter = 'none'; g0.globalCompositeOperation = 'copy'; g0.drawImage(ban, 0, 0); }
+      { const [v2] = doKhung(cv0), kl = kep((0.34 - v2) * 3.2, 0, 0.75); if (kl > 0.02) { b0.globalCompositeOperation = 'copy'; b0.drawImage(cv0, 0, 0); g0.globalCompositeOperation = 'screen'; g0.globalAlpha = kl; g0.drawImage(ban, 0, 0); g0.globalAlpha = 1; } }   // cảnh còn tối: nâng vùng tối (không làm cháy đèn / trăng)
+      g0.globalCompositeOperation = 'darken'; g0.fillStyle = '#E8ECEC'; g0.fillRect(0, 0, W0, H0); g0.restore(); window._daMauAm = false; return true; }   // false → khung tự nâng vùng tối (nangToi): sáng rõ như ảnh mẫu anh gửi
     if (P.mauAm) { if (!window._daMauAm) mauAmTuDong(); window._daMauAm = false; return true; }   // cảnh chưa tự gọi mauAm → máy tự tìm nguồn sáng ấm
     const cv = document.getElementById('c'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
     if (ban.width !== W) { ban.width = W; ban.height = H; } const b = ban.getContext('2d');
@@ -50,12 +57,12 @@
   };
   // lớp màu ấm (tông 'am'): bóng ngả xám than / rêu, tối phủ viền, vàng cam mềm gom quanh từng nguồn sáng — không chói, không neon
   // tông 'am' TỰ ĐỘNG (cảnh cũ vẽ theo tông lạnh, chưa đặt đèn): kéo sắc lạnh về xám than / rêu, tìm các điểm sáng ấm (đèn, lửa, cửa sổ) làm vũng ấm
-  window.mauAmTuDong = function () {
+  window.mauAmTuDong = function (o = {}) {   // o.khongDen: giữ màu tông âm nhưng KHÔNG làm vũng cam (bát hương / que hương không phải đèn)
     const cv = document.getElementById('c'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
     gn.clearRect(0, 0, 64, 36); gn.drawImage(cv, 0, 0, 64, 36); const d = gn.getImageData(0, 0, 64, 36).data, diem = [];
     for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), k = i / 4;
       const am = (r - b) / 255, sc = mx / 255 * (0.35 + Math.max(0, am) * 2.2); if (mx > 120 && r >= b) diem.push([sc, (k % 64 + 0.5) * W / 64, (Math.floor(k / 64) + 0.5) * H / 36]); }
-    diem.sort((x, y) => y[0] - x[0]); const den = [];
+    diem.sort((x, y) => y[0] - x[0]); const den = []; if (o.khongDen) diem.length = 0;
     for (const [sc, x, y] of diem) { if (den.length >= 3 || sc < 0.5) break; if (den.every(q => Math.hypot(q[0] - x, q[1] - y) > 320)) den.push([x, y, 300 + 160 * Math.min(1, sc - 0.5), 0.3]); }
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none';
     g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.45; g.fillStyle = '#6a6a60'; g.fillRect(0, 0, W, H);   // bớt xanh lam / tím của tông cũ

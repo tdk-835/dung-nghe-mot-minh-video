@@ -75,4 +75,5 @@ Quy tắc khi viết phần giữa:
 - [ ] Có người có uy giải thích sai và có người không tin trả giá trước
 - [ ] Có ít nhất một bằng chứng qua thiết bị và một lời giải thích đời thường
 - [ ] Đủ ba tầng lật, đúng vị trí
+- [ ] Ma lộ mặt từ từ (`luat/HINH.md` "Quy trình ma lộ mặt"): hook và đầu truyện chưa lộ mặt; bậc lộ chỉ tăng; lộ rõ mặt đúng câu twist và giữ tới hết
 - [ ] Kết dừng ở một lựa chọn, mô tả video hỏi lại đúng lựa chọn đó

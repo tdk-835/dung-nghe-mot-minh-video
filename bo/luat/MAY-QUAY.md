@@ -16,7 +16,7 @@
 |---|---|---|
 | **3/4 trước** (`goc: '3q'`) | **Góc mặc định**: thoại, kể chuyện thường, cảm xúc nhân vật | Khoảng 60–70 % thời lượng. Người sống gần như luôn ở góc này |
 | **3/4 cận mặt** (`'3q'`, khung cận) | Nhân vật bắt đầu nghi, sợ; mắt liếc sang một bên (`nhin`) | Cận theo luật "Cắt & nhịp": cắt thẳng sang, không zoom |
-| **Chính diện thẳng** (`'thang'`) | **Để dành cho thứ không bình thường**: ma, mặt trong gương / nước, người lạ mặt tái, bóng đi thẳng tới máy | Vì người sống luôn ở 3/4 nên một mặt nhìn thẳng vào máy lập tức thấy sai. Mỗi tập chỉ 2–3 cú hù dùng góc này; KHÔNG dùng cho thoại thường |
+| **Chính diện thẳng** (`'thang'`) | **Để dành cho thứ không bình thường**: ma, mặt trong gương / nước, người lạ mặt tái, bóng đi thẳng tới máy | Vì người sống luôn ở 3/4 nên một mặt nhìn thẳng vào máy lập tức thấy sai. Trước twist mỗi tập chỉ 2–3 cú hù dùng góc này; từ twist tới hết ma đã lộ mặt thì ma đứng chính diện được ở mọi lần xuất hiện (xem "Quy trình ma lộ mặt" trong `HINH.md`). KHÔNG dùng cho thoại thường của người sống |
 | **Sau lưng / 3/4 sau** (`'lung'`, hoặc số khoảng `2.3`) | Đặt người xem đứng sau nhân vật lúc sắp thấy điều gì; lúc nhân vật yếu thế | Cảnh qua vai: người quay lưng ở tiền cảnh che bớt khung, người kia quay mặt ở hậu cảnh |
 | **Nghiêng hẳn** (`'nghieng'`) | Hai người đối mặt nhau; người đi ngang màn hình; khoảnh khắc khép kín | Đi bộ ngang luôn nghiêng |
 | **Toàn cảnh rộng** | Mở chương, đổi nơi, cảm giác trống trải; người nhỏ hoặc vắng | |

@@ -7,7 +7,7 @@
 1. **MỘT nguồn sáng thật** (đèn dầu · đèn pin · trăng · nến) — đêm nhưng nhìn rõ nền, người, mặt; chủ thể sáng nhất khung. Không để mảng đen kịt lớn (anh thấy u ám là khó chịu). Bộ dựng tự nâng vùng tối (`DN_NANG` 0,85 trong `khung.html`, nền đêm sáng hơn trong `kenh.js`); chỉ cảnh lặng ngay trước cú hù mới được tối hẳn: `CANH[i].nang = 0.2`. Mỗi chuyện **một tông** (`tong: 'reu'` đêm quê, `'lam'` đêm lạnh, `'do'` hồi tưởng xấu).
 2. **Người sợ theo lời**: câu bình thường → `mat: 'binh'` (tái, lo); có điềm → `'so'`; câu đáng sợ nhất → `'kinhHai'`. Đổi tay + dáng theo câu: ôm ngực, bịt miệng, lùi lại giơ tay, co rúm, ngoái nhìn. Không ai đứng như hình dán.
 3. **Ánh đèn trên người** (`bong`): đèn ở phía nào thì `bong` phía đó; đèn cầm thấp → `'duoi'` (mặt sáng từ cằm lên — rợn nhất). Có tường thì in **bóng người lên tường** (`kdBongTuong`), to hơn người.
-4. **Ma GỢI trước, hiện sau**: tiếng → một PHẦN (khe cửa, bóng nước, sau chấn song, mờ trong sương, chập chờn) → hiện rõ nhiều nhất 1-3 giây đúng câu đáng sợ → biến. Không bao giờ cho ma đứng rõ giữa cảnh ở lần đầu.
+4. **Ma lộ mặt TỪ TỪ** (anh chốt 2026-12-11, chi tiết ở mục "Quy trình ma lộ mặt" dưới đây): đầu truyện chưa thấy ma (chỉ tiếng, dấu vết) → một PHẦN (bàn tay, tóc, bóng, khe cửa, sương) → cả người nhưng mặt che / nhoè → **twist lộ rõ mặt và giữ lộ tới hết**. Không bao giờ cho ma đứng rõ giữa cảnh ở lần đầu, không lùi bậc.
 5. **Dấu vết lời nói tới thì VẼ ra và cho nó chuyển động**: dấu tay hiện dần, vệt nước bò, giọt rơi, khói trôi ngang, vàng mã bay.
 6. **Có ít nhất 1 cảnh cận trung mặt** ở câu sợ nhất hoặc câu kết; mắt + mồ hôi đọc được. Người vẫn ngang tầm mắt, cao 1/2-2/3 khung ở cảnh thường.
 7. **Mỗi nơi 4 góc cố định** (Wide cao · Side 90° · TopDown · qua vai / khe cửa) — xem `MAY-QUAY.md`. Cận chỉ cho manh mối, ≤ ~6 lần / chương. Câu ví von không vẽ.
@@ -120,9 +120,34 @@ Mọi chương, trước khi dựng video: chạy `node cong-cu/soat_loi.js <ch�
 - **Xem liền mạch cả video chạy** (không chỉ ảnh tĩnh) trước khi báo xong.
 - Báo tiến độ kèm **bảng trạng thái** từng chương: đã soát / chưa soát / đang sửa / anh đã duyệt.
 
+### Lỗi anh bắt khi soát lại cả 8 chương "Chèo Đò Đêm" (2026-12-11) — soát hết trước khi gửi
+| Lỗi | Soát thế nào |
+|---|---|
+| Đồ cầm tay to quá (guốc to bằng cẳng tay) | Hàm `vat(x, y)` vẽ trong toạ độ của người, đã nhân sẵn cỡ người: **không** nhân thêm cỡ người. Guốc cầm tay = 0,16. |
+| Đồ cầm tay như dán lên bàn tay | Ngón cái vẽ đè lên mép vật (`_nguoiNgonCai` trong `nguoi-kenh.js`). |
+| Đi mà vẫn cầm đồ chìa ra trước | Đi / chạy có cầm đồ thì tay `xach` (xách dọc thân). |
+| Bà đồng đi mà vẫn chắp hương | Bà đồng đứng thì `tay: 'huong'`; đi thì buông tay, bỏ hương. |
+| Bàn tay cận như găng tay hoạt hình (từng ngón có viền riêng, nắm tay hình hộp) | Vẽ bàn tay liền khối: dựng mọi mảnh (mu, ngón, ngón cái) **một lần tô đen viền dày**, rồi **một lần tô da không viền**, cuối cùng vài nét kẽ ngón mảnh. Mẫu: `lien6()` chương 6, `namTay` chương 2. |
+| Tay chỉ thẳng đơ như thanh gậy | Dáng `chi` đã sửa cho khuỷu gập nhẹ; tay với ai thì dùng `chi`, không dùng `vuon` ngang vai. |
+| Người to hơn cả bến (sai tỉ lệ với cảnh) | Chân người đặt đúng mặt ván, cỡ người khớp cỡ bến / đò trong cùng khung (bến `kdBen` k 1,5 → người ≈ 1,0–1,1). |
+| Gậy dựng giữa nhà không tựa vào đâu | Đồ dựng nghiêng phải có điểm tựa (mép ghế, tường, bàn). |
+
 ## Đồ vật then chốt
 - Guốc gỗ: dùng mẫu đã chốt `bo/mau/guoc.js`.
 - Vật xuất hiện nhiều lần (vd. chiếc guốc) phải nhìn ra ngay là vật gì: vẽ góc chéo từ trên thấy rõ hình dạng (guốc: đế hình bàn chân, mũi tròn, eo thon, đế gỗ dày có gót kê, quai vải bản to vắt ngang). Tránh góc nghiêng thẳng làm vật thành hình hộp có quai xách.
 
+## Quy trình ma lộ mặt (anh chốt 2026-12-11)
+Đầu truyện ma **chưa lộ mặt**, lộ **từ từ** theo mạch truyện, tới **twist thì lộ rõ mặt** và **giữ lộ mặt tới hết**. Không bao giờ lùi bậc (đã thấy bậc 2 thì không quay về chỉ nghe tiếng; sau twist không che mặt lại).
+
+| Bậc | Ở đâu | Ma hiện thế nào |
+|---|---|---|
+| 0 · chưa thấy | Hook, 30 giây đầu, phần cài đặt | Chỉ tiếng (gọi tên, tiếng guốc), dấu vết (dấu chân ướt, nước nhỏ giọt), đồ xê dịch, bóng trên nước. Hook cắt từ cao trào vẫn giữ bậc 0–1: không lộ mặt ở hook |
+| 1 · một phần | Thân truyện, các lần ma tác động đầu | Một phần cơ thể: bàn tay, gấu áo, tóc xoã; dáng mờ xa trong sương; quay lưng; qua khe cửa, sau chấn song |
+| 2 · cả người, mặt chưa rõ | Gần twist (sau lật 1) | Toàn thân nhưng tóc xoã che mặt hoặc mặt nhoè (`'matMo'`) chập chờn 1–3 giây; hé dần thêm một chi tiết mỗi lần (cằm, một bên mắt qua kẽ tóc) |
+| 3 · lộ rõ mặt | Từ câu twist (lật 2) tới hết | Lộ rõ mặt, chính diện (`'matHoc'`), đúng câu lật. Từ đó mọi lần ma xuất hiện đều rõ mặt, tới cảnh kết |
+
+- Mặt lộ rõ vẫn theo sàn của kênh: không máu me, không vết thương ghê, không bôi xấu người đã mất. Mặt tái, ướt, buồn hoặc lạnh là đủ.
+- Ghi bậc lộ của từng cảnh có ma vào `dan-y.md` (cột "ma lộ") trước khi vẽ; soát thứ tự bậc chỉ tăng, không giảm.
+
 ## Ma
-- Ma không bao giờ rõ mặt: luôn tóc xõa che kín mặt hoặc quay lưng/nhòe. Không dùng mặt nạ trắng lộ mắt miệng.
+- Trước twist ma không rõ mặt: tóc xõa che kín mặt, quay lưng hoặc nhoè (bậc 0–2 ở mục "Quy trình ma lộ mặt"). Từ twist tới hết thì lộ rõ mặt (bậc 3). Không dùng mặt nạ trắng lộ mắt miệng ở bất kỳ bậc nào.

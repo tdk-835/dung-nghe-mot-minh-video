@@ -8,7 +8,7 @@ const DAY = path.dirname(fileURLToPath(import.meta.url)), GOC = path.resolve(DAY
 if (!process.argv[2] || !fs.existsSync(path.join(DIR, 'canh.js'))) { console.error('dùng: node cong-cu/remotion/dung.mjs <thư mục chương>'); process.exit(2); }
 const tim = (ten) => { try { const p = JSON.parse(fs.readFileSync(path.join(GOC, 'cau-hinh', 'may.json'), 'utf8').replace(/^﻿/, ''))[ten]; if (p && fs.existsSync(p)) return p; } catch (e) { }
   const l = path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WinGet', 'Links', ten + '.exe'); return fs.existsSync(l) ? l : ten; };
-const FF = tim('ffmpeg'), FP = tim('ffprobe'), FPS = 30;
+const FF = tim('ffmpeg'), FP = tim('ffprobe'), FPS = +process.env.DN_FPS || 60;   // 60 khung/giây mặc định (anh chọn 2026-12-11); DN_FPS=30 cho bản nhanh
 
 // mốc cảnh (giống mocCua của xuat.js)
 const moc = JSON.parse(fs.readFileSync(path.join(DIR, 'giong', 'moc.json'), 'utf8')), g = path.join(DIR, 'giong', 'giong.mp3');
@@ -32,11 +32,12 @@ fs.writeFileSync(path.join(PUB, 'du-lieu.json'), JSON.stringify({ moc, bd, kt, a
 
 const t0 = Date.now(), so = Math.ceil(d * FPS), luong = +process.env.DN_LUONG || Math.min(8, Math.max(2, os.cpus().length - 2));
 const serveUrl = await bundle({ entryPoint: path.join(DAY, 'src', 'index.jsx'), publicDir: PUB, outDir: GOI });
-const chromiumOptions = { gl: 'angle' }, inputProps = { so };
+const CAO = +process.env.DN_CAO || 1440;   // chiều cao khung: 1440 = 2K (mặc định, anh chọn 2026-12-11), 1080 = Full HD. Cảnh vẫn vẽ theo toạ độ 1920×1080, Chuong.jsx phóng lên
+const chromiumOptions = { gl: 'angle' }, inputProps = { so, cao: CAO, fps: FPS };
 const composition = await selectComposition({ serveUrl, id: 'Chuong', inputProps, chromiumOptions });
 const ra = process.env.DN_RA ? path.resolve(process.env.DN_RA) : path.join(DIR, 'hinh.mp4'); let buoc = -1;
-await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: ra, inputProps, chromiumOptions, concurrency: luong, imageFormat: 'jpeg', jpegQuality: 92,
-  hardwareAcceleration: process.env.DN_NVENC === '0' ? 'disable' : 'if-possible', ...(process.env.DN_NVENC === '0' ? { crf: 20 } : { videoBitrate: '10M' }),
+await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: ra, inputProps, chromiumOptions, concurrency: luong, ...(process.env.DN_DOAN ? { frameRange: process.env.DN_DOAN.split('-').map(Number) } : {}), imageFormat: 'jpeg', jpegQuality: 92,
+  hardwareAcceleration: process.env.DN_NVENC === '0' ? 'disable' : 'if-possible', ...(process.env.DN_NVENC === '0' ? { crf: 20 } : { videoBitrate: `${Math.round((CAO > 1080 ? 18 : 10) * (FPS > 30 ? 1.5 : 1))}M` }),
   onProgress: ({ renderedFrames }) => { const b = Math.floor(renderedFrames / 300); if (b !== buoc) { buoc = b; process.stdout.write(`  khung ${renderedFrames}/${so}\r`); } } });
 fs.rmSync(path.dirname(PUB), { recursive: true, force: true });
 console.log(`→ ${path.basename(DIR)}/hinh.mp4 · ${d.toFixed(1)} giây · ${moc.length} cảnh · vẽ ${((Date.now() - t0) / 1000).toFixed(0)} giây (Remotion, ${luong} luồng)`);
