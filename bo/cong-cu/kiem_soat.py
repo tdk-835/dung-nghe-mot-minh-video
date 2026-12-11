@@ -4,12 +4,17 @@
 #   1. soat_loi.js sạch · soat_giong.py sạch · soat_may.py QUA (chạy lại ngay lúc kiểm)
 #   2. soat-ky-thuat.txt (soat_ky_thuat.py) mới hơn video chương và QUA
 #   3. đã chạy soat_video.py SAU lần dựng cuối: mọi tờ to- / noi- / khac- mới hơn xem-chuong-NN.mp4
-#   4. soat-video/da-mo.txt ghi tên MỌI tờ đã mở bằng mắt (+ lỗi tìm được), mới hơn các tờ
+#   4. soat-video/da-mo.txt (người soát 1) + da-mo-2.txt (người soát 2, độc lập) kết luận TỪNG Ô trong o.tsv, mới hơn các tờ; doi_chieu: KHỚP, không còn ô lỗi
+#   4b. dong.json (soat_lien.js) mới hơn canh.js; có cử động thì phải có tờ dong-
+#   4c. máy nghe (soat_nghe.py, khi đã cài faster-whisper): soat-nghe.txt mới hơn giong.mp3, không LỖI; có CẦN NGHE thì soat-nghe-da-nghe.txt mới hơn nó
 # Cả truyện:
 #   5. soat-lien.txt (soat_lien.js) mới hơn mọi canh.js / bo-canh.js, không còn LỖI; có CẦN KIỂM thì soat-lien-da-xem.txt mới hơn nó
 #   6. TIEN-DO.md ghi SAU lần mở tờ cuối và có ngày hôm nay (YYYY-MM-DD) — dòng ghi của lần gửi này (luat/SOAT.md mục 9)
+# Bộ lỗi mẫu: cong-cu/.thu-soat-qua.txt (thu_soat.py bắt đủ) mới hơn mọi máy soát.
 # Gửi bản ghép (không chỉ định chương): bản ghép mới hơn mọi chương + <dự án>/soat-ky-thuat.txt mới hơn video.mp4 và QUA.
-import datetime, glob, os, subprocess, sys
+import datetime, glob, importlib.util, json, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from doi_chieu import doi_chieu
+CO_NGHE = importlib.util.find_spec('faster_whisper') is not None
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
 if len(sys.argv) < 2: sys.exit('python cong-cu/kiem_soat.py <dự án> [chương ...]')
@@ -39,13 +44,26 @@ for c in chuong:
     if not to: loi.append(f'chương {c}: chưa chạy soat_video.py'); continue
     if not glob.glob(os.path.join(sv, 'noi-*.jpg')): loi.append(f'chương {c}: chưa có tờ chỗ nối noi-XX.jpg — chạy soat_video.py bản mới')
     if min(mt(f) for f in cac) < mt(v): loi.append(f'chương {c}: video dựng lại SAU lần soát — chạy lại soat_video.py rồi mở lại hết các tờ')
-    dm = os.path.join(sv, 'da-mo.txt')
-    if not os.path.exists(dm): loi.append(f'chương {c}: chưa có soat-video/da-mo.txt (ghi tên từng tờ đã mở + lỗi tìm được)'); continue
-    if mt(dm) < max(mt(f) for f in cac): loi.append(f'chương {c}: da-mo.txt cũ hơn các tờ soát — mở lại các tờ mới')
-    da_mo_moi = max(da_mo_moi, mt(dm))
-    ghi = open(dm, encoding='utf-8').read()
-    thieu = [os.path.basename(f) for f in cac if os.path.basename(f) not in ghi]
-    if thieu: loi.append(f'chương {c}: chưa mở tờ {", ".join(thieu)}')
+    dj, cj = os.path.join(d, 'dong.json'), os.path.join(d, 'canh.js')
+    if mt(dj) < mt(cj): loi.append(f'chương {c}: dong.json cũ hơn canh.js — chạy soat_lien.js rồi soat_video.py (tờ cử động)')
+    elif json.load(open(dj, encoding='utf-8')) and not glob.glob(os.path.join(sv, 'dong-*.jpg')): loi.append(f'chương {c}: có cử động mà chưa có tờ dong- — chạy lại soat_video.py')
+    if mt(os.path.join(sv, 'o.tsv')) < mt(v): loi.append(f'chương {c}: chưa có o.tsv mới — chạy soat_video.py bản mới')
+    for dm in (os.path.join(sv, 'da-mo.txt'), os.path.join(sv, 'da-mo-2.txt')):
+        if os.path.exists(dm) and mt(dm) < max(mt(f) for f in cac): loi.append(f'chương {c}: {os.path.basename(dm)} cũ hơn các tờ soát — mở lại các tờ mới')
+        da_mo_moi = max(da_mo_moi, mt(dm))
+    ok, bao = doi_chieu(sv)
+    if not ok: loi += [f'chương {c}: {x}' for x in bao[:12]] + ([f'chương {c}: … còn {len(bao) - 12} chỗ (python cong-cu/doi_chieu.py)'] if len(bao) > 12 else [])
+    sn, snx, gm = os.path.join(d, 'soat-nghe.txt'), os.path.join(d, 'soat-nghe-da-nghe.txt'), os.path.join(d, 'giong', 'giong.mp3')
+    if CO_NGHE:
+        if mt(sn) < mt(gm): loi.append(f'chương {c}: chưa chạy soat_nghe.py (máy nghe giọng) sau lần đọc giọng cuối')
+        else:
+            l2 = (open(sn, encoding='utf-8').read().splitlines() + ['', ''])[1]
+            if 'MÁY BẮT' in l2: loi.append(f'chương {c}: soat-nghe.txt còn LỖI — đọc lại câu đó')
+            if 'CẦN NGHE' in l2 and mt(snx) < mt(sn): loi.append(f'chương {c}: soat-nghe.txt có câu CẦN NGHE — nghe từng câu, ghi kết luận vào soat-nghe-da-nghe.txt')
+# bộ lỗi mẫu: máy soát phải còn bắt đủ lỗi cài sẵn sau lần sửa cuối
+may_soat_tep = [os.path.join(CC, f) for f in ('soat_loi.js', 'soat_lien.js', 'soat_video.py', 'soat_ky_thuat.py', 'doi_chieu.py', 'thu_soat.py')]
+if mt(os.path.join(CC, '.thu-soat-qua.txt')) < max(mt(f) for f in may_soat_tep): loi.append('máy soát đã sửa mà chưa chạy lại bộ lỗi mẫu: python cong-cu/thu_soat.py (phải BẮT ĐỦ)')
+if not CO_NGHE: print('CẢNH BÁO: chưa cài máy nghe giọng (soat_nghe.py) — lỗi đọc sai dấu chưa được máy soát')
 # 5. liền mạch cả truyện
 sl, slx = os.path.join(P, 'soat-lien.txt'), os.path.join(P, 'soat-lien-da-xem.txt')
 nguon = glob.glob(os.path.join(P, 'chuong-*', 'canh.js')) + [os.path.join(P, 'bo-canh.js')]

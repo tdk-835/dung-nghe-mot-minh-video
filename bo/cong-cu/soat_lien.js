@@ -11,6 +11,8 @@
 //   · đồ cầm tay chập chờn (có ở cảnh i, mất ở i+1, lại có ở i+2) · hai người đổi phía trái / phải giữa hai cảnh liền nhau (luật 180°)
 //   · đổi ngày ↔ đêm giữa hai cảnh liền nhau mà chuyển cảnh không phải 'hoaCham' / 'den'
 //   · chỗ ma lộ rõ mặt lần đầu (phải đúng câu twist)
+// Ghi thêm mọi cử động (dnTay / dnDi / dnDoiDang / dnChuoi / dnQuay / dnGiatMinh / dnNgaLui / dnNhat / dnLay / dnVai) → <chương>/dong.json
+//   [{ canh, ham, tu, den }] giây tính từ đầu cảnh — soat_video.py dùng để rút tờ cử động dong-XX.jpg (8 khung liền mỗi cử động).
 // Ra: <dự án>/soat-lien.txt (+ bảng từng vai theo cảnh). kiem_soat.py đòi tệp này mới hơn mọi canh.js / bo-canh.js, không còn LỖI,
 // và nếu có CẦN KIỂM thì có soat-lien-da-xem.txt mới hơn soat-lien.txt.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url'), { execFileSync } = require('child_process');
@@ -25,7 +27,7 @@ const MA_DA = ['#A9B3B7', '#6C4747'], LUC = [0.15, 0.5, 0.9];
     const D = path.join(DA, ch), moc = JSON.parse(fs.readFileSync(path.join(D, 'giong', 'moc.json'), 'utf8'));
     const dG = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path.join(D, 'giong', 'giong.mp3')]).toString();
     const bd = moc.map((m, i) => (i === 0 ? 0 : Math.max(0, m.bat_dau - (m.lang_truoc || 0) - 0.1))), kt = moc.map((m, i) => (i + 1 < moc.length ? bd[i + 1] : dG));
-    const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }); pg.on('pageerror', e => loiTrang.push(`${ch}: ${e.message}`));
+    const DONG = []; const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }); pg.on('pageerror', e => loiTrang.push(`${ch}: ${e.message}`));
     await pg.goto(pathToFileURL(path.join(__dirname, 'dung', 'khung.html')).href); await pg.waitForFunction(() => window.san);
     await pg.evaluate(() => {   // bọc vai() TRƯỚC khi nạp bộ cảnh (bộ cảnh có thể gọi vai() lúc khai)
       window.DN_KHONG_ANH = true; window.LIEN = []; window.LIEN_SANG = [];
@@ -42,20 +44,30 @@ const MA_DA = ['#A9B3B7', '#6C4747'], LUC = [0.15, 0.5, 0.9];
           mt: JSON.stringify([o.mt, o.tocMau, o.toc, o.gioi, o.tuoi]) }); };
       const goNg = nguoi; nguoi = function (t, x, y, s, o) { ghi('nguoi', o, x, y, s); return goNg.apply(this, arguments); };
       if (typeof canMat === 'function') { try { const goCm = canMat; canMat = function (t, x, y, s, o) { ghi('canMat', o, x, y, s); return goCm.apply(this, arguments); }; } catch (e) { window.LIEN_KHONG_BOC = 'canMat'; } }
+      window.LIEN_DONG = []; const W = { dnTay: (a) => [[a[1], a[1] + (a[4] ?? 0.6)]], dnDoiDang: (a) => [[a[1], a[1] + (a[4] ?? 1.1)]], dnQuay: (a) => [[a[1], a[1] + (a[4] ?? 0.8)]],
+        dnDi: (a) => [[a[3], a[4]]], dnGiatMinh: (a) => [[a[1] - 0.1, a[1] + 1.2]], dnNgaLui: (a) => [[a[1], a[1] + 0.6 + ((a[2] || {}).lan ?? 3) * 0.55]], dnNhat: (a) => [[a[1], a[1] + 2.4]],
+        dnLay: (a) => [[a[1], a[1] + ((a[2] || {}).nhip ?? 2.6)]], dnVai: (a) => [[a[1], a[1] + ((a[2] || {}).len ?? 0.8) + ((a[2] || {}).nhip ?? 1.7)]],
+        dnChuoi: (a) => (Array.isArray(a[1]) ? a[1].slice(1).map(x => [x[0], x[0] + (x[2] ?? a[2] ?? 1.1)]) : []) };
+      for (const [ten, f] of Object.entries(W)) { if (typeof window[ten] !== 'function') continue; const go = window[ten];
+        try { window[ten] = function () { try { for (const w of f(arguments)) if (isFinite(w[0]) && isFinite(w[1]) && w[1] > w[0]) window.LIEN_DONG.push([ten, w[0], w[1]]); } catch (e) {} return go.apply(this, arguments); }; } catch (e) {} }
       if (typeof kdSang === 'function') { try { const goS = kdSang; kdSang = function (khoa) { window.LIEN_SANG.push(String(khoa)); return goS.apply(this, arguments); }; } catch (e) {} }
     }, MA_DA);
     for (let i = 0; i < moc.length; i++) {
       const c = { ch, i, text: moc[i].text || '', ng: [], sang: new Set() };
       for (const u of LUC) {
-        const r = await pg.evaluate(([i, t, u, mm]) => { window.LIEN = []; window.LIEN_SANG = []; const c = (window.CANH || [])[i]; if (c) c._m = mm;
+        const r = await pg.evaluate(([i, t, u, mm]) => { window.LIEN = []; window.LIEN_SANG = []; window.LIEN_DONG = []; const c = (window.CANH || [])[i]; if (c) c._m = mm;
           let e = null; try { window.veKhung(i, t, u, { text: '' }); } catch (x) { e = x.message; }
-          return { e, ng: window.LIEN, sang: window.LIEN_SANG, meta: c ? { chuyen: c.chuyen || '', doiDo: c.doiDo || '', maLo: c.maLo || '' } : {} }; },
+          return { e, ng: window.LIEN, sang: window.LIEN_SANG, dong: window.LIEN_DONG, meta: c ? { chuyen: c.chuyen || '', doiDo: c.doiDo || '', maLo: c.maLo || '' } : {} }; },
           [i, (kt[i] - bd[i]) * u, u, { loiTu: moc[i].bat_dau - bd[i], dai: kt[i] - bd[i], lang: moc[i].lang_truoc || 0 }]);
         if (r.e) loiTrang.push(`${ch} cảnh ${i + 1}: ${r.e}`);
-        r.ng.forEach(n => { n.u = u; c.ng.push(n); }); r.sang.forEach(s => c.sang.add(s)); Object.assign(c, r.meta);
+        r.ng.forEach(n => { n.u = u; c.ng.push(n); }); r.sang.forEach(s => c.sang.add(s)); Object.assign(c, r.meta); (c.dongTho = c.dongTho || []).push(...(r.dong || []));
       }
       c.sang = [...c.sang]; CANH.push(c);
+      { const dai = kt[i] - bd[i], ds = c.dongTho.map(([h, a, b]) => [h, Math.max(0, a), Math.min(dai, b)]).filter(([, a, b]) => b - a > 0.05).sort((x, y) => x[1] - y[1]), gop = [];   // gộp cử động chồng nhau
+        for (const [h, a, b] of ds) { const g = gop[gop.length - 1]; if (g && a <= g.den + 0.15) { g.den = Math.max(g.den, b); if (!g.ham.includes(h)) g.ham.push(h); } else gop.push({ canh: i, ham: [h], tu: a, den: b }); }
+        DONG.push(...gop.map(g => ({ canh: g.canh, ham: g.ham.join('+'), tu: +g.tu.toFixed(2), den: +g.den.toFixed(2) }))); delete c.dongTho; }
     }
+    fs.writeFileSync(path.join(D, 'dong.json'), JSON.stringify(DONG, null, 0).replace(/\},\{/g, '},\n{') + '\n', 'utf8');
     await pg.close(); process.stdout.write(`  đã vẽ ${ch}: ${moc.length} cảnh\n`);
   }
   await br.close();

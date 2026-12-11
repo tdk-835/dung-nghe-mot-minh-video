@@ -1,0 +1,89 @@
+# -*- coding: utf-8 -*-
+"""BỘ LỖI MẪU — thử xem các máy soát còn bắt đủ lỗi không (luat/SOAT.md mục 10). 0 credit, chạy ~1 phút:
+  python cong-cu/thu_soat.py [--giu]
+Dựng một dự án thử trong thư mục tạm, CÀI SẴN lỗi đã biết, chạy từng máy soát, đòi máy bắt đủ 100 %:
+  soat_lien.js   · vai đổi áo giữa hai cảnh cùng chương · ma đổi áo · vai không có trong VAI.md · ghi cử động dnTay vào dong.json
+  soat_loi.js    · đầu bị cắt CHỈ ở lúc 20 % · người lòi khung CHỈ ở lúc 60–70 % (hai lỗi này chỉ máy đo dày mới thấy) · hai người cùng tầm cao lệch
+  soat_ky_thuat  · khung đen 2 s giữa chương · đứng hình 10 s · chớp sáng > 3 lần / giây · im hẳn 3 s · độ to sai · phụ đề khác loi.md
+  soat_video     · một mảng nhảy chỗ (0:02) · một khung chớp rồi mất (0:06) → có trong tờ khac- · có tờ cử động dong-
+  doi_chieu      · hai người soát kết luận lệch một ô → chưa khớp · khớp → qua
+  kiem_soat      · chưa soát mắt → không cho gửi
+Qua hết → ghi cong-cu/.thu-soat-qua.txt; kiem_soat.py đòi tệp này mới hơn mọi máy soát (sửa máy soát nào thì chạy lại bộ này).
+Lỗi mới anh bắt được mà máy đo được → thêm một lỗi cài vào đây (cảnh mới trong CANH_THU hoặc đoạn mới trong video thử)."""
+import glob, json, os, re, shutil, subprocess, sys, tempfile
+import numpy as np
+sys.stdout.reconfigure(encoding='utf-8')
+CC = os.path.dirname(os.path.abspath(__file__)); BO = os.path.dirname(CC)
+KENH = next((d for d in [os.environ.get('DN_KENH', ''), r'C:\Claude\Đừng Nghe Một Mình'] if d and os.path.exists(os.path.join(d, 'kenh', 'nhan-vat.js'))), None)
+GOC = tempfile.mkdtemp(prefix='thu-soat-'); P = os.path.join(GOC, 'ket-qua', 'thu'); D = os.path.join(P, 'chuong-01'); os.makedirs(os.path.join(D, 'giong'))
+if KENH: os.makedirs(os.path.join(GOC, 'kenh')); shutil.copy(os.path.join(KENH, 'kenh', 'nhan-vat.js'), os.path.join(GOC, 'kenh'))
+FPS, W, H, N_CAU, DAI = 30, 640, 360, 8, 4.0; TONG = N_CAU * DAI
+def chay(*a): return subprocess.run(list(a), capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=BO, env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+def doc(f): return open(f, encoding='utf-8').read() if os.path.exists(f) else ''
+
+# ------------------------------------------------------------------ dự án thử
+open(os.path.join(P, 'bo-canh.js'), 'w', encoding='utf-8').write("const S = (ve) => ({ ve(t, u) { ve.call(this, t, u); } });\nconst NEN = () => { ctx.fillStyle = '#5a6a5a'; ctx.fillRect(-50, -50, 2020, 1180); };\n")
+open(os.path.join(P, 'VAI.md'), 'w', encoding='utf-8').write('# Vai\n- THANH_NIEN_NAM — Nhân\n- ONG_GIA — ông\n- THANH_NIEN_NU — ma\n')
+CANH_THU = [
+    "S(function (t, u) { NEN(); nguoi(t, 700, 950, 1.6, vai('THANH_NIEN_NAM', { aoMau: '#3A4E6E' })); nguoi(t, 1250, 950, 1.6, vai('ONG_GIA', {})); })",
+    "S(function (t, u) { NEN(); nguoi(t, 900, 950, 1.6, vai('THANH_NIEN_NAM', Object.assign({ aoMau: '#7E6244' }, dnTay(t, 1.0, 'buong', 'chapTay', 0.6)))); })",   # đổi áo giữa cảnh + cử động
+    "S(function (t, u) { NEN(); nguoi(t, 900, 950, 1.6, vai('THANH_NIEN_NU', { daMau: '#A9B3B7', aoMau: '#DDE5E9' })); })",
+    "S(function (t, u) { NEN(); nguoi(t, 900, 950, 1.6, vai('THANH_NIEN_NU', { daMau: '#A9B3B7', aoMau: '#8A4A44' })); nguoi(t, 1400, 950, 1.6, vai('BA_GIA', {})); })",   # ma đổi áo + vai lạ
+    "S(function (t, u) { NEN(); nguoi(t, 900, u < 0.25 ? 260 : 950, 1.6, vai('THANH_NIEN_NAM', { aoMau: '#3A4E6E' })); })",   # đầu cắt chỉ lúc 10–20 %
+    "S(function (t, u) { NEN(); nguoi(t, u > 0.55 && u < 0.75 ? 1950 : 900, 950, 1.6, vai('THANH_NIEN_NAM', { aoMau: '#3A4E6E' })); })",   # lòi khung chỉ lúc 60–70 %
+    "S(function (t, u) { NEN(); nguoi(t, 600, 950, 1.3, vai('THANH_NIEN_NAM', { aoMau: '#3A4E6E' })); nguoi(t, 1300, 950, 2.1, vai('ONG_GIA', {})); })",   # cùng tầm cao lệch
+    "S(function (t, u) { NEN(); nguoi(t, 900, 950, 1.6, vai('ONG_GIA', {})); })",
+]
+open(os.path.join(D, 'canh.js'), 'w', encoding='utf-8').write('window.CANH = [\n  ' + ',\n  '.join(CANH_THU) + '\n];\nwindow.CANH.forEach(c => { c.tong = "tu_nhien"; });\n')
+moc = [{'text': f'Câu thử số {i + 1}.', 'bat_dau': i * DAI + 0.3, 'ket_thuc': i * DAI + 3.6, 'lang_truoc': 0.2} for i in range(N_CAU)]
+json.dump(moc, open(os.path.join(D, 'giong', 'moc.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+open(os.path.join(D, 'loi.md'), 'w', encoding='utf-8').write('\n'.join(m['text'] if i != 2 else 'Câu này khác giọng.' for i, m in enumerate(moc)) + '\n')   # câu 3 lệch lời
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'sine=f=220:d={TONG}', '-ar', '48000', os.path.join(D, 'giong', 'giong.mp3')], check=True)
+
+# ------------------------------------------------------------------ video thử (cài lỗi kỹ thuật + khung lạ)
+xx = np.arange(W)[None, :]; yy = np.arange(H)[:, None]
+def khung(k):
+    t = k / FPS
+    if 9.0 <= t < 11.0: return np.zeros((H, W, 3), np.uint8)                        # khung đen 2 s
+    kk = min(k, int(12 * FPS)) if 12.0 <= t < 22.0 else k                            # đứng hình 10 s
+    g = 110 + 18 * np.sin(2 * np.pi * (xx + yy * 0.3 + kk) / 160)
+    f = np.repeat(g[:, :, None], 3, 2).astype(np.uint8)
+    if t < 2.0: f[100:160, 100:160] = 230                                            # mảng nhảy chỗ ở 0:02
+    else: f[150:210, 300:360] = 230
+    if k == int(6.0 * FPS): f[60:120, 450:510] = 240                                  # một khung chớp rồi mất ở 0:06
+    if 24.0 <= t < 25.5 and (k // 3) % 2: f[:] = 245                                 # chớp cả khung 5 lần / giây
+    return f
+v = os.path.join(D, 'xem-chuong-01.mp4')
+p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                      '-f', 'lavfi', '-i', f'sine=f=330:d={TONG}', '-filter:a', "volume=0.05,volume=enable='between(t,27,30)':volume=0", '-ar', '48000',
+                      '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-c:a', 'aac', '-shortest', v], stdin=subprocess.PIPE)
+for k in range(int(TONG * FPS)): p.stdin.write(khung(k).tobytes())
+p.stdin.close(); p.wait()
+
+# ------------------------------------------------------------------ chạy máy, đếm lỗi bắt được
+KQ = []
+def can(ten, dk, goi=''): KQ.append((ten, bool(dk))); print(('  ✓ ' if dk else '  ✗ ') + ten + ('' if dk else f'  {goi}'))
+print('soat_lien.js'); r = chay('node', os.path.join(CC, 'soat_lien.js'), P); sl = doc(os.path.join(P, 'soat-lien.txt'))
+can('thoát mã 1', r.returncode == 1, r.stderr[-300:]); can('vai đổi áo giữa hai cảnh cùng chương', 'ĐỔI ĐỒ GIỮA CẢNH' in sl); can('ma đổi áo', 'MA ĐỔI ÁO' in sl)
+can('vai không có trong VAI.md', 'BA_GIA' in sl and 'VAI.md' in sl)
+dj = json.loads(doc(os.path.join(D, 'dong.json')) or '[]'); can('ghi cử động dnTay vào dong.json', any('dnTay' in x['ham'] and x['canh'] == 1 for x in dj), str(dj)[:200])
+print('soat_loi.js'); r = chay('node', os.path.join(CC, 'soat_loi.js'), D); so = doc(os.path.join(D, 'soat-loi.txt'))
+can('đầu bị cắt chỉ ở lúc 20 % (máy đo dày)', re.search(r'cảnh 5 · [\d ·]*% · .*đầu bị cắt', so), so[:400]); can('người lòi khung chỉ ở lúc 60–70 % (máy đo dày)', re.search(r'cảnh 6 · [\d ·]*% · .*lòi ra ngoài khung', so), so[:400])
+can('hai người cùng tầm cao lệch', re.search(r'cảnh 7 · .*cao lệch', so), so[:400])
+print('soat_ky_thuat.py'); r = chay(sys.executable, os.path.join(CC, 'soat_ky_thuat.py'), P, '01'); kt = doc(os.path.join(D, 'soat-ky-thuat.txt'))
+for ten, chu in [('khung đen 2 s giữa chương', 'khung đen từ 0:09'), ('đứng hình 10 s', 'đứng hình từ 0:1'), ('chớp sáng > 3 lần / giây', 'chớp sáng'), ('im hẳn 3 s', 'im hẳn'), ('độ to sai', 'độ to'), ('phụ đề khác loi.md', 'câu 3: chữ phụ đề')]: can(ten, chu in kt, kt[:500])
+print('soat_video.py'); r = chay(sys.executable, os.path.join(CC, 'soat_video.py'), P, '01'); ot = doc(os.path.join(D, 'soat-video', 'o.tsv'))
+la = [float(m.group(1)) * 60 + float(m.group(2)) for m in re.finditer(r'(\d+):(\d+\.\d+) LẠ', ot)]
+can('mảng nhảy chỗ ở 0:02 vào tờ khac-', any(abs(x - 2.0) < 0.15 for x in la), f'chỗ lạ: {la}'); can('khung chớp rồi mất ở 0:06 vào tờ khac-', any(abs(x - 6.0) < 0.15 for x in la), f'chỗ lạ: {la}')
+can('có tờ cử động dong-', glob.glob(os.path.join(D, 'soat-video', 'dong-*.jpg')), r.stdout[-300:])
+print('doi_chieu.py'); sv = os.path.join(D, 'soat-video'); o = [d.split('\t')[0] for d in ot.splitlines() if d and not d.startswith('#')]
+open(os.path.join(sv, 'da-mo.txt'), 'w', encoding='utf-8').write(''.join(f'{x} ok\n' for x in o)); open(os.path.join(sv, 'da-mo-2.txt'), 'w', encoding='utf-8').write(''.join(f'{x} ok\n' if i else f'{x} lỗi: thử\n' for i, x in enumerate(o)))
+r1 = chay(sys.executable, os.path.join(CC, 'doi_chieu.py'), P, '01'); shutil.copy(os.path.join(sv, 'da-mo.txt'), os.path.join(sv, 'da-mo-2.txt')); r2 = chay(sys.executable, os.path.join(CC, 'doi_chieu.py'), P, '01')
+can('hai người lệch một ô → chưa khớp', r1.returncode == 1 and 'LỆCH' in r1.stdout, r1.stdout[-300:]); can('hai người khớp → qua', r2.returncode == 0, r2.stdout[-300:])
+print('kiem_soat.py'); r = chay(sys.executable, os.path.join(CC, 'kiem_soat.py'), P, '01'); can('dự án còn lỗi → không cho gửi', r.returncode == 1 and 'CHƯA ĐƯỢC GỬI' in r.stdout, r.stdout[-300:])
+
+n = sum(1 for _, ok in KQ if ok); print(f'\nBẮT {n}/{len(KQ)}' + (' — ĐỦ' if n == len(KQ) else ' — MÁY SOÁT ĐANG SÓT LỖI, sửa máy trước khi dùng'))
+if n == len(KQ): open(os.path.join(CC, '.thu-soat-qua.txt'), 'w', encoding='utf-8').write(f'BẮT {n}/{len(KQ)}\n')
+if '--giu' in sys.argv: print('dự án thử:', P)
+else: shutil.rmtree(GOC, ignore_errors=True)
+sys.exit(0 if n == len(KQ) else 1)

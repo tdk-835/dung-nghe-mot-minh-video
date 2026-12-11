@@ -6,7 +6,15 @@
                 soát hai cảnh chồng nhau, ma hiện trước cú hù, kiểu chuyển (MAY-QUAY.md mục "Chuyển cảnh")
   · khac-XX.jpg khung KHÁC THƯỜNG máy dò được giữa cảnh (một khung chớp rồi mất · một mảng nhảy chỗ cục bộ — tay / đồ / người nhảy):
                 một hàng 3 ô (khung trước · khung lạ · khung sau), khoanh đỏ chỗ đổi, 4 chỗ / tờ, tối đa 24 chỗ / chương (lạ nhất trước)
-Mở HẾT mọi tờ (to-, noi-, khac-), ghi tên từng tờ + lỗi tìm được vào soat-video/da-mo.txt. kiem_soat.py kiểm đủ cả 3 loại."""
+  · dong-XX.jpg tờ CỬ ĐỘNG: mỗi cử động (dnTay / dnDi / dnDoiDang / dnChuoi / dnQuay / dnGiatMinh / dnNgaLui / dnNhat / dnLay / dnVai, lấy từ
+                <chương>/dong.json do soat_lien.js ghi) rút 8 khung liền đều từ đầu tới cuối cử động, 2 hàng × 4 ô, 2 cử động / tờ —
+                bắt tay rời / chân trượt / đồ nhảy tay / dáng gãy giữa lúc đang cử động
+Mỗi ô có số #NN in góc trái; soat-video/o.tsv liệt kê MỌI ô (mã « to-01#03 » + nhãn).
+Mở HẾT mọi tờ, ghi kết luận TỪNG Ô vào soat-video/da-mo.txt (người soát 1) và da-mo-2.txt (người soát 2, soát độc lập), mỗi dòng:
+  to-01#03 ok            (ok = qua đủ 6 điều luat/SOAT.md 4.2)
+  to-01#04 lỗi: tay trái rời vai
+  khac-01#02 cố ý: điện thoại rung        (chỉ ô tờ khac-)
+rồi chạy doi_chieu.py. kiem_soat.py đòi đủ mọi ô ở cả hai tệp, hai người khớp nhau, không còn ô lỗi."""
 import json, os, subprocess, sys, glob
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -22,7 +30,7 @@ if not args: sys.exit(__doc__)
 P = args[0].rstrip('/\\')
 chuong = [x[-2:] for x in args[1:]] or sorted(os.path.basename(d)[-2:] for d in glob.glob(os.path.join(P, 'chuong-[0-9][0-9]')))
 FW, FH, w, h, DAY = 640, 360, 160, 90, 15     # ô tờ soát · khung đo · số hàng đáy (vùng phụ đề) bỏ khi đo
-NOI = [-0.3, 0.1, 0.25, 0.6]
+NOI = [-0.3, 0.1, 0.25, 0.6]; MAX_DONG = 40
 try: FONT = ImageFont.truetype('C:/Windows/Fonts/arial.ttf' if os.name == 'nt' else '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 22)
 except Exception: FONT = ImageFont.load_default()
 
@@ -32,7 +40,7 @@ def probe(v):
 
 def giai_ma(v, cao, rong):
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', v, '-an', '-vf', f'scale={rong}:{cao}:flags=area,format=rgb24', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE)
-    n = rong * cao * 3; k = 0
+    n = rong * cao * 3; k = 0; assert n > 0, (rong, cao)
     while True:
         b = p.stdout.read(n)
         if len(b) < n: break
@@ -70,16 +78,17 @@ def do_khac(v, fps, bien):
 def nhan(im, chu, mau=(255, 255, 255)):
     d = ImageDraw.Draw(im); b = d.textbbox((6, 4), chu, font=FONT); d.rectangle([b[0] - 4, b[1] - 3, b[2] + 4, b[3] + 3], fill=(0, 0, 0)); d.text((6, 4), chu, font=FONT, fill=mau)
 
-def to(ds, cot, ra, ten):
-    """ds = [ảnh 640×360]; xếp thành tờ `cot` cột, 3 hàng mỗi tờ."""
-    so = 0
-    for k in range(0, len(ds), cot * 3):
-        nh = ds[k:k + cot * 3]; hang = (len(nh) + cot - 1) // cot; T = Image.new('RGB', (cot * FW, hang * FH), (0, 0, 0))
-        for i, im in enumerate(nh): T.paste(im, ((i % cot) * FW, (i // cot) * FH))
-        so += 1; T.save(os.path.join(ra, f'{ten}-{so:02d}.jpg'), quality=88)
+def to(ds, cot, hang, ra, ten, ghi):
+    """ds = [(ảnh 640×360, nhãn, màu nhãn)]; xếp thành tờ `cot` cột × `hang` hàng; in số ô #NN; ghi (mã ô, nhãn) vào `ghi`."""
+    so = 0; n = cot * hang
+    for k in range(0, len(ds), n):
+        nh = ds[k:k + n]; hg = (len(nh) + cot - 1) // cot; T = Image.new('RGB', (cot * FW, hg * FH), (0, 0, 0)); so += 1
+        for i, (im, chu, mau) in enumerate(nh):
+            nhan(im, f'#{i + 1:02d} {chu}', mau); T.paste(im, ((i % cot) * FW, (i // cot) * FH)); ghi.append((f'{ten}-{so:02d}#{i + 1:02d}', chu))
+        T.save(os.path.join(ra, f'{ten}-{so:02d}.jpg'), quality=88)
     return so
 
-tong = {'to': 0, 'noi': 0, 'khac': 0, 'o': 0}
+tong = {'to': 0, 'noi': 0, 'khac': 0, 'dong': 0, 'o': 0}
 for c in chuong:
     d = os.path.join(P, f'chuong-{c}'); v = os.path.join(d, f'xem-chuong-{c}.mp4'); mf = os.path.join(d, 'giong', 'moc.json')
     if not (os.path.exists(v) and os.path.exists(mf)): print(f'bỏ qua chương {c}: thiếu video hoặc moc.json'); continue
@@ -94,10 +103,18 @@ for c in chuong:
         for j, f in enumerate(luc): can.setdefault(ki(bd[i] + (kt[i] - bd[i]) * f), []).append(('to', i * len(luc) + j, f'{c} c{i + 1} @{f}'))
     for i in range(1, len(m)):
         for j, dt in enumerate(NOI): can.setdefault(ki(bd[i] + dt), []).append(('noi', (i - 1) * 4 + j, f'nối c{i}→c{i + 1} {dt:+.2f}s'))
+    dj, cj = os.path.join(d, 'dong.json'), os.path.join(d, 'canh.js'); dong = []
+    if not os.path.exists(dj) or (os.path.exists(cj) and os.path.getmtime(dj) < os.path.getmtime(cj)): print(f'chương {c}: CHƯA CÓ dong.json mới hơn canh.js — chạy soat_lien.js trước rồi chạy lại soat_video.py (không có tờ cử động)')
+    else: dong = json.load(open(dj, encoding='utf-8'))[:MAX_DONG]
+    for wi, x in enumerate(dong):
+        i = x['canh']
+        if i >= len(m): continue
+        for j in range(8):
+            tt = x['tu'] + (x['den'] - x['tu']) * j / 7; can.setdefault(ki(bd[i] + tt), []).append(('dong', wi * 8 + j, f'{c} c{i + 1} {x["ham"]} {tt:.2f}s'))
     ev, n_ev = do_khac(v, fps, bd[1:]) if KHAC else ([], 0)
     for e, (k, diem, kieu) in enumerate(ev):
         for j, kk in enumerate([k - 1, k, k + 1]): can.setdefault(min(N - 1, max(0, kk)), []).append(('khac', e * 3 + j, f'{c} {int(k / fps // 60)}:{k / fps % 60:05.2f} {["trước", "LẠ", "sau"][j]}'))
-    o = {'to': {}, 'noi': {}, 'khac': {}}; cu = None; khac_cu = {}
+    o = {'to': {}, 'noi': {}, 'khac': {}, 'dong': {}}; cu = None
     for k, f in giai_ma(v, FH, FW):
         if k in can:
             for loai, so, chu in can[k]:
@@ -108,10 +125,14 @@ for c in chuong:
                         dd = np.abs(f.astype(np.int16) - cu.astype(np.int16)).max(axis=2); dd[-DAY * 4:] = 0; ys, xs = np.nonzero(dd > 25)
                         if len(xs): x0, x1, y0, y1 = np.percentile(xs, 2), np.percentile(xs, 98), np.percentile(ys, 2), np.percentile(ys, 98); ImageDraw.Draw(im).rectangle([x0 - 6, y0 - 6, x1 + 6, y1 + 6], outline=(255, 40, 40), width=4)
                         chu += f' · {ev[e][2]} ×{ev[e][1]:.0f}'
-                nhan(im, chu, (255, 120, 120) if loai == 'khac' and so % 3 == 1 else (255, 255, 255)); o[loai][so] = im
+                o[loai][so] = (im, chu, (255, 120, 120) if loai == 'khac' and so % 3 == 1 else (255, 255, 255))
         cu = f
-    n_to = to([o['to'][k] for k in sorted(o['to'])], 4, ra, 'to'); n_noi = to([o['noi'][k] for k in sorted(o['noi'])], 4, ra, 'noi'); n_khac = to([o['khac'][k] for k in sorted(o['khac'])], 3, ra, 'khac')
-    so_o = len(o['to']) + len(o['noi']) + len(o['khac'])
-    tong['to'] += n_to; tong['noi'] += n_noi; tong['khac'] += n_khac; tong['o'] += so_o
-    print(f'chương {c}: {len(m)} cảnh × {len(luc)} lúc → {n_to} tờ to · {len(m) - 1} chỗ nối → {n_noi} tờ noi · {len(ev)} chỗ lạ (máy thấy {n_ev}) → {n_khac} tờ khac · {so_o} ô')
-print(f'TỔNG {tong["o"]} ô · {tong["to"]} tờ to · {tong["noi"]} tờ noi · {tong["khac"]} tờ khac — phải mở hết từng tờ bằng mắt, ghi vào soat-video/da-mo.txt')
+    ghi = []; xep = lambda l: [o[l][k] for k in sorted(o[l])]
+    n_to = to(xep('to'), 4, 3, ra, 'to', ghi); n_noi = to(xep('noi'), 4, 3, ra, 'noi', ghi); n_khac = to(xep('khac'), 3, 4, ra, 'khac', ghi); n_dong = to(xep('dong'), 4, 4, ra, 'dong', ghi)
+    with open(os.path.join(ra, 'o.tsv'), 'w', encoding='utf-8') as g:
+        g.write(f'# {c} · {len(ghi)} ô · dong.json: {len(dong)} cử động\n'); [g.write(f'{a}\t{b}\n') for a, b in ghi]
+    so_o = len(ghi)
+    for k, n in (('to', n_to), ('noi', n_noi), ('khac', n_khac), ('dong', n_dong)): tong[k] += n
+    tong['o'] += so_o
+    print(f'chương {c}: {len(m)} cảnh × {len(luc)} lúc → {n_to} tờ to · {len(m) - 1} chỗ nối → {n_noi} tờ noi · {len(ev)} chỗ lạ (máy thấy {n_ev}) → {n_khac} tờ khac · {len(dong)} cử động → {n_dong} tờ dong · {so_o} ô')
+print(f'TỔNG {tong["o"]} ô · {tong["to"]} tờ to · {tong["noi"]} tờ noi · {tong["khac"]} tờ khac · {tong["dong"]} tờ dong — mở hết từng tờ, ghi kết luận TỪNG Ô vào da-mo.txt (+ người soát 2: da-mo-2.txt), rồi chạy doi_chieu.py')

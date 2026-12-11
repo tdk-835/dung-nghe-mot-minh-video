@@ -18,7 +18,7 @@ Bản 2 xếp lại thành **6 tầng soát theo đúng thứ tự làm video**,
 ## CỔNG BẮT BUỘC — không có ngoại lệ
 Trước khi gửi anh **bất kỳ** video nào (chương, hook, bản ghép, bản điện thoại): chạy
 `python cong-cu/kiem_soat.py <dự án> [chương …]`. **Thoát mã 1 = KHÔNG ĐƯỢC GỬI**, kể cả khi anh giục.
-Máy kiểm từng chương: chạy lại `soat_loi` + `soat_giong` + `soat_may` (phải sạch) · `soat-ky-thuat.txt` mới hơn video và QUA · đã chạy `soat_video.py` sau lần dựng cuối · `chuong-NN/soat-video/da-mo.txt` ghi tên **từng tờ** `to-` / `noi-` / `khac-` đã mở bằng mắt, kèm lỗi tìm được. Cả truyện: `soat-lien.txt` mới hơn mọi `canh.js` / `bo-canh.js`, không còn LỖI, có CẦN KIỂM thì `soat-lien-da-xem.txt` mới hơn nó · `TIEN-DO.md` ghi sau lần mở tờ cuối, có ngày hôm nay (YYYY-MM-DD). Bản dài: bản ghép mới hơn mọi chương + `<dự án>/soat-ky-thuat.txt` QUA.
+Máy kiểm từng chương: chạy lại `soat_loi` + `soat_giong` + `soat_may` (phải sạch) · `soat-ky-thuat.txt` mới hơn video và QUA · `soat_video.py` chạy sau lần dựng cuối (`o.tsv` mới) · `dong.json` mới hơn `canh.js`, có cử động thì có tờ `dong-` · **hai người soát** kết luận TỪNG Ô (`da-mo.txt` + `da-mo-2.txt`), `doi_chieu` KHỚP, không còn ô lỗi · máy nghe (khi đã cài): `soat-nghe.txt` không LỖI, câu CẦN NGHE đã nghe. Cả truyện: `soat-lien.txt` mới hơn mọi `canh.js` / `bo-canh.js`, không còn LỖI, có CẦN KIỂM thì `soat-lien-da-xem.txt` mới hơn nó · `TIEN-DO.md` ghi sau lần mở tờ cuối, có ngày hôm nay (YYYY-MM-DD) · **bộ lỗi mẫu** `.thu-soat-qua.txt` mới hơn mọi máy soát. Bản dài: bản ghép mới hơn mọi chương + `<dự án>/soat-ky-thuat.txt` QUA.
 **Máy tự chặn**: hook `cong-cu/chan_gui.py` (PreToolUse · SendUserFile, trong `~/.claude/settings.json`) chạy cổng này mỗi lần gửi video trong `ket-qua/`. Không gỡ, không lách hook.
 Chỉ ghi một tờ vào `da-mo.txt` **sau khi đã thật sự mở tờ đó** (Read ảnh). Ghi khống là nói dối anh.
 **Cổng chỉ kiểm thủ tục, không kiểm chất lượng.** Qua cổng chưa có nghĩa là sạch. Phải đi đủ 6 tầng dưới đây.
@@ -45,11 +45,12 @@ Anh giục gửi mà cổng chưa qua thì nói thật còn thiếu bước nào
 | 2.3 | Đọc đúng chữ, đúng dấu | [TAI] nghe **mọi câu mới đọc / đọc lại**, so với `loi.md`. Máy không bắt được đọc sai dấu | Không câu nào sai chữ | CHẶN |
 | 2.4 | Đúng người nói | [TAI] + [MẮT] `bang-giong.json`: đúng giới, đúng tuổi, ma đúng `kieu_ma`, mỗi vai một mã giọng suốt truyện | Không lẫn | CHẶN |
 | 2.5 | Giọng mới hơn lời | [MÁY] `soat_giong` báo `loi.md` mới hơn `giong.mp3` | Không còn | CHẶN |
+| 2.6 | Máy nghe giọng | [MÁY] `python cong-cu/soat_nghe.py <dự án> 0N` (faster-whisper chạy trên máy, 0 credit): cắt giọng theo từng câu, nghe ra chữ, so với lời. Khác hẳn (< 50 %) = LỖI → đọc lại · chữ lệch / **SAI DẤU?** = CẦN NGHE → [TAI] nghe đúng câu đó, ghi kết luận từng câu vào `soat-nghe-da-nghe.txt` | Không LỖI, mọi câu CẦN NGHE có kết luận | CHẶN |
 
 ## Tầng 3 · Soát hình trước khi dựng — trên `canh.js`, khung tĩnh
 | # | Soát | Cách | Qua khi | Mức |
 |---|---|---|---|---|
-| 3.1 | Máy soát hình + màu | [MÁY] `node cong-cu/soat_loi.js <dự án>/chuong-0N` | "Máy không bắt lỗi nào". `xuat.js --chuong` tự từ chối dựng nếu chưa sạch | CHẶN |
+| 3.1 | Máy soát hình + màu | [MÁY] `node cong-cu/soat_loi.js <dự án>/chuong-0N` — đo hình **9 lúc mỗi cảnh** (10…90 %: đầu bị cắt, lòi khung > 30 % từ lúc 60 %, cao lệch), màu + ảnh phóng to ở 40 / 90 %. Lòi khung cố ý (qua vai, đi ra khỏi khung) thì khai `CANH[i].raKhung = 'lý do'` → CẦN KIỂM. `--thua` = 2 lúc, chỉ để thử nhanh | "Máy không bắt lỗi nào". `xuat.js --chuong` tự từ chối dựng nếu chưa sạch | CHẶN |
 | 3.2 | Từng người phóng to | [MẮT] mở `soat-nguoi.jpg`, đối chiếu **từng dòng** bảng "Lỗi anh từng bắt" (`luat/HINH.md`). Ô nghi thì cắt ảnh to | Mở hết các ô | CHẶN |
 | 3.3 | Cử động + che khuất | [MẮT] `node cong-cu/soi_canh.js <chương>` (4 lúc / cảnh; cảnh nhiều shot thì soi đủ từng shot) | Không lơ lửng, xuyên vật, sương đè người, quầng không đèn, ma lộ sớm | CHẶN |
 | 3.4 | Bàn tay + đạo cụ | [MẮT] cắt ảnh to **mọi** cảnh có tay cầm vật, vẫy, gõ, chỉ, đưa đồ; người đứng trên đò / bến; đồ trên mặt phẳng; vật gần mặt nước | Báo số cảnh đã phóng to | CHẶN |
@@ -63,8 +64,8 @@ Anh giục gửi mà cổng chưa qua thì nói thật còn thiếu bước nào
 | # | Soát | Cách | Qua khi | Mức |
 |---|---|---|---|---|
 | 4.0 | Bản xem chương có tiếng thật | [MÁY] dựng hình `xuat.js --chuong` rồi trộn tiếng **y như bản ghép**: `node cong-cu/dung/xuat.js --ghep <dự án> --chi 0N` → `chuong-0N/xem-chuong-0N.mp4` (giọng + nhạc + tiếng đêm + tiếng động, −14 LUFS). Không ghép tay bằng ffmpeg | Có tệp | CHẶN |
-| 4.1 | Rút khung dày | [MÁY] `python cong-cu/soat_video.py <dự án> 0N` → `to-XX` (mọi cảnh 3 lúc 15 · 50 · 85 %) + `noi-XX` (mọi chỗ nối, 4 ô) + `khac-XX` (khung lạ máy dò, khoanh đỏ, tối đa 24 chỗ / chương). **Chương 00, chương twist, chương có cảnh vừa sửa: thêm `--day` (5 lúc / cảnh)** | Có đủ 3 loại tờ | CHẶN |
-| 4.2 | Mở hết mọi tờ | [MẮT] Read **từng** tờ `to-` / `noi-` / `khac-`; đối chiếu bảng lỗi `HINH.md` + `DONG-TAC.md` + 8 ô màu; ô nghi thì cắt ảnh to; ghi tên tờ + lỗi vào `soat-video/da-mo.txt`. Tờ `khac-`: mỗi chỗ khoanh đỏ kết luận "cố ý" (đèn lay, ma chớp, điện thoại rung) hay "lỗi" | Đã mở đủ "TỔNG N ô" máy in ra | CHẶN |
+| 4.1 | Rút khung dày | [MÁY] chạy `node cong-cu/soat_lien.js <dự án>` trước (ghi `dong.json`), rồi `python cong-cu/soat_video.py <dự án> 0N` → `to-XX` (mọi cảnh 3 lúc 15 · 50 · 85 %) + `noi-XX` (mọi chỗ nối, 4 ô) + `khac-XX` (khung lạ máy dò, khoanh đỏ, tối đa 24 chỗ) + **`dong-XX` (mỗi cử động dnTay / dnDi / dnDoiDang / dnChuoi / dnQuay / dnGiatMinh / dnNgaLui / dnNhat / dnLay / dnVai: 8 khung liền từ đầu tới cuối cử động)** + `o.tsv` (mã mọi ô, ô nào cũng in số #NN). **Chương 00, chương twist, chương có cảnh vừa sửa: thêm `--day` (5 lúc / cảnh)** | Có đủ các loại tờ | CHẶN |
+| 4.2 | Kết luận từng ô, hai người soát | [MẮT] **Người 1** (luồng làm chương) Read từng tờ, ghi `soat-video/da-mo.txt` **mỗi ô một dòng**: `to-01#03 ok` · `dong-02#05 lỗi: tay phải rời vai` · `khac-01#02 cố ý: điện thoại rung` (cố ý chỉ cho ô `khac-`). **ok = qua đủ 6 điều:** ① chân / mông chạm nền, không lơ lửng, không thấy dưới nước · ② tay liền vai, đúng dáng đã chốt, không gãy / thừa / ngắn dài · ③ đồ đúng tay, đúng lớp, không nhảy · ④ mặt đúng vai, ma đúng bậc lộ mặt · ⑤ hình khớp câu lời của cảnh · ⑥ màu theo 8 ô `BANG-MAU.md` mục 7. **Người 2** = một luồng phụ soát độc lập (Agent, chỉ được đọc tờ + `o.tsv` + bảng lỗi, KHÔNG đọc `da-mo.txt`), ghi `da-mo-2.txt` cùng mẫu. Rồi `python cong-cu/doi_chieu.py <dự án> 0N`: ô hai người kết luận khác nhau → mở lại ô đó, ai sai sửa dòng của mình; ô `lỗi` → sửa cảnh, dựng lại, soát lại | Đủ mọi ô ở cả hai tệp, KHỚP, 0 ô lỗi | CHẶN |
 | 4.3 | Chỗ nối cảnh | [MẮT] tờ `noi-XX.jpg` (mỗi hàng một chỗ nối: −0,3 · +0,1 · +0,25 · +0,6 s) | Không hai người / hai cảnh chồng nhau ở cùng nơi; không thấy ma trước cú hù; kiểu chuyển đúng bảng "Chuyển cảnh" `MAY-QUAY.md` | CHẶN |
 | 4.4 | Cú hù | [MÁY] `soat_ky_thuat.py` đo cú giật hình quanh mỗi tiếng `hu` (lệch > 0,1 s = LỖI) + [MẮT] trước hù yên, cắt thẳng vào; sau hù có 1 shot toàn 2–4 s | Khớp | CHẶN |
 | 4.5 | Ma lộ mặt | [MÁY] `node cong-cu/soat_lien.js <dự án>`: ma đổi áo, ma lùi bậc (đã lộ rõ rồi lại che) = LỖI; chỗ lộ rõ lần đầu = CẦN KIỂM (phải đúng câu twist) + [MẮT] bậc 0–2 trên tờ soát | Không lùi bậc, không đổi áo, lộ đúng câu twist | CHẶN |
@@ -114,6 +115,8 @@ Anh giục gửi mà cổng chưa qua thì nói thật còn thiếu bước nào
 | Bảng giọng / xử lý giọng | Tầng 2 mọi chương bị ảnh hưởng → mốc cảnh đổi nên dựng lại → tầng 4 + 5 các chương đó |
 | `tieng.json` / nhạc | Trộn lại (`--ghep --chi` chương đổi, `--ghep` bản dài) → 4.4 + 4.8 → tầng 5 + 6.3 |
 | Ghép lại bản dài | Tầng 6 đủ |
+| Đọc lại giọng (một câu hay cả chương) | `soat_giong` + **`soat_nghe`** chương đó → nghe câu CẦN NGHE → dựng lại → tầng 4 + 5 |
+| Máy soát (`cong-cu/soat_*`, `doi_chieu.py`, `thu_soat.py`) | `python cong-cu/thu_soat.py` phải BẮT ĐỦ trước khi dùng lại — cổng chặn nếu chưa chạy |
 
 ## 9 · Ghi + báo
 `TIEN-DO.md` mỗi lần gửi ghi một dòng **có ngày dạng YYYY-MM-DD** (cổng kiểm): chương · tầng đã đi · số ô / tờ / câu đã mở hoặc nghe · lỗi tìm được · lỗi đã sửa · bước chưa làm.
@@ -127,9 +130,12 @@ Anh giục gửi mà cổng chưa qua thì nói thật còn thiếu bước nào
 | `node cong-cu/soi_canh.js <chương>` | 3.3 | `soi-canh.jpg` |
 | `python cong-cu/soat_may.py <chương>` | 3.6 | in ra màn hình |
 | `python cong-cu/soat_giong.py <dự án> chuong-0N` | 2.1 | `soat-giong.txt` |
+| `python cong-cu/soat_nghe.py <dự án> [0N]` | 2.6 | `soat-nghe.txt` (máy nghe, cần cài faster-whisper) |
 | `node cong-cu/dung/xuat.js --ghep <dự án> --chi 0N` | 4.0 | `xem-chuong-0N.mp4` (trộn như bản ghép) |
-| `python cong-cu/soat_video.py <dự án> [0N] [--day] [--khong-khac]` | 4.1–4.3 | `soat-video/to-` · `noi-` · `khac-XX.jpg` |
+| `python cong-cu/soat_video.py <dự án> [0N] [--day] [--khong-khac]` | 4.1–4.3 | `soat-video/to-` · `noi-` · `khac-` · `dong-XX.jpg` + `o.tsv` |
+| `python cong-cu/doi_chieu.py <dự án> [0N]` | 4.2 | `soat-video/doi-chieu.txt` (KHỚP / CHƯA KHỚP) |
 | `node cong-cu/soat_lien.js <dự án>` | 4.5, 4.6 | `soat-lien.txt` (+ bảng từng vai theo cảnh) |
 | `python cong-cu/soat_ky_thuat.py <dự án> [0N] [--ghep]` | 4.4, 4.7, 5 | `soat-ky-thuat.txt` |
+| `python cong-cu/thu_soat.py` | bộ lỗi mẫu | dựng dự án thử cài sẵn 20 lỗi đã biết, đòi máy bắt đủ → `cong-cu/.thu-soat-qua.txt`. **Sửa máy soát nào thì chạy lại** (cổng đòi). Lỗi mới anh bắt mà máy đo được → thêm một lỗi cài vào bộ này |
 | `python cong-cu/kiem_soat.py <dự án> [0N]` | cổng | thoát mã 1 = không gửi |
 Máy không thay được mắt và tai: dáng, mặt, tỉ lệ, tay, đúng lời, đọc sai dấu vẫn phải mở / nghe. Máy chỉ chỉ chỗ và chặn chỗ quên.

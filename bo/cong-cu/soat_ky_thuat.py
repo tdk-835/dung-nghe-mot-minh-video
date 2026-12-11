@@ -127,7 +127,11 @@ def soat_chuong(P, c, video, ghi_tep=True):
     for s, du in doan(toi > 0.98, fps):
         dau, cuoi = s < 0.05, s + du > het - 0.05
         if du > DEN_S and not (dau and du <= 1.2) and not (cuoi and du <= 3.0): L.append(f"khung đen từ {gio(s)} dài {du:.1f} s (> 1 s)")
-    for s, du in doan(dong < 0.12, fps):
+    dung = dong < 0.12   # đứng hình: nối qua nháy nhỏ 1–2 khung (khung chốt của bộ mã hoá) nằm giữa hai đoạn đứng
+    for s_, du_ in doan(~dung, fps):
+        a_, b_ = int(round(s_ * fps)), int(round((s_ + du_) * fps))
+        if b_ - a_ <= 2 and a_ > 0 and b_ < N and dung[a_ - 1] and dung[b_] and (dong[a_:b_] < 1.0).all(): dung[a_:b_] = True
+    for s, du in doan(dung, fps):
         if du > DUNG_S: L.append(f"đứng hình từ {gio(s)} dài {du:.1f} s (> 8 s — MAY-QUAY.md: không shot nào đứng một khung quá 8 s)")
     nc, lc = dem_chop(len_, xuong, fps)
     if nc > 3: L.append(f"chớp sáng {nc} lần trong 1 giây quanh {gio(lc)} (> 3 — người xem dễ động kinh; giảm kdChop / kdRung)")
