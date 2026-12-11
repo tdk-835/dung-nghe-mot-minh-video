@@ -113,6 +113,7 @@
       try { return kdSang0(khoa, ve, src); } finally { window.KD_DEM_TRE = cu[0]; window.KD_NGUON = cu[1]; window.KD_NGUON_AM = cu[2]; } }; }
   // da người sống trong cảnh đêm: ấm và đậm màu hơn một bậc, vì lớp ánh trăng của kdSang rút màu + nhuộm lam (ra tới khung vẫn còn ấm nhẹ)
   const DA_DEM = { sang: '#DCC4A8', tai: '#D6BB9C', vang: '#D6BB9C', ngam: '#CDAF90', gia: '#CDAF90' };
+  window.DA_SONG = () => (window._khungDem ? DA_DEM.tai : '#C9BDAD');   // da người SỐNG cho tay / mặt vẽ tay trong canh.js (ngày #C9BDAD, đêm ấm hơn) — cấm ghi thẳng da lạnh cũ #B2BDC2 (soat_loi chặn)
   if (typeof nguoi === 'function') { const nguoi0 = nguoi; let B = null, R = null;
     nguoi = function (t, x, y, s, o = {}) {
       const c = ctx, L = window.KD_NGUON, T = c.getTransform(), muc = window.DN_VIEN_TRANG === undefined ? 0.65 : +window.DN_VIEN_TRANG;

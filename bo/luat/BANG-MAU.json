@@ -226,7 +226,17 @@
       "#594734",
       "#5A5337",
       "#7D6B45"
-    ]
+    ],
+    "da_song_ve_tay": {
+      "ham": "DA_SONG()",
+      "ngay": "#C9BDAD",
+      "dem": "#D6BB9C",
+      "cam": [
+        "#B2BDC2",
+        "#B7BBBE"
+      ],
+      "ghi_chu": "tay / mặt vẽ tay trong canh.js của người sống; soat_loi chặn da lạnh cũ ghi thẳng"
+    }
   },
   "boi_canh": {
     "benh_vien": {

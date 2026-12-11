@@ -10,6 +10,18 @@ const GOC = path.resolve(__dirname, '..', '..');
 const { chromium } = require(path.join(GOC, 'node_modules', 'playwright'));
 const A = process.argv.slice(2), CHE = ['--xem', '--chuong', '--ghep', '--thumb'].find(x => A.includes(x)), DIR = CHE ? path.resolve(A[A.indexOf(CHE) + 1] || '') : null, FPS = Number(process.env.DN_FPS || 30);   // DN_FPS=60: chuyển động mượt gấp đôi (dựng lâu gấp đôi)
 if (!CHE || !DIR || !fs.existsSync(DIR)) { console.error('dùng: --xem|--chuong <thư mục chương>  ·  --ghep|--thumb <thư mục dự án>'); process.exit(2); }
+if (CHE === '--chuong') {   // CỔNG DỰNG (anh chốt 2026-12-12): chỉ dựng chương có soat_loi.js sạch, chạy đủ mọi cảnh, MỚI HƠN mọi tệp vẽ (luat/BANG-MAU.md mục 7)
+  const BO = path.resolve(__dirname, '..', '..'), duAn = path.dirname(DIR), sl = path.join(DIR, 'soat-loi.txt'), cam = (ly) => { console.error(`KHÔNG DỰNG ${path.basename(DIR)}: ${ly}\n  → chạy: node cong-cu/soat_loi.js "${DIR}" rồi sửa hết lỗi máy bắt`); process.exit(3); };
+  if (!fs.existsSync(sl)) cam('chưa chạy soat_loi.js');
+  const bc = fs.readFileSync(sl, 'utf8').split(/\r?\n/), soCanh = (() => { try { return JSON.parse(fs.readFileSync(path.join(DIR, 'giong', 'moc.json'), 'utf8')).length; } catch (e) { return 0; } })();
+  if (!/^Máy không bắt lỗi nào/.test(bc[1] || '')) cam('soat_loi.js còn lỗi (xem soat-loi.txt)');
+  const m = (bc[0] || '').match(/cảnh (\d+)-(\d+)/); if (!m || +m[1] !== 1 || (soCanh && +m[2] !== soCanh)) cam(`soat_loi.js chưa soát đủ mọi cảnh (${m ? m[1] + '-' + m[2] : '?'} / ${soCanh})`);
+  const tSoat = fs.statSync(sl).mtimeMs, moiHon = [path.join(DIR, 'canh.js'), path.join(duAn, 'bo-canh.js'), path.join(duAn, '..', '..', 'kenh', 'nhan-vat.js'), path.join(BO, 'cong-cu', 'soat_loi.js'), path.join(BO, 'luat', 'BANG-MAU.json'), path.join(BO, 'cong-cu', 'dung', 'khung.html'),
+    ...fs.readdirSync(path.join(BO, 'do-nghe')).filter(f => f.endsWith('.js')).map(f => path.join(BO, 'do-nghe', f))].filter(f => fs.existsSync(f) && fs.statSync(f).mtimeMs > tSoat);
+  if (moiHon.length) cam('có tệp vẽ / luật sửa SAU lần soát cuối: ' + moiHon.map(f => path.relative(BO, f).replace(/\\/g, '/')).join(', '));
+
+  if (process.env.DN_CHI_KIEM) { console.log(`QUA CỔNG DỰNG ${path.basename(DIR)}`); process.exit(0); }   // chỉ kiểm cổng, không dựng
+}
 function tim(ten) {
   try { const p = JSON.parse(fs.readFileSync(path.join(GOC, 'cau-hinh', 'may.json'), 'utf8').replace(/^﻿/, ''))[ten]; if (p && fs.existsSync(p)) return p; } catch (e) { }
   const l = path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WinGet', 'Links', ten + '.exe'); return fs.existsSync(l) ? l : ten;
