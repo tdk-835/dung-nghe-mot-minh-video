@@ -1,4 +1,4 @@
-# Hook PreToolUse (SendUserFile): chặn gửi video của kênh "Đừng Nghe Một Mình" khi chưa qua cổng soát (luat/SOAT.md).
+# Hook PreToolUse (SendUserFile + mọi công cụ đăng / tải lên / gửi: YouTube, Drive, email, artifact, lệnh curl / rclone / gh…): chặn gửi video của kênh "Đừng Nghe Một Mình" khi chưa qua cổng soát (luat/SOAT.md).
 # Đọc JSON từ stdin. Video nằm trong .../ket-qua/<dự án>/ thì chạy kiem_soat.py:
 #   chuong-NN/...  -> chỉ chương NN ; còn lại (bản ghép, bản điện thoại, hook) -> mọi chương.
 # Chưa qua -> trả permissionDecision "deny" kèm lý do. Lỗi của chính hook -> cũng chặn (an toàn hơn để lọt).
@@ -17,8 +17,18 @@ try:
     vao = json.loads(sys.stdin.buffer.read().decode('utf-8', 'replace'))
 except Exception as e:
     tra('deny', f'chan_gui.py không đọc được đầu vào ({e}) — chặn cho chắc.')
-cwd = vao.get('cwd') or os.getcwd()
-tep = (vao.get('tool_input') or {}).get('files') or []
+cwd = vao.get('cwd') or os.getcwd(); cong = vao.get('tool_name') or ''; vao_cong = vao.get('tool_input') or {}
+DUONG = re.compile(r'(?:[A-Za-z]:[\\/]|/|\.{0,2}[\\/]?)?[^\s"\'<>|*?]*?\.(?:mp4|mov|mkv|webm|m4v)\b', re.I)
+TAI_LEN = re.compile(r'\b(curl|wget|rclone|gsutil|scp|sftp|ftp|gh\s+release|youtube|yt-?upload|upload|aws\s+s3|az\s+storage|Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\b', re.I)
+def chuoi(x):   # mọi chuỗi trong đầu vào của công cụ (đường dẫn có thể nằm ở bất kỳ trường nào)
+    if isinstance(x, str): yield x
+    elif isinstance(x, (dict, list, tuple)):
+        for v in (x.values() if isinstance(x, dict) else x): yield from chuoi(v)
+if cong in ('Bash', 'PowerShell'):   # lệnh dòng lệnh: chỉ xét khi có tải lên / gửi đi (ffmpeg, soát… không bị chặn)
+    lenh = vao_cong.get('command') or ''
+    tep = DUONG.findall(lenh) if TAI_LEN.search(lenh) else []
+else:
+    tep = [m for s in chuoi(vao_cong) for m in ([s] if s.lower().endswith(DUOI) else DUONG.findall(s))]
 can = {}  # dự án -> set chương (None = mọi chương)
 for f in tep:
     if not isinstance(f, str) or not f.lower().endswith(DUOI): continue

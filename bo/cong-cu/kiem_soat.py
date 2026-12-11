@@ -23,11 +23,19 @@ chuong = [c[-2:] for c in sys.argv[2:]] or sorted(os.path.basename(d)[-2:] for d
 loi = []; mt = lambda f: os.path.getmtime(f) if os.path.exists(f) else 0
 def chay(*a): return subprocess.run(list(a), capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, PYTHONIOENCODING='utf-8'))
 def qua(f): return os.path.exists(f) and (open(f, encoding='utf-8').read().splitlines() + ['', ''])[1].startswith('QUA')
-def may_soat(c):   # ba máy soát chạy lại ngay lúc kiểm (song song từng chương cho kịp hạn 10 phút của hook chan_gui)
-    d = os.path.join(P, f'chuong-{c}'); ra = []
+def nguon_may(c):   # mọi thứ ảnh hưởng tới kết quả ba máy soát: đổi bất kỳ tệp nào → chạy lại
+    d = os.path.join(P, f'chuong-{c}'); k = os.path.dirname(os.path.dirname(os.path.abspath(P)))
+    ds = [os.path.join(d, x) for x in ('canh.js', 'loi.md', f'xem-chuong-{c}.mp4', 'hinh.mp4', os.path.join('giong', 'giong.mp3'), os.path.join('giong', 'moc.json'))]
+    ds += [os.path.join(P, 'bo-canh.js'), os.path.join(k, 'kenh', 'nhan-vat.js'), os.path.join(BO, 'luat', 'BANG-MAU.json'), os.path.join(CC, 'dung', 'khung.html')]
+    ds += glob.glob(os.path.join(BO, 'do-nghe', '*.js')) + [os.path.join(CC, x) for x in ('soat_loi.js', 'soat_giong.py', 'soat_may.py', 'kiem_soat.py')]
+    return max(mt(f) for f in ds)
+def may_soat(c):   # ba máy soát chạy lại khi có gì đổi từ lần qua trước (dấu .qua-may.txt), song song từng chương cho kịp hạn 10 phút của hook chan_gui
+    d = os.path.join(P, f'chuong-{c}'); ra = []; dau = os.path.join(d, '.qua-may.txt')
+    if mt(dau) > nguon_may(c): return ra
     if chay('node', os.path.join(CC, 'soat_loi.js'), d).returncode != 0: ra.append(f'chương {c}: soat_loi.js còn lỗi — chạy lại và sửa')
     if chay(sys.executable, os.path.join(CC, 'soat_giong.py'), P, f'chuong-{c}').returncode != 0: ra.append(f'chương {c}: soat_giong.py còn LỖI (luat/GIONG.md mục 4b)')
     if chay(sys.executable, os.path.join(CC, 'soat_may.py'), d).returncode != 0: ra.append(f'chương {c}: soat_may.py chưa QUA (luat/MAY-QUAY.md)')
+    if not ra: open(dau, 'w', encoding='utf-8').write(f'soat_loi + soat_giong + soat_may QUA {datetime.datetime.now().isoformat(timespec="seconds")}\n')
     return ra
 co_video = [c for c in chuong if os.path.exists(os.path.join(P, f'chuong-{c}', f'xem-chuong-{c}.mp4'))]
 from concurrent.futures import ThreadPoolExecutor
