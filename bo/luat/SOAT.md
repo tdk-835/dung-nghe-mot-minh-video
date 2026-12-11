@@ -22,7 +22,7 @@ Anh giục gửi mà cổng chưa qua → nói thật còn thiếu bước nào,
 | Bước | Làm gì | Qua khi |
 |---|---|---|
 | 1. Máy soát | `node cong-cu/soat_loi.js <dự án>/chuong-0N` cho **mọi** chương | Mọi chương in "Máy không bắt lỗi nào" |
-| 2. Soát logic truyện | Đọc lại **toàn bộ** `loi.md` theo thứ tự, đi đủ 9 ô ở mục "Soát logic" dưới đây | 9 ô đều có câu trả lời; chỗ vướng đã báo anh **trước khi** đọc giọng |
+| 2. Soát truyện | Đọc lại **toàn bộ** `loi.md` theo thứ tự, đi đủ **19 ô mục 6 `luat/QUY-TRINH-VIET.md`** (lõi · gài–lật · nhịp · logic) | 19 ô đều qua; chỗ vướng đã sửa / báo anh |
 | 3. Soát hình từng người | Mở `<chương>/soat-nguoi.jpg` mọi chương, đối chiếu bảng "Lỗi anh từng bắt" (`luat/HINH.md`) | Mở hết các ô, ô nghi đã cắt ảnh to |
 | 3b. Soát màu | Đi 8 ô màu của `luat/BANG-MAU.md` mục 7 trên tờ soát mọi cảnh | Mọi cảnh qua 8 ô; cảnh vướng đã sửa |
 | 3c. Soát máy quay | `python cong-cu/soat_may.py <chương>` (luật `luat/MAY-QUAY.md`) | QUA: zoom ≤ 20 % số cảnh, giật ≤ 3, một khung ≤ 2 lần / chương; nghi khung lặp thì mở lại bằng mắt |
@@ -33,16 +33,9 @@ Anh giục gửi mà cổng chưa qua → nói thật còn thiếu bước nào,
 
 Lỗi anh bắt mới → thêm ngay một dòng vào bảng "Lỗi anh từng bắt" (`luat/HINH.md`), và vào `soat_loi.js` nếu máy đo được.
 
-## Soát logic (bước 2) — 9 ô
-1. **Câu gài ↔ câu lật**: câu ở đầu (tin nhắn, lời dặn, thói quen) khớp đúng câu lật ở sau, kể cả **xưng hô** (ông hỏi "em" thì câu lật phải là câu hỏi em, không phải hỏi cháu).
-2. **Chi tiết lạ có phản ứng**: chỗ nào bất thường (gọi sai tên, giờ lạ) thì nhân vật chính phải có một câu phản ứng / thắc mắc ngay lúc đó.
-3. **Tờ luật ↔ kết**: liệt kê từng điều, bị phá / bị thử ở cảnh nào; số điều bị phá khớp câu kết và tên chương. Nhân vật **làm** gì thì đối chiếu với **chữ** của luật (luật cấm "đáp" mà nhân vật có đáp là đã phá).
-4. **Đồ vật ↔ lời**: lời kể không nhắc đồ đã bỏ khỏi hình (mui, đèn…); hình không thiếu đồ lời nhắc; đồ vật "vẫn đang…" phải có câu đặt trước (dựng điện thoại thì phải có câu dựng).
-5. **Thời gian**: mọi mốc giờ, ngày, "còn N đêm", "bảy đêm trước" cộng đúng; việc nhanh / chậm khớp giờ (chèo như chạy mà tới muộn thì phải có lý do).
-6. **Người**: tuổi, ngoại hình, cách gọi khớp hình ("cụ" thì tóc bạc, mặt già; "chống gậy" thì gậy trong tay); một nhân vật chỉ một tên gọi trong phụ đề. **Trang phục**: mỗi cảnh, đồ của từng người khớp nơi chốn và ngày trong lời kể (chốt truyện ở miền nào; ngày đám / cưới / Tết mặc đúng đồ ngày; đang làm thì đồ nghề; truyện bình thường thì đồ `_NGAY` của đúng miền, chỉ đi ngủ mới mặc đồ thường của vai; nhân vật dân tộc mặc đồ dân tộc mình; truyện xưa đồ xưa của miền; đổi đồ giữa cảnh phải có lý do) — `do-nghe/NHAN-VAT.md` mục "Chọn trang phục theo cảnh". **Cảnh đúng vùng**: nhà, phòng, chợ, bến khớp vùng + thời của truyện, không món nào lạc vùng (`luat/CANH.md`).
-7. **Động cơ**: mỗi người làm việc gì cũng có lý do người xem suy ra được (kẻ xấu vì sao biết món đồ quan trọng; ma vì sao gửi tin cho người này).
-8. **Hook / twist**: đủ 12 ô `luat/HOOK-TWIST.md`, đúng vị trí % theo độ dài thật của video.
-9. **Ma**: bậc lộ mặt chỉ tăng (`luat/HINH.md` "Quy trình ma lộ mặt"); một con ma một bộ áo từ đầu tới cuối, kể cả qua camera / điện thoại; lời tả ma khớp hình.
+## Soát truyện (bước 2) — 19 ô
+Theo mục 6 `luat/QUY-TRINH-VIET.md` (anh chốt 2026-12-12; 9 ô logic cũ + 12 ô HOOK-TWIST cũ đã gộp vào đó, logic là ô 16–19). Ghi thêm cho ô 18 (người, trang phục, cảnh):
+- **Người**: tuổi, ngoại hình, cách gọi khớp hình ("cụ" thì tóc bạc, mặt già; "chống gậy" thì gậy trong tay); một nhân vật chỉ một tên gọi trong phụ đề. **Trang phục**: mỗi cảnh, đồ của từng người khớp nơi chốn và ngày trong lời kể (chốt truyện ở miền nào; ngày đám / cưới / Tết mặc đúng đồ ngày; đang làm thì đồ nghề; truyện bình thường thì đồ `_NGAY` của đúng miền, chỉ đi ngủ mới mặc đồ thường của vai; nhân vật dân tộc mặc đồ dân tộc mình; truyện xưa đồ xưa của miền; đổi đồ giữa cảnh phải có lý do) — `do-nghe/NHAN-VAT.md` mục "Chọn trang phục theo cảnh". **Cảnh đúng vùng**: nhà, phòng, chợ, bến khớp vùng + thời của truyện, không món nào lạc vùng (`luat/CANH.md`).
 
 ## Mẫu báo anh
-> Soát xong N chương: máy sạch N/N · logic 9/9 ô (vướng: …) · màu 8 ô: X cảnh soi, Y cảnh sửa · soát người X ô · video thật Y tờ / Z ô đã mở · lỗi tìm được: … · đã sửa và dựng lại chương: … · chưa làm: … (nếu có).
+> Soát xong N chương: máy sạch N/N · truyện 19/19 ô (vướng: …) · màu 8 ô: X cảnh soi, Y cảnh sửa · soát người X ô · video thật Y tờ / Z ô đã mở · lỗi tìm được: … · đã sửa và dựng lại chương: … · chưa làm: … (nếu có).

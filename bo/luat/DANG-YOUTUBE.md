@@ -8,7 +8,7 @@
 <dòng 2: một câu móc nữa, KHÔNG lộ kết>
 (YouTube chỉ hiện 2 dòng đầu — 2 dòng này quyết người ta có bấm "xem thêm" không)
 
-<3-4 câu tóm chuyện, không lộ kết, không lộ 2 cú lật>
+<3-4 câu tóm chuyện, không lộ kết, không lộ các tầng lật>
 
 <mốc chương — chỉ khi video có ≥ 3 chương>
 0:00 <tên chương 1>

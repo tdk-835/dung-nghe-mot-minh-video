@@ -25,20 +25,8 @@
 Chuyện dài (≥ 8 phút) nên chọn loại có **người gây ra** (bùa ngải, oan khuất, lời nguyền) — đủ chất cho 2 cú lật.
 
 ## Chuyện dài (> 2 phút) — chia chương 3-5 phút
-> **Hook, twist, kết: theo `HOOK-TWIST.md` (anh chốt 2026-12-10) — tệp đó đứng trên bảng dưới đây ở chỗ nào khác nhau** (lật 1 ở 55–70 %, lật 2 ở 75–85 % kèm phát lại cảnh hook, kết dừng ở một lựa chọn bỏ ngỏ, tờ luật 4–5 điều, lỗi nhỏ của nhân vật chính, ma hiện qua thiết bị, giờ chính xác đến phút).
+> **Cốt truyện, hook, twist (ba tầng lật), dàn ý, nhịp, kết: theo `luat/QUY-TRINH-VIET.md` (anh chốt 2026-12-12)** — tờ duy nhất; tệp này chỉ giữ chọn chủ đề, khuôn ≤ 2 phút, giọng kể, câu chữ, sàn.
 Giọng kể chậm có lặng ≈ **140 chữ / phút** → chương 4 phút ≈ 560 chữ ≈ 30-40 câu (câu 12-20 chữ; 1 câu = 1 cảnh — cảnh dùng lại `bo-canh.js` nên không phải vẽ mới từng câu).
-
-**Khung theo % độ dài:**
-| Vị trí | Việc |
-|---|---|
-| **Mở ≤ 5 %** | Vào thẳng **một sự việc đáng sợ có thật trong truyện** (cảnh, tiếng, câu ma nói) — hook bằng chính chuyện, không bằng lời nhử. Rồi chuyển êm về đầu truyện bằng một câu thời gian ("Nhân về làng vào đúng tuần người ta đóng cọc làm cầu."). **Không** báo trước kết cục, **không** hứa "lát nữa mới biết", **không** "muốn biết thì xem tiếp". |
-| **Chương 1** | Người, nơi, nỗi khổ đời thường + **vì sao chuyện xảy ra đúng lúc này** (biến cố mở màn) + gieo luật / lời dặn + gieo **một dấu lạ** (tiếng, vật, mùi) — gieo tự nhiên trong cảnh, không chỉ tay "chi tiết này quan trọng" |
-| **Các chương giữa** | Mỗi chương **lên một nấc** thang sợ: NGHE → THẤY một phần → CHẠM → NHẬP / đối đầu. Dấu lạ lặp ≥ 3 lần, to dần. **Thấy rõ ma lần đầu ở ~50-55 %** |
-| **~50 %** | **Cú lật 1** (người tưởng nạn nhân / người giúp hoá ra có lỗi; ma quen hoá ra đứng về phía mình) |
-| **"Yên giả"** | Có người xử lý → yên vài tháng (nhảy thời gian 1 câu) → ma quay lại dữ hơn |
-| **~70 %** | Trả dấu lạ (lộ nghĩa của tiếng / vật gieo từ đầu) |
-| **~85 %** | **Cú lật 2** (phản diện lộ — có thể nhân vật nghe lén được); chỗ căng nhất có thể chuyển sợ → **thương** (vong xin cứu) |
-| **Kết ≤ 5 %** | Giải mã đủ (ma tự kể / vật chứng), kẻ ác trả giá hoặc để ngỏ, **lời dặn cụ thể**, **vòng về chi tiết mở đầu**, 1 câu bài học đời ngắn; câu cuối lửng |
 
 **Giọng kể như người thật ngồi kể (giọng miền Bắc, ngôi thứ ba):**
 - Gọi nhân vật bằng tên hoặc "ông ấy, bà ấy, cô ấy, cậu ta, hắn"; từ đệm "nhé, đấy, cơ, mà, thế". **Không hỏi người xem** ("các bạn biết không?", "theo bạn…", "lạ không?") và **không nhử** ("lát nữa mới biết", "chưa phải lạ nhất đâu", "muốn biết thì xem"). Kể mạch lạc theo thời gian, như người kể say chuyện chứ không câu khách. Người kể không xưng "tôi" (trừ trong thoại hoặc khúc nhân vật tự kể).
@@ -49,11 +37,6 @@ Giọng kể chậm có lặng ≈ **140 chữ / phút** → chương 4 phút �
 - Mỗi lần sợ kèm **một cái giá ngoài đời** (mất việc, bị chửi, không ai tin) → nhân vật càng cô độc.
 - **Mọi tình tiết phải có lý do trong truyện**: ma muốn gì, vì sao đợi đến bây giờ, vì sao người này mà không phải người khác, vật chứng từ đâu ra. Viết xong dàn ý, tự trả lời từng câu "vì sao?" (ghi vào mục **Soát logic** của dàn ý) trước khi gửi duyệt.
 - **Twist phải đổi nghĩa những gì đã thấy**: mỗi cú lật làm người xem hiểu lại một dấu lạ / một lời dặn đã gieo, không phải thêm một người mới từ trên trời rơi xuống.
-
-**Chuyển chương & móc:**
-- Chuyển bằng **một câu nhảy thời gian** ("khoảng ba tháng sau"), **đổi người kể**, hoặc trong chỗ hẹp thì **đổi hướng nhìn** ("lúc này mới ngước lên").
-- Có thể giữ một chương ở **yên một chỗ hẹp** (gian thờ, ghe, phòng trọ) mà dồn thêm thứ đáng sợ vào; một tiếng gõ đều làm nhịp nền, to dần.
-- **Cuối mỗi chương**: cắt đúng lúc nhân vật bất lực nhất hoặc lộ một bí ẩn mới (câu móc) → chương sau vào thẳng hành động, nhắc lại ≤ 1-2 câu.
 
 **Bỏ:** chào hỏi / xin đăng ký / đọc thư / quảng cáo · tả thân thể, chuyện tục · lan man không dẫn tới sợ · gắn chuyện ma với địa danh có thật (trái Sàn).
 
