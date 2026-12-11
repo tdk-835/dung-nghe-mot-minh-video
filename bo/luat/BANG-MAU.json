@@ -1,11 +1,13 @@
 {
   "meta": {
     "ten": "Bang mau truyen ma (anh chot 2026-12-10)",
-    "phien_ban": "1.2",
-    "ngay": "2026-12-10",
+    "phien_ban": "2.0",
+    "ngay": "2026-12-12",
     "ghi_chu": "Moi ma mau la so do thuc (trung vi o 11x11 px tren khung 960x540). Video: 98 khung cach nhau 10 giay + 24 canh lay diem. Anh bia: 10 anh 640x360.",
     "ghi_chu_1_2": "2026-12-10: anh chot tong chinh 'am' (tram u am + vang cam am gom quanh nguon sang). Cac tong lanh_* / sepia / do_tram giu lai cho chuyen cu, khong dung cho chuyen moi.",
-    "luat_bat_buoc": "Mau tu nhien la mac dinh; chi hook + twist doi sang 'am'. Khong nhuom ca chuong bang tong lanh/do/sepia (anh che dau mat, 2026-12-11). soat_loi bao loi neu canh khong phai tu_nhien/am."
+    "luat_bat_buoc": "Mau tu nhien la mac dinh; chi hook + twist doi sang 'am'. Khong nhuom ca chuong bang tong lanh/do/sepia (anh che dau mat, 2026-12-11). soat_loi bao loi neu canh khong phai tu_nhien/am.",
+    "luat_doc": "luat/BANG-MAU.md la to luat duy nhat ve mau (2026-12-12). File nay chi giu so do may doc.",
+    "ghi_chu_2_0": "2026-12-12: da nguoi song trung tinh hoi am, ma lanh; cay/tre dem toi nga lam; nguoi tach nen (vien trang); hook co diem sang ro. Gia tri chot ghi o BANG-MAU.md muc 8 sau khi anh duyet anh truoc/sau."
   },
   "nguong": {
     "video": {
@@ -77,7 +79,8 @@
       "do_sang": 0.45,
       "do_bao_hoa": 0.22,
       "da": "#B2BDC2",
-      "kieu": "mau_rieng"
+      "kieu": "mau_rieng",
+      "bo_tu": "2026-12-11 (anh che dau mat) - chi giu de doc chuyen cu, khong dung"
     },
     "lanh_toi": {
       "dung_khi": "ngoai troi ban dem: duong, cau, canh dong",
@@ -86,7 +89,8 @@
       "do_bao_hoa": 0.32,
       "da": "#B2BDC2",
       "da_trong_bong": "#7F868F",
-      "kieu": "mau_rieng"
+      "kieu": "mau_rieng",
+      "bo_tu": "2026-12-11 (anh che dau mat) - chi giu de doc chuyen cu, khong dung"
     },
     "trung_tinh": {
       "dung_khi": "trong nha ban dem, canh ket",
@@ -95,7 +99,8 @@
       "do_bao_hoa": 0.26,
       "da": "#D6D9D4",
       "da_vung_sang": "#EEEEE6",
-      "kieu": "mau_rieng"
+      "kieu": "mau_rieng",
+      "bo_tu": "2026-12-11 (anh che dau mat) - chi giu de doc chuyen cu, khong dung"
     },
     "sepia": {
       "dung_khi": "hoi tuong, ky uc",
@@ -112,7 +117,8 @@
         "#8C816F",
         "#9E907B",
         "#B8B19C"
-      ]
+      ],
+      "bo_tu": "2026-12-11 (anh che dau mat) - chi giu de doc chuyen cu, khong dung"
     },
     "do_tram": {
       "dung_khi": "ma dang co mat hoac dang tac dong; canh hook",
@@ -136,7 +142,8 @@
         "#774845",
         "#814F4D",
         "#B26C67"
-      ]
+      ],
+      "bo_tu": "2026-12-11 (anh che dau mat) - chi giu de doc chuyen cu, khong dung"
     },
     "tu_nhien": {
       "dung_khi": "MAC DINH moi canh (anh chot 2026-12-11): giu mau ve tu nhien, sang ro, khong nhuom; khung tu nang vung toi (nangToi)",

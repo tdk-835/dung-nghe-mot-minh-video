@@ -7,7 +7,8 @@
 // o.vat(x, y) vật ở tay phải màn hình · o.vatTrai(x, y) vật ở tay trái · o.nghieng rad (nghiêng đầu)
 
 const NV2 = { vien: '#1b1519', toi: 'rgba(14,10,24,0.38)', rim: 'rgba(178,202,236,0.85)', quang: 'rgba(80,58,74,0.45)' };
-const NV2_DA = { sang: '#B7BBBE', tai: '#B2BDC2', vang: '#B2BDC2', ngam: '#A3B0B6', gia: '#A3B0B6' };   /* bảng màu kênh (luat/BANG-MAU.json): da_goc + da_dao_dong; tên cũ giữ để mã cũ không vỡ */
+const NV2_DA = { sang: '#D0C6B8', tai: '#C9BDAD', vang: '#C9BDAD', ngam: '#C1B3A2', gia: '#C1B3A2' };   /* 2026-12-12 anh duyệt: da người SỐNG hơi ấm (be xám); xám xanh lạnh (#A9B3B7…) chỉ cho MA qua daMau. Cũ: tai #B2BDC2, ngam #A3B0B6, sang #B7BBBE */
+const NV2_DA_CU = { sang: '#B7BBBE', tai: '#B2BDC2', vang: '#B2BDC2', ngam: '#A3B0B6', gia: '#A3B0B6' };   /* da cũ (lạnh) — để làm da MA nếu cần; bảng màu kênh (luat/BANG-MAU.json): da_goc + da_dao_dong; tên cũ giữ để mã cũ không vỡ */
 const NV2_TUOI = {   // h: chiều cao · dau: phóng to đầu (trẻ con đầu to) · vai, eo: bề ngang
   be: { h: 0.56, dau: 1.5, vai: 0.8, eo: 0.92 }, thieu: { h: 0.86, dau: 1.18, vai: 0.9, eo: 0.94 },
   tre: { h: 1.0, dau: 1.1, vai: 1, eo: 1 }, trung: { h: 0.99, dau: 1.1, vai: 1.03, eo: 1.14 }, gia: { h: 0.93, dau: 1.08, vai: 0.97, eo: 1.08 },
