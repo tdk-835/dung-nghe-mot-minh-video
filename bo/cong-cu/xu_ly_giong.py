@@ -5,6 +5,10 @@
 2. Khoảng ngắt theo loại đoạn + "[lặng N]" + dòng "# nghỉ sau: N" (đặt ngay TRƯỚC câu, im N giây sau câu đó). Báo tổng lặng (≤ 22 %).
 3. Tiếng ma: vai có "ma": true trong bang-giong.json → lọc dưới 300 Hz, vang nhẹ, lệch tai trái, nhỏ hơn 2 dB.
    Dòng "# hiệu ứng: điện thoại" trước câu → câu đó đi qua lọc điện thoại (lần ma gọi cuối).
+   Độ to tiếng ma ĐO SAU khi lọc rồi bù cho ra ≈ 2 dB dưới giọng kể (lọc 300 Hz làm mất 8–10 dB).
+3b. Thoại người sống nói nhanh hơn 3,2 chữ/giây → tự kéo chậm (rubberband, giữ cao độ, chậm tối đa 15 %).
+   Muốn chậm hơn (người già, người ốm, lời thú tội): dòng "# chậm: 0,8" ngay trước câu.
+   "[lặng N]" trong loi.md đè số lặng doc_giong ghi sẵn trong moc.json (sửa lặng không cần đọc lại giọng).
 4. Câu ghép tay (vd tiếng guốc thật + lời): đặt sẵn giong/cau-NN.thay.wav → dùng nguyên, không nắn.
 → ghi lại giong/giong.mp3 (stereo 48 kHz, -16 LUFS) + moc.json. Câu gốc cau-NN.wav không bị sửa: chạy lại bao nhiêu lần cũng được."""
 import json, os, re, subprocess, sys
@@ -27,7 +31,7 @@ BG = os.path.join(os.path.dirname(os.path.abspath(CHG.rstrip("/\\"))), "bang-gio
 MA = {k.strip().lower() for k, v in json.load(open(BG, encoding="utf-8")).items() if v.get("ma") is True} if os.path.exists(BG) else set()
 
 # đọc loi.md đúng cách doc_giong đọc (để khớp số câu), kèm loại đoạn / nghỉ / hiệu ứng
-cau, doan, nghi_sau, hieu_ung = [], "qua khu", None, None
+cau, doan, nghi_sau, hieu_ung, lang_loi, cham = [], "qua khu", None, None, None, None
 for l in open(os.path.join(CHG, "loi.md"), encoding="utf-8").read().splitlines():
     t = l.strip()
     if not t: continue
@@ -39,11 +43,19 @@ for l in open(os.path.join(CHG, "loi.md"), encoding="utf-8").read().splitlines()
         m = re.match(r"#\s*nghỉ sau\s*:\s*([\d.,]+)", t)
         if m: nghi_sau = float(m.group(1).replace(",", "."))
         if re.match(r"#\s*hiệu ứng\s*:\s*điện thoại", t): hieu_ung = "dien thoai"
+        m = re.match(r"#\s*chậm\s*:\s*([\d.,]+)", t)
+        if m: cham = float(m.group(1).replace(",", "."))
         continue
-    if t.startswith(">") or re.match(r"^\[lặng\s+[\d.,]+\]\s*$", t): continue
+    m = re.match(r"^\[lặng\s+([\d.,]+)\]\s*$", t)
+    if m: lang_loi = float(m.group(1).replace(",", ".")); continue
+    if t.startswith(">"): continue
     m = re.match(r"^\[thoại:\s*([^\]]+)\]", t); ten = m.group(1).strip().lower() if m else ""
-    cau.append({"doan": doan, "ten": ten, "nghi": nghi_sau, "hu": hieu_ung}); nghi_sau = hieu_ung = None
+    loi = re.sub(r"^\[thoại:[^\]]*\]\s*", "", t)
+    cau.append({"doan": doan, "ten": ten, "nghi": nghi_sau, "hu": hieu_ung, "lang": lang_loi, "cham": cham, "chu": len(loi.split())})
+    nghi_sau = hieu_ung = lang_loi = cham = None
 
+if len(cau) > 5 and not re.search(r"^#\s*đoạn\s*:", open(os.path.join(CHG, "loi.md"), encoding="utf-8").read(), re.M):
+    print("⚠ loi.md chưa có dòng '# đoạn: …' nào — cả chương sẽ đọc MỘT nhịp 'quá khứ' (nghỉ 0,9 s đều đều, không hạ giọng ở luật / cao trào / kết). Gắn theo luat/GIONG.md mục 2.")
 moc = json.load(open(os.path.join(RA, "moc.json"), encoding="utf-8"))
 if len(moc) != len(cau): sys.exit(f"loi.md có {len(cau)} câu nhưng moc.json có {len(moc)} — đọc lại giọng (doc_giong.py) trước")
 dai = lambda f: float(subprocess.run([FP, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout)
@@ -63,6 +75,16 @@ def cao_do(f):   # trung vị cao độ (Hz) các khung có tiếng — tự tư
 def ff(*a): subprocess.run([FF, "-v", "error", "-y", *a], check=True)
 
 
+def lufs(f):   # độ to (LUFS) một tệp — ebur128 của ffmpeg
+    r = subprocess.run([FF, "-hide_banner", "-nostats", "-i", f, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    m = re.findall(r"I:\s*(-?[\d.]+)\s*LUFS", r); return float(m[-1]) if m else None
+
+
+MA_DUOI = 2.0      # tiếng ma nhỏ hơn giọng kể 2 dB — đo trên câu ĐÃ XỬ LÝ (sau lọc + lệch tai + nắn cao độ), bù ở lượt 2
+THOAI_MAX = 3.2    # thoại nhanh hơn 3,2 chữ/giây thì kéo chậm lại (giọng kể kênh ≈ 2,9) …
+THOAI_CHAM = 0.85  # … nhưng chậm nhiều nhất 15 % cho khỏi méo; cần chậm hơn thì đặt "# chậm: N" trước câu
+
+
 ST = "aformat=sample_rates=48000:channel_layouts=stereo"
 do = {}
 for i, c in enumerate(cau):
@@ -70,6 +92,7 @@ for i, c in enumerate(cau):
         hz, n = cao_do(os.path.join(RA, f"cau-{i + 1:02d}.wav"))
         if n >= 60: do[i] = hz
 GOC = float(np.median(list(do.values()))) if do else 0
+CAU_MA = []   # câu ma: bù độ to ở lượt 2, sau khi có hết câu kể đã xử lý
 print(f"cao độ gốc người kể: {GOC:.1f} Hz (đo {len(do)} câu)")
 parts, t, lang = [], 0.4, 0.4
 ff("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "0.4", os.path.join(XL, "dau.wav")); parts.append(os.path.join(XL, "dau.wav"))
@@ -78,22 +101,43 @@ for i, (c, m) in enumerate(zip(cau, moc)):
     thay = os.path.join(RA, f"cau-{i + 1:02d}.thay.wav"); la_ma = c["ten"] in MA
     if os.path.exists(thay): ff("-i", thay, "-af", ST, ra); note = "ghép tay"
     elif la_ma or c["hu"]:
-        loc = "highpass=f=300,lowpass=f=7000,aecho=0.8:0.6:60|140:0.25|0.15,volume=-2dB" if la_ma else "anull"
+        loc = "highpass=f=300,lowpass=f=7000,aecho=0.8:0.6:60|140:0.25|0.15" if la_ma else "anull"
         if c["hu"]: loc += ",highpass=f=400,lowpass=f=3200,acrusher=bits=10:mix=0.25"
+        if c["cham"]: loc += f",rubberband=tempo={c['cham']:.3f}"
         ff("-i", goc, "-af", f"{loc},aformat=channel_layouts=stereo,pan=stereo|c0=1.0*c0|c1=0.45*c1,aformat=sample_rates=48000", ra)
+        if la_ma: CAU_MA.append(i)
         note = "tiếng ma" + (" qua điện thoại" if c["hu"] else "") if la_ma else "lọc điện thoại"
     elif i in do and GOC:
         dich = GOC * 2 ** (DOAN[c["doan"]][0] / 12); r = max(0.9, min(1.1, dich / do[i]))
         ff("-i", goc, "-af", f"rubberband=pitch={r:.4f}:formant=preserved,{ST}", ra); note = f"{do[i]:.0f}→{do[i] * r:.0f} Hz ({c['doan']})"
+    elif c["ten"]:   # thoại người sống: nói nhanh quá thì kéo chậm (rubberband giữ cao độ)
+        tp = c["cham"]
+        if tp is None:
+            ch_s = c["chu"] / max(0.3, dai(goc)); tp = max(THOAI_CHAM, THOAI_MAX / ch_s) if ch_s > THOAI_MAX else 1.0
+        if tp < 0.995: ff("-i", goc, "-af", f"rubberband=tempo={tp:.3f},{ST}", ra); note = f"thoại chậm {tp:.2f}"
+        else: ff("-i", goc, "-af", ST, ra); note = "giữ nguyên"
     else: ff("-i", goc, "-af", ST, ra); note = "giữ nguyên"
-    lg = m.get("lang_truoc", 0) or 0
+    lg = c["lang"] if c["lang"] is not None else (m.get("lang_truoc", 0) or 0); m["lang_truoc"] = lg
     if lg and i: g0 = os.path.join(XL, f"l{i + 1:02d}.wav"); ff("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{lg:.2f}", g0); parts.append(g0); t += lg; lang += lg
     d = dai(ra); m.update(bat_dau=round(t, 2), ket_thuc=round(t + d, 2)); parts.append(ra)
     g = c["nghi"] if c["nghi"] is not None else (SAU_MA if la_ma else DOAN[c["doan"]][1])
     gf = os.path.join(XL, f"g{i + 1:02d}.wav"); ff("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{g:.2f}", gf); parts.append(gf); t += d + g; lang += g
     print(f"  câu {i + 1} · {note} · nghỉ {g:g} s")
+# lượt 2: tiếng ma = giọng kể (đã xử lý) − MA_DUOI dB
+if CAU_MA:
+    _ke = [lufs(os.path.join(XL, f"{i + 1:02d}.wav")) for i, c in enumerate(cau) if not c["ten"] and not os.path.exists(os.path.join(RA, f"cau-{i + 1:02d}.thay.wav"))]
+    _ke = [x for x in _ke if x is not None]; KE = float(np.median(_ke)) if _ke else None
+    for i in CAU_MA:
+        ra = os.path.join(XL, f"{i + 1:02d}.wav"); L = lufs(ra)
+        if KE is None or L is None: continue
+        bu = max(-6.0, min(14.0, KE - MA_DUOI - L)); tam = ra[:-4] + ".tam.wav"
+        ff("-i", ra, "-af", f"volume={bu:.2f}dB", tam); os.replace(tam, ra)
+        print(f"  câu {i + 1} · tiếng ma bù {bu:+.1f} dB → {L + bu:.1f} LUFS (giọng kể {KE:.1f})")
 lst = os.path.join(XL, "ghep.txt"); open(lst, "w", encoding="utf-8").write("".join(f"file '{os.path.abspath(p)}'\n" for p in parts))
-ff("-f", "concat", "-safe", "0", "-i", lst, "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", "-ac", "2", "-b:a", "192k", os.path.join(RA, "giong.mp3"))
+# chuẩn độ to TUYẾN TÍNH (cả chương cùng một mức tăng): loudnorm một lượt là bộ tự cân, kéo câu nhỏ lên → tiếng ma, câu hook thì thầm to bằng câu thường
+noi = os.path.join(XL, "noi.wav"); ff("-f", "concat", "-safe", "0", "-i", lst, "-ar", "48000", "-ac", "2", noi)
+_L = lufs(noi); _g = (-16.0 - _L) if _L is not None else 0.0
+ff("-i", noi, "-af", f"volume={_g:.2f}dB,alimiter=limit=0.84:attack=3:release=50:level=false", "-ar", "48000", "-ac", "2", "-b:a", "192k", os.path.join(RA, "giong.mp3"))
 json.dump(moc, open(os.path.join(RA, "moc.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 pt = 100 * lang / t
 print(f"→ giong.mp3 · {t:.1f} giây · lặng {pt:.0f} %" + ("  ⚠ quá 22 % — bớt nghỉ" if pt > 22 else " (≤ 22 %)"))

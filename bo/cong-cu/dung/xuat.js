@@ -89,22 +89,37 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   }
   // --ghep: nối chương + trộn tiếng cả bài
   const CH = chuongCua(DIR); if (!CH.length) throw new Error('chưa có chuong-01 …');
-  const MC = CH.map(mocCua), lech = []; let tong = 0; for (const m of MC) { lech.push(tong); tong += m.d; }
+  const MC = CH.map(mocCua);
   for (const c of CH) if (!fs.existsSync(path.join(c, 'hinh.mp4'))) throw new Error(`${path.basename(c)} chưa dựng hình — chạy --chuong ${path.basename(c)}`);
+  // mốc chương lấy theo độ dài HÌNH (hinh.mp4), tiếng mỗi chương đệm / cắt cho bằng đúng hình → hết lệch tiếng–hình dồn dần (cũ: hụt ≈ 10 ms / chương vì đệm mp3)
+  const HD = CH.map(c => dai(path.join(c, 'hinh.mp4'))), lech = []; let tong = 0; for (const d of HD) { lech.push(tong); tong += d; }
+  MC.forEach((m, i) => { if (Math.abs(m.d - HD[i]) > 0.5) console.log(`⚠ ${path.basename(CH[i])}: giọng ${m.d.toFixed(2)} s, hình ${HD[i].toFixed(2)} s — giọng đổi sau khi dựng hình? dựng lại --chuong`); });
   const ds = path.join(DIR, '_ds.txt'); fs.writeFileSync(ds, CH.map(c => `file '${path.join(c, 'hinh.mp4').replace(/\\/g, '/')}'`).join('\n'));
   const hinh = path.join(DIR, '_hinh.mp4'); ff(['-f', 'concat', '-safe', '0', '-i', ds, '-c', 'copy', hinh]);
-  const dg = path.join(DIR, '_giong.txt'); fs.writeFileSync(dg, MC.map(m => `file '${m.g.replace(/\\/g, '/')}'`).join('\n'));
-  const giong = path.join(DIR, '_giong.wav'); ff(['-f', 'concat', '-safe', '0', '-i', dg, '-ar', '48000', '-ac', '2', giong]);   // giữ stereo: tiếng ma lệch tai (xu_ly_giong)
+  const dg = path.join(DIR, '_giong.txt'); fs.writeFileSync(dg, '');   // (giữ tên tệp tạm cũ để dọn)
+  const giong = path.join(DIR, '_giong.wav');   // giữ stereo: tiếng ma lệch tai (xu_ly_giong)
+  ff([...MC.flatMap(m => ['-i', m.g]), '-filter_complex', MC.map((m, i) => `[${i}:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${HD[i].toFixed(3)},atrim=0:${HD[i].toFixed(3)},asetpts=N/SR/TB[g${i}]`).join(';') + ';' + MC.map((m, i) => `[g${i}]`).join('') + `concat=n=${MC.length}:v=0:a=1[a]`, '-map', '[a]', '-ar', '48000', giong]);
   const nhacTen = (docJ(path.join(DIR, 'nhac.json'), {}).bai) || 'ke', nhac = path.join(GOC, 'nhac', nhacTen === 'cang' ? 'cang.mp3' : 'ke.mp3'), nen = path.join(GOC, 'tai-nguyen', 'nen-dem.mp3');
-  const tieng = docJ(path.join(DIR, 'tieng.json'), []), luc = (x) => { const c = Math.max(1, Math.min(CH.length, x.chuong | 0 || 1)) - 1, M = MC[c], k = Math.max(1, Math.min(M.moc.length, x.canh | 0)) - 1; return lech[c] + M.bd[k] + (+x.giay || 0); };
+  const soCh = (x) => { const n = x.chuong == null ? 1 : x.chuong | 0; return CH.findIndex(c => +(path.basename(c).match(/\d+/) || [-1])[0] === n); };
+  const tieng = docJ(path.join(DIR, 'tieng.json'), []).filter(x => {   // tiếng gắn vào cảnh không có → BỎ + báo (cũ: dồn hết vào câu cuối chương)
+    const c = soCh(x); if (c < 0) { console.log(`⚠ bỏ tiếng ${x.ten}: không có chương ${x.chuong}`); return false; }
+    if ((x.canh | 0) < 1 || (x.canh | 0) > MC[c].moc.length) { console.log(`⚠ bỏ tiếng ${x.ten}: ${path.basename(CH[c])} không có cảnh ${x.canh} (chỉ ${MC[c].moc.length}) — sửa tieng.json`); return false; }
+    return true; });
+  const luc = (x) => { const c = soCh(x), M = MC[c], k = (x.canh | 0) - 1; return lech[c] + M.bd[k] + (+x.giay || 0); };
   const hu = tieng.filter(x => x.hu).map(luc), D = tong.toFixed(2), FO = Math.max(0, tong - 3).toFixed(2);
   const vol = hu.length ? hu.map(h => `if(between(t,${(h - 0.3).toFixed(2)},${h.toFixed(2)}),0,if(between(t,${h.toFixed(2)},${(h + 4).toFixed(2)}),0.4,1))`).reduce((a, b) => `${a}*${b}`) : '1';
   const vao = ['-i', giong, '-stream_loop', '-1', '-i', nhac, '-stream_loop', '-1', '-i', nen];
-  let loc = `[0:a]volume=1.0[v];[1:a]atrim=0:${D},afade=t=in:d=2,afade=t=out:st=${FO}:d=3,volume=0.07,volume='${vol}':eval=frame[m];[2:a]atrim=0:${D},volume=0.04[n]`, tron = '[v][m][n]', k = 3;
+  // NÉN THEO GIỌNG (luat/GIONG.md mục 6): có lời thì nhạc lùi nhẹ, tiếng động thường lùi mạnh → nền ≈ 28–30 dB dưới giọng; hết lời thì nền trở lại.
+  // Cú hù (x.hu) KHÔNG nén — nó phải giật. Nhạc vẫn tự lùi quanh cú hù như cũ (vol).
+  let loc = `[0:a]asplit=3[v][k1][k2];[1:a]atrim=0:${D},afade=t=in:d=2,afade=t=out:st=${FO}:d=3,volume=0.07,volume='${vol}':eval=frame[m0];[m0][k1]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=600[m];[2:a]atrim=0:${D},volume=0.04[n]`, tron = '[v][m][n]', k = 3;
+  const thuong = [], hu_ = [];
   for (const x of tieng) { const f = path.join(DIR, 'tieng', x.ten + '.mp3'); if (!fs.existsSync(f)) { console.log(`⚠ thiếu tiếng ${x.ten} — chạy cong-cu/tieng_dong.py`); continue; }
-    const ms = Math.max(0, Math.round(luc(x) * 1000)); vao.push('-i', f); loc += `;[${k}:a]adelay=${ms}|${ms},volume=${(+x.am || 0.5).toFixed(2)}[t${k}]`; tron += `[t${k}]`; k++; }
+    const ms = Math.max(0, Math.round(luc(x) * 1000)); vao.push('-i', f); loc += `;[${k}:a]adelay=${ms}|${ms},volume=${(+x.am || 0.5).toFixed(2)}[t${k}]`; (x.hu ? hu_ : thuong).push(`[t${k}]`); k++; }
+  if (thuong.length) { loc += `;${thuong.join('')}amix=inputs=${thuong.length}:normalize=0:duration=longest[fx0];[fx0][k2]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=350[fx]`; tron += '[fx]'; }
+  else loc += ';[k2]anullsink';
+  tron += hu_.join(''); const vaoTron = 3 + (thuong.length ? 1 : 0) + hu_.length;
   const tw = path.join(DIR, '_tron.wav');
-  ff([...vao, '-filter_complex', `${loc};${tron}amix=inputs=${k}:normalize=0:duration=first,alimiter=limit=0.6:attack=4:release=60:level=false[a]`, '-map', '[a]', '-t', D, '-ar', '48000', tw]);
+  ff([...vao, '-filter_complex', `${loc};${tron}amix=inputs=${vaoTron}:normalize=0:duration=first,alimiter=limit=0.6:attack=4:release=60:level=false[a]`, '-map', '[a]', '-t', D, '-ar', '48000', tw]);
   const r = (spawnSync(FF, ['-hide_banner', '-i', tw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr || '');
   let L = {}; try { L = JSON.parse(r.slice(r.lastIndexOf('{'), r.lastIndexOf('}') + 1)); } catch (e) { }
   const ln = L.input_i ? `volume=${(-14 - parseFloat(L.input_i)).toFixed(2)}dB,alimiter=limit=0.84:attack=3:release=50:level=false` : 'loudnorm=I=-14:TP=-1.5';
