@@ -21,12 +21,25 @@
   function loiDen(g, x, y, W, H) { const X = Math.max(0, Math.min(W - 64, Math.round(x) - 32)), Y = Math.max(0, Math.min(H - 64, Math.round(y) - 32)), d = g.getImageData(X, Y, 64, 64).data; let n = 0;
     for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); if (mx >= 190 && (mx - mn) / mx >= 0.4 && d[i] > d[i + 2]) n++; } return n >= 8; }
   window.loiDen = loiDen;
+  // LÕI ĐÈN vẽ SAU khâu màu: cảnh khai window.DN_LOI_DEN = [[x, y, r, màu?], …] (toạ độ màn hình 1920×1080, r ≤ 40) trong ve() → máy vẽ lõi lửa / bấc sau khi chỉnh màu,
+  // để lửa giữ màu cam thật. Chỉ lõi nguồn sáng nhỏ (r kẹp 4–40), màu kẹp ấm và không trắng tinh (kênh ≤ 245). Mỗi khung tự xoá.
+  function loiDenSau(g) { const L = window.DN_LOI_DEN; window.DN_LOI_DEN = null; if (!Array.isArray(L)) return;
+    g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    for (const [x, y, r0, m] of L.slice(0, 6)) { const r = Math.max(4, Math.min(40, +r0 || 12)); let [R, G, B] = /^#?[0-9a-f]{6}$/i.test(m || '') ? [0, 2, 4].map(i => parseInt(String(m).replace('#', '').substr(i, 2), 16)) : [255, 178, 92];
+      R = Math.min(245, R); G = Math.min(Math.min(225, G), R); B = Math.min(Math.min(150, B), G);   // ấm: R ≥ G ≥ B, không trắng tinh
+      const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${R},${G},${B},1)`); q.addColorStop(0.55, `rgba(${R},${Math.round(G * 0.8)},${Math.round(B * 0.6)},0.85)`); q.addColorStop(1, `rgba(${R},${Math.round(G * 0.7)},${Math.round(B * 0.5)},0)`);
+      g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.restore(); }
+  window.loiDenSau = loiDenSau;
+  function bongDen(g, x, y) {   // bóng đèn quanh chỗ khai (ô 160×160): tâm các điểm sáng nhất → [cx, cy, độ sáng]
+    const X = Math.round(x) - 80, Y = Math.round(y) - 80, d = g.getImageData(X, Y, 160, 160).data; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, d[i], d[i + 1], d[i + 2]);
+    let n = 0, sx = 0, sy = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) >= m - 12) { n++; sx += (i / 4) % 160; sy += Math.floor(i / 640); } return [X + sx / n, Y + sy / n, m]; }
   function diemAm(g, W, H) {   // quầng cam mềm quanh ĐÚNG các đèn cảnh đã khai trong kdSang(..., { den: [[x, y, r], …] }) — không tự dò (dò nhầm mặt người da ấm)
     const den = (window._denKhung || []).slice(0, 5); if (!den.length) return;
     g.save(); g.globalCompositeOperation = 'screen';
     for (const [x, y, r0] of den) { if (!(x > 24 && x < W - 24 && y > 24 && y < H - 24)) continue;
       if (!loiDen(g, x, y, W, H)) continue;   // chỉ khi thấy LÕI đèn sáng ấm ngay đó (đèn bị người / vật che thì thôi)
-      const r = Math.max(160, Math.min(380, (r0 || 380) * 0.55)), a = 0.24;
+      const r = Math.max(160, Math.min(380, (r0 || 380) * 0.55)), a = window._denCoQuang ? 0.07 : 0.24;   // denDau đã tự vẽ quầng → chỉ thêm một chút, không chồng thành cục loá
       const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,168,84,${a})`); q.addColorStop(0.45, `rgba(255,150,70,${a * 0.35})`); q.addColorStop(1, 'rgba(255,150,70,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
     g.restore(); }
   const nho = document.createElement('canvas'); nho.width = 64; nho.height = 36;
@@ -45,12 +58,14 @@
       const cv0 = document.getElementById('c'), g0 = cv0.getContext('2d'), W0 = cv0.width, H0 = cv0.height; if (ban.width !== W0) { ban.width = W0; ban.height = H0; } const b0 = ban.getContext('2d');
       g0.save(); g0.setTransform(1, 0, 0, 1, 0, 0); g0.filter = 'none';
       g0.globalCompositeOperation = 'color'; g0.globalAlpha = 0.12; g0.fillStyle = '#6e6a5e'; g0.fillRect(0, 0, W0, H0); g0.globalAlpha = 1;
-      const [v, sa, p97] = doKhung(cv0), kb = Math.min(kep(0.38 / Math.max(v, 0.02), 0.85, 1.45), 0.94 / Math.max(p97, 0.05)), ks = window._khungDem ? kep(0.30 / Math.max(sa, 0.02), 0.6, 1.15) : kep(0.34 / Math.max(sa, 0.02), 0.6, 1.25);
+      const chiDen = !!window._khungChiDen, denThay = chiDen ? (window._denKhung || []).slice(0, 5).filter(([x, y]) => x > 80 && x < W0 - 80 && y > 80 && y < H0 - 80).map(([x, y]) => bongDen(g0, x, y)).filter(b => b[2] >= 200) : [], [v, sa, p97] = doKhung(cv0), kb = Math.min(chiDen ? Math.max(kep(0.28 / Math.max(v, 0.02), 0.85, 1.15), Math.min(0.21 / Math.max(v, 0.02), 1.45)) : kep(0.38 / Math.max(v, 0.02), 0.85, 1.45), 0.94 / Math.max(p97, 0.05)), ks = window._khungDem ? kep(0.30 / Math.max(sa, 0.02), 0.6, 1.15) : kep(0.34 / Math.max(sa, 0.02), 0.6, 1.25);
       if (Math.abs(kb - 1) > 0.02 || Math.abs(ks - 1) > 0.02) { b0.globalCompositeOperation = 'copy'; b0.filter = `saturate(${ks.toFixed(3)}) brightness(${kb.toFixed(3)})`; b0.drawImage(cv0, 0, 0); b0.filter = 'none'; g0.globalCompositeOperation = 'copy'; g0.drawImage(ban, 0, 0); }
-      { const [v2] = doKhung(cv0), kl = kep((0.37 - v2) * 3.4, 0, 0.85); if (kl > 0.02) { b0.globalCompositeOperation = 'copy'; b0.drawImage(cv0, 0, 0); g0.globalCompositeOperation = 'screen'; g0.globalAlpha = kl; g0.drawImage(ban, 0, 0); g0.globalAlpha = 1; } }   // cảnh còn tối: nâng vùng tối (không làm cháy đèn / trăng)
+      { const [v2] = doKhung(cv0), kl = chiDen ? kep((0.20 - v2) * 3.4, 0, 0.5) : kep((0.37 - v2) * 3.4, 0, 0.85); if (kl > 0.02) { b0.globalCompositeOperation = 'copy'; b0.drawImage(cv0, 0, 0); g0.globalCompositeOperation = 'screen'; g0.globalAlpha = kl; g0.drawImage(ban, 0, 0); g0.globalAlpha = 1; } }   // cảnh còn tối: nâng vùng tối (không làm cháy đèn / trăng)
+      // chiDen: đêm trong nhà chỉ có đèn (anh 2026-12-12: đèn bạc, góc tối bị nâng, loá) → đích sáng 0,28, kéo sáng tối đa 1,15, chỉ nâng tối khi dưới 0,17
       if (window._khungDem && window.DN_DIEM_AM !== false) diemAm(g0, W0, H0);   // cảnh đêm: quầng cam ấm quanh đèn / cửa sổ / hương → cảnh có chỗ ấm chỗ lạnh
-      g0.globalCompositeOperation = 'darken'; g0.fillStyle = '#E8ECEC'; g0.fillRect(0, 0, W0, H0); g0.restore(); window._daMauAm = false; window._khungDem = false; window._denKhung = null; return true; }   // false → khung tự nâng vùng tối (nangToi): sáng rõ như ảnh mẫu anh gửi
-    if (P.mauAm) { if (!window._daMauAm) mauAmTuDong(); window._daMauAm = false; window._khungDem = false; window._denKhung = null; return true; }   // cảnh chưa tự gọi mauAm → máy tự tìm nguồn sáng ấm
+      g0.globalCompositeOperation = 'darken'; g0.fillStyle = '#E8ECEC'; g0.fillRect(0, 0, W0, H0); for (const [x, y] of denThay) { const q = g0.createRadialGradient(x, y, 0, x, y, 46); q.addColorStop(0, '#FFC27A'); q.addColorStop(0.6, '#FFE2BC'); q.addColorStop(1, '#FFFFFF'); g0.globalCompositeOperation = 'multiply'; g0.fillStyle = q; g0.fillRect(x - 46, y - 46, 92, 92); }   // bóng đèn thật: nhuộm lửa ấm #FFC27A (không bạc trắng)
+      loiDenSau(g0); g0.restore(); window._daMauAm = false; window._khungDem = false; window._denKhung = null; window._khungChiDen = false; window._denCoQuang = false; return true; }   // false → khung tự nâng vùng tối (nangToi): sáng rõ như ảnh mẫu anh gửi
+    if (P.mauAm) { if (!window._daMauAm) mauAmTuDong(); { const g1 = document.getElementById('c').getContext('2d'); g1.save(); g1.setTransform(1, 0, 0, 1, 0, 0); loiDenSau(g1); g1.restore(); } window._daMauAm = false; window._khungDem = false; window._denKhung = null; window._khungChiDen = false; window._denCoQuang = false; return true; }   // cảnh chưa tự gọi mauAm → máy tự tìm nguồn sáng ấm
     const cv = document.getElementById('c'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
     if (ban.width !== W) { ban.width = W; ban.height = H; } const b = ban.getContext('2d');
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none'; g.globalAlpha = 1;
@@ -109,7 +124,7 @@
   if (typeof kdSang === 'function') { const kdSang0 = kdSang;
     kdSang = function (khoa, ve, src = {}) { const cu = [window.KD_DEM_TRE, window.KD_NGUON, window.KD_NGUON_AM];
       window.KD_DEM_TRE = !!DEM[khoa]; if (DEM[khoa]) { window._khungDem = true; if (src && Array.isArray(src.den)) window._denKhung = (window._denKhung || []).concat(src.den.filter(d => Array.isArray(d))); } const den0 = src && Array.isArray(src.den) && Array.isArray(src.den[0]) ? src.den[0] : null;   // không khai trăng mà có đèn (trong nhà) → viền theo đèn, màu ấm
-      window.KD_NGUON_AM = !!(den0 && !(src && src.trang)); window.KD_NGUON = !DEM[khoa] ? null : (src && src.trang) || den0 || (khoa === 'dem' ? [1500, 140] : null);
+      window.KD_NGUON_AM = !!(den0 && !(src && src.trang)); if (DEM[khoa] && den0 && !(src && src.trang)) window._khungChiDen = true; if (khoa === 'denDau') window._denCoQuang = true; window.KD_NGUON = !DEM[khoa] ? null : (src && src.trang) || den0 || (khoa === 'dem' ? [1500, 140] : null);
       try { return kdSang0(khoa, ve, src); } finally { window.KD_DEM_TRE = cu[0]; window.KD_NGUON = cu[1]; window.KD_NGUON_AM = cu[2]; } }; }
   // da người sống trong cảnh đêm: ấm và đậm màu hơn một bậc, vì lớp ánh trăng của kdSang rút màu + nhuộm lam (ra tới khung vẫn còn ấm nhẹ)
   const DA_DEM = { sang: '#DCC4A8', tai: '#D6BB9C', vang: '#D6BB9C', ngam: '#CDAF90', gia: '#CDAF90' };

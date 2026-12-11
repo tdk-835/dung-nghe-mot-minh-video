@@ -236,6 +236,18 @@
         "#B7BBBE"
       ],
       "ghi_chu": "tay / mặt vẽ tay trong canh.js của người sống; soat_loi chặn da lạnh cũ ghi thẳng"
+    },
+    "tu_do_vung_mien": {
+      "ghi_chu": "20 bộ TU_DO vùng miền / dân tộc (fe94f31, anh duyệt 2026-12-12): mã mới ngoài các mã đã có; soat_loi.js tự nhận áo TU_DO",
+      "ma": [
+        "#16181C",
+        "#1C1C20",
+        "#1F2A3A",
+        "#625C4E",
+        "#A48A58",
+        "#B39A66",
+        "#C7C1B2"
+      ]
     }
   },
   "boi_canh": {
