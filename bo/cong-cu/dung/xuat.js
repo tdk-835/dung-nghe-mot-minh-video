@@ -3,6 +3,7 @@
 //   node cong-cu/dung/xuat.js --chuong <thư mục chương>   → <chương>/hinh.mp4 (hình 1920×1080 30 khung/giây, chưa có tiếng)
 //        (mặc định dựng bằng Remotion: cong-cu/remotion/dung.mjs — vẽ bằng card, nhiều luồng, nén NVENC · DN_MAY=cu = cách cũ, DN_NVENC=0 = nén bằng CPU)
 //   node cong-cu/dung/xuat.js --ghep  <thư mục dự án>     → <dự án>/video.mp4 (nối các chương + giọng + nhạc liền + tiếng đêm + tiếng động, −14 LUFS)
+//   node cong-cu/dung/xuat.js --ghep  <thư mục dự án> --chi NN → chuong-NN/xem-chuong-NN.mp4 (một chương, trộn y như bản ghép — bản gửi anh duyệt chương)
 //   node cong-cu/dung/xuat.js --thumb <thư mục dự án>     → <dự án>/thumb-1.jpg, thumb-2.jpg (1280×720) + thumb-dien-thoai.jpg
 // Cảnh i của chương bắt đầu ở đầu câu i (trừ khoảng [lặng] trước câu đó) và chạy tới đầu cảnh sau.
 const fs = require('fs'), path = require('path'), { execFileSync, spawnSync } = require('child_process'), { pathToFileURL } = require('url');
@@ -88,21 +89,22 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
     fs.rmSync(FR, { recursive: true, force: true }); console.log(`→ ${path.basename(DIR)}/hinh.mp4 · ${M.d.toFixed(1)} giây · ${M.moc.length} cảnh · vẽ ${((Date.now() - t0) / 1000).toFixed(0)} giây`); return;
   }
   // --ghep: nối chương + trộn tiếng cả bài
-  const CH = chuongCua(DIR); if (!CH.length) throw new Error('chưa có chuong-01 …');
+  const CHI = A.includes('--chi') ? String(A[A.indexOf('--chi') + 1] || '').slice(-2) : null;   // --chi NN: trộn tiếng một chương như bản ghép → chuong-NN/xem-chuong-NN.mp4 (bản gửi anh duyệt chương)
+  const CH = chuongCua(DIR).filter(c => !CHI || path.basename(c).slice(-2) === CHI); if (!CH.length) throw new Error(CHI ? `không có chuong-${CHI}` : 'chưa có chuong-01 …');
   const MC = CH.map(mocCua);
   for (const c of CH) if (!fs.existsSync(path.join(c, 'hinh.mp4'))) throw new Error(`${path.basename(c)} chưa dựng hình — chạy --chuong ${path.basename(c)}`);
   // mốc chương lấy theo độ dài HÌNH (hinh.mp4), tiếng mỗi chương đệm / cắt cho bằng đúng hình → hết lệch tiếng–hình dồn dần (cũ: hụt ≈ 10 ms / chương vì đệm mp3)
   const HD = CH.map(c => dai(path.join(c, 'hinh.mp4'))), lech = []; let tong = 0; for (const d of HD) { lech.push(tong); tong += d; }
   MC.forEach((m, i) => { if (Math.abs(m.d - HD[i]) > 0.5) console.log(`⚠ ${path.basename(CH[i])}: giọng ${m.d.toFixed(2)} s, hình ${HD[i].toFixed(2)} s — giọng đổi sau khi dựng hình? dựng lại --chuong`); });
-  const ds = path.join(DIR, '_ds.txt'); fs.writeFileSync(ds, CH.map(c => `file '${path.join(c, 'hinh.mp4').replace(/\\/g, '/')}'`).join('\n'));
-  const hinh = path.join(DIR, '_hinh.mp4'); ff(['-f', 'concat', '-safe', '0', '-i', ds, '-c', 'copy', hinh]);
-  const dg = path.join(DIR, '_giong.txt'); fs.writeFileSync(dg, '');   // (giữ tên tệp tạm cũ để dọn)
-  const giong = path.join(DIR, '_giong.wav');   // giữ stereo: tiếng ma lệch tai (xu_ly_giong)
+  const ds = path.join(DIR, `_ds${CHI ? '-' + CHI : ''}.txt`); fs.writeFileSync(ds, CH.map(c => `file '${path.join(c, 'hinh.mp4').replace(/\\/g, '/')}'`).join('\n'));
+  const hinh = path.join(DIR, `_hinh${CHI ? '-' + CHI : ''}.mp4`); ff(['-f', 'concat', '-safe', '0', '-i', ds, '-c', 'copy', hinh]);
+  const dg = path.join(DIR, `_giong${CHI ? '-' + CHI : ''}.txt`); fs.writeFileSync(dg, '');   // (giữ tên tệp tạm cũ để dọn)
+  const giong = path.join(DIR, `_giong${CHI ? '-' + CHI : ''}.wav`);   // giữ stereo: tiếng ma lệch tai (xu_ly_giong)
   ff([...MC.flatMap(m => ['-i', m.g]), '-filter_complex', MC.map((m, i) => `[${i}:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${HD[i].toFixed(3)},atrim=0:${HD[i].toFixed(3)},asetpts=N/SR/TB[g${i}]`).join(';') + ';' + MC.map((m, i) => `[g${i}]`).join('') + `concat=n=${MC.length}:v=0:a=1[a]`, '-map', '[a]', '-ar', '48000', giong]);
   const nhacTen = (docJ(path.join(DIR, 'nhac.json'), {}).bai) || 'ke', nhac = path.join(GOC, 'nhac', nhacTen === 'cang' ? 'cang.mp3' : 'ke.mp3'), nen = path.join(GOC, 'tai-nguyen', 'nen-dem.mp3');
   const soCh = (x) => { const n = x.chuong == null ? 1 : x.chuong | 0; return CH.findIndex(c => +(path.basename(c).match(/\d+/) || [-1])[0] === n); };
   const tieng = docJ(path.join(DIR, 'tieng.json'), []).filter(x => {   // tiếng gắn vào cảnh không có → BỎ + báo (cũ: dồn hết vào câu cuối chương)
-    const c = soCh(x); if (c < 0) { console.log(`⚠ bỏ tiếng ${x.ten}: không có chương ${x.chuong}`); return false; }
+    const c = soCh(x); if (c < 0) { if (!CHI) console.log(`⚠ bỏ tiếng ${x.ten}: không có chương ${x.chuong}`); return false; }
     if ((x.canh | 0) < 1 || (x.canh | 0) > MC[c].moc.length) { console.log(`⚠ bỏ tiếng ${x.ten}: ${path.basename(CH[c])} không có cảnh ${x.canh} (chỉ ${MC[c].moc.length}) — sửa tieng.json`); return false; }
     return true; });
   const luc = (x) => { const c = soCh(x), M = MC[c], k = (x.canh | 0) - 1; return lech[c] + M.bd[k] + (+x.giay || 0); };
@@ -118,15 +120,15 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   if (thuong.length) { loc += `;${thuong.join('')}amix=inputs=${thuong.length}:normalize=0:duration=longest[fx0];[fx0][k2]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=350[fx]`; tron += '[fx]'; }
   else loc += ';[k2]anullsink';
   tron += hu_.join(''); const vaoTron = 3 + (thuong.length ? 1 : 0) + hu_.length;
-  const tw = path.join(DIR, '_tron.wav');
+  const tw = path.join(DIR, `_tron${CHI ? '-' + CHI : ''}.wav`);
   ff([...vao, '-filter_complex', `${loc};${tron}amix=inputs=${vaoTron}:normalize=0:duration=first,alimiter=limit=0.6:attack=4:release=60:level=false[a]`, '-map', '[a]', '-t', D, '-ar', '48000', tw]);
   const r = (spawnSync(FF, ['-hide_banner', '-i', tw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr || '');
   let L = {}; try { L = JSON.parse(r.slice(r.lastIndexOf('{'), r.lastIndexOf('}') + 1)); } catch (e) { }
   const ln = L.input_i ? `volume=${(-14 - parseFloat(L.input_i)).toFixed(2)}dB,alimiter=limit=0.84:attack=3:release=50:level=false` : 'loudnorm=I=-14:TP=-1.5';
-  ff(['-i', hinh, '-i', tw, '-af', ln, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', D, '-movflags', '+faststart', path.join(DIR, 'video.mp4')]);
+  ff(['-i', hinh, '-i', tw, '-af', ln, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', D, '-movflags', '+faststart', CHI ? path.join(CH[0], `xem-chuong-${CHI}.mp4`) : path.join(DIR, 'video.mp4')]);
   for (const f of [ds, dg, hinh, giong, tw]) fs.rmSync(f, { force: true });
   const gio = (s) => { s = Math.floor(s); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-  fs.writeFileSync(path.join(DIR, 'moc-chuong.txt'), lech.map((t, i) => `${gio(t)} Chương ${i + 1}`).join('\n') + '\n');   // mốc chương YouTube: dòng đầu 0:00 (đặt tên chương khi viết dang-youtube.md)
+  if (!CHI) fs.writeFileSync(path.join(DIR, 'moc-chuong.txt'), lech.map((t, i) => `${gio(t)} Chương ${i + 1}`).join('\n') + '\n');   // mốc chương YouTube: dòng đầu 0:00 (đặt tên chương khi viết dang-youtube.md)
   const p = Math.floor(tong / 60), g = Math.round(tong % 60);
-  console.log(`→ ${path.basename(DIR)}/video.mp4 · ${p} phút ${g} giây · ${CH.length} chương · ${tieng.length} tiếng động`);
+  console.log(`→ ${CHI ? path.basename(CH[0]) + '/xem-chuong-' + CHI + '.mp4' : path.basename(DIR) + '/video.mp4'} · ${p} phút ${g} giây · ${CH.length} chương · ${tieng.length} tiếng động`);
 })().catch(e => { console.error('⛔', e.message); process.exit(1); });
