@@ -48,6 +48,12 @@ def tao(x, out, FF):
     if loai == "hu":
         shutil.copyfile(os.path.join(GOC, "tai-nguyen", "hu.mp3"), out); return
     ra = min(0.6, dai / 3); mo = f"afade=t=in:d=0.02,afade=t=out:st={dai - ra:.2f}:d={ra:.2f}"
+    nen = os.path.join(GOC, "tai-nguyen", "nen", loai + ".mp3")   # NỀN NƠI CHỐN: lấy tệp chung trên git (tao_nen.py), lặp liền, mỗi tiếng bắt đầu một chỗ khác
+    if os.path.exists(nen):
+        vao = sum(map(ord, x["ten"])) % 50
+        mo = f"afade=t=in:d={min(0.6, dai / 3):.2f},afade=t=out:st={dai - ra:.2f}:d={ra:.2f}"
+        subprocess.run([FF, "-v", "error", "-y", "-stream_loop", "-1", "-ss", str(vao), "-i", nen, "-t", f"{dai:.2f}", "-af", mo,
+                        "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
     if loai in LOAI:
         bt, loc, so0, cach0 = LOAI[loai]; so, cach = int(x.get("so", so0)), float(x.get("cach", cach0))
         nguon = f"aevalsrc=if(lt(t\\,{so * cach:.3f})\\,{bt.replace('X', f'mod(t,{cach})').replace(',', chr(92) + ',')}\\,0):s={SR}"

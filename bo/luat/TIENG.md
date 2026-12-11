@@ -34,7 +34,7 @@ Ví dụ `<dự án>/tieng.json` (`chuong` = số chương, `canh` = cảnh tron
 4. **Trái–phải**: `"ben"` −1…1 theo vật trên khung (x < 700 → −0,3…−0,6; x > 1220 → +0,3…+0,6). Nền tự nới rộng hai tai (Haas 14 ms); giọng giữa.
 5. **Chia dải**: nhạc khoét 3 kHz −4 dB, cắt < 40 Hz; nền cắt < 80 Hz; tiếng động cắt < 60 Hz (trừ `tim`/`u`/`dap`/`hu`).
 6. **Vang theo không gian**: `"vang": "song"` (thoáng, vang ít) · `"nha"` (nhà gỗ/gạch, vang ngắn) · `"dai"` (giếng, miếu, gầm cầu).
-7. **Nền liền**: một mục nền cho cả cảnh (tối đa 90 s), không cắt khúc 10 s.
+7. **Nền liền**: một mục nền cho cả cảnh (tối đa 90 s), không cắt khúc 10 s. **Nền lấy từ tệp chung trên git** `tai-nguyen/nen/<loai>.mp3` (60 s, lặp liền) — `tieng_dong.py` cắt từ đó; thêm/đổi nền: sửa `LIEN` rồi `python cong-cu/tao_nen.py --lai`, nghe, đẩy git.
 8. **Soát cuối**: xuat.js in LRA (đích 8–12 LU); soat_ky_thuat −14 LUFS / đỉnh ≤ −1,5; nghe cả tai nghe và loa điện thoại.
 
 Mẫu: `{"ten":"c0b-guoc-4a","loai":"go","so":1,"chuong":0,"canh":4,"giay":0.3,"dai":1.2,"am":0.42,"ben":-0.25,"vang":"song"}` · `{"ten":"c0b-quan-10","loai":"quan","nen":true,"chuong":0,"canh":10,"giay":-0.5,"dai":8.2,"am":0.09}`
