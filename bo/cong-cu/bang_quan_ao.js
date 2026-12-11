@@ -15,6 +15,10 @@ const TRANG = [
   ['NGHỀ 1/2', [['@BO_DOI', 'THANH_NIEN_NAM'], ['@CONG_AN', 'TRUNG_NIEN_NAM'], ['@BAC_SI', 'THANH_NIEN_NAM'], ['@Y_TA', 'THANH_NIEN_NU'], ['@GIAO_VIEN', 'TRUNG_NIEN_NU'], ['@HOC_SINH', 'THIEU_NIEN_NAM']]],
   ['NGHỀ 2/2', [['@NONG_DAN', 'TRUNG_NIEN_NAM'], ['@LAI_DO', 'ONG_GIA'], ['@BAN_CHO', 'TRUNG_NIEN_NU'], ['@CONG_NHAN', 'THANH_NIEN_NAM'], ['@XE_OM', 'TRUNG_NIEN_NAM'], ['@NGUOI_MIEN_TAY', 'ONG_GIA']]],
   ['THỜI XƯA (truyện dân gian)', [['@GAI_QUE_XUA', 'THANH_NIEN_NU'], ['@TRAI_CAY_XUA', 'THANH_NIEN_NAM'], ['@LY_TRUONG', 'TRUNG_NIEN_NAM'], ['@DIA_CHU', 'ONG_GIA'], ['@DI_MUA_XUA', 'THANH_NIEN_NAM']]],
+  ['VÙNG MIỀN — ngày thường', [['@BAC_NU_NGAY', 'THANH_NIEN_NU'], ['@BAC_NAM_NGAY', 'ONG_GIA'], ['@TRUNG_NU_NGAY', 'TRUNG_NIEN_NU'], ['@TRUNG_NAM_NGAY', 'TRUNG_NIEN_NAM'], ['@NAM_NU_NGAY', 'TRUNG_NIEN_NU'], ['@NAM_NAM_NGAY', 'THANH_NIEN_NAM']]],
+  ['VÙNG MIỀN — đồ xưa, ngày hội', [['@BAC_NU_HOI', 'THANH_NIEN_NU'], ['@BAC_NAM_XUA', 'TRUNG_NIEN_NAM'], ['@TRUNG_NU', 'THANH_NIEN_NU'], ['@TRUNG_NAM_XUA', 'ONG_GIA'], ['@NAM_NU', 'TRUNG_NIEN_NU'], ['@NAM_NAM', 'THANH_NIEN_NAM']]],
+  ['DÂN TỘC 1/2 — miền núi phía Bắc', [['@HMONG_NU', 'THANH_NIEN_NU'], ['@HMONG_NAM', 'THANH_NIEN_NAM'], ['@THAI_NU', 'THIEU_NIEN_NU'], ['@TAY_NU', 'TRUNG_NIEN_NU']]],
+  ['DÂN TỘC 2/2 — Tây Nguyên · Khmer Nam Bộ', [['@TAY_NGUYEN_NU', 'THANH_NIEN_NU'], ['@TAY_NGUYEN_NAM', 'THANH_NIEN_NAM'], ['@KHMER_NU', 'TRUNG_NIEN_NU'], ['@KHMER_NAM', 'TRUNG_NIEN_NAM']]],
 ];
 // TRANG DÁNG ĐI: mọi bộ đồ (TU_DO) lúc đi — chính diện · 3/4 · nghiêng 2 nhịp bước · quay lưng
 for (const t of TRANG.filter(t => t[1][0][0][0] === '@')) TRANG.push(['DÁNG ĐI — ' + t[0], t[1], 'di']);
