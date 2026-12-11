@@ -23,7 +23,7 @@ Phụ đề tự vẽ ở đáy: chữ trắng đậm trên nền đen mờ, t�
 ## Nhân vật
 Kênh này dùng `nguoi()` + `vai()` theo `do-nghe/NHAN-VAT.md` (không dùng `kdNguoi`). Khai vai 1 lần trong `kenh/nhan-vat.js` rồi dùng lại → cùng một người ở mọi cảnh.
 
-**Quần áo**: chỉ dùng bộ trong tủ đồ `TU_DO` (`do-nghe/NHAN-VAT.md` mục "Tủ đồ"). Đồ tang đúng tục (áo sô, không áo dài trắng); váy cưới không ngồi; áo dài / áo thụng ngồi không vẽ tà; gái quê xưa tóc trong khăn mỏ quạ. **Chọn đồ theo cảnh** (ngày đặc biệt → đồ ngày; đang làm → đồ nghề; ở nhà → đồ thường): mục "Chọn trang phục theo cảnh" trong `do-nghe/NHAN-VAT.md`.
+**Quần áo**: chỉ dùng bộ trong tủ đồ `TU_DO` (`do-nghe/NHAN-VAT.md` mục "Tủ đồ"). Đồ tang đúng tục (áo sô, không áo dài trắng); váy cưới không ngồi; áo dài / áo thụng ngồi không vẽ tà; gái quê xưa tóc trong khăn mỏ quạ. **Chọn đồ theo cảnh** (ngày đặc biệt → đồ ngày; đang làm → đồ nghề; ở nhà → đồ thường): mục "Chọn trang phục theo cảnh" trong `do-nghe/NHAN-VAT.md`. **Tay khi đứng yên / khi thoại**: không giao `tay` thì cụ chắp tay sau lưng, người khác buông; người nói tự có cử chỉ, người nghe gật và nhìn người nói (tự động qua `DN_THOAI`); tắt bằng `tay: 'buong'` hoặc `o.nhin` cố định. Không vẽ tay đút túi.
 
 ### Bảng màu kênh
 Theo **`luat/BANG-MAU.md`** (tờ duy nhất về màu, phiên bản 2.0, anh chốt 2026-12-12): tông `tu_nhien` mặc định, `am` chỉ hook + twist; da người sống ấm, ma lạnh; cây đêm tối ngả lam; người tách nền (viền trăng); 8 ô soát màu; quy trình đổi màu. Bảng tông cũ (lanh_toi, do_tram, sepia…) đã bỏ.

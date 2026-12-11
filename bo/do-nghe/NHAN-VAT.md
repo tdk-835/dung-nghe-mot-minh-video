@@ -59,6 +59,8 @@ Ghế đẩu không tựa (cố ý). Thiếu lượt 2 thì nhìn từ sau ngư�
 - **Áo dài / áo thụng khi ngồi: KHÔNG vẽ tà** (anh thử nhiều kiểu, chê xấu, chốt bỏ). Tua gấu áo sô / áo tơi ngắn vừa, không vẽ tua khi ngồi / quỳ.
 - **Gái quê xưa**: tóc gọn trong khăn mỏ quạ, không xõa.
 
+- **Đứng yên và khi thoại** (anh duyệt 2026-12-12, thay luật cũ): đứng yên không giao `tay` thì cụ già chắp tay sau lưng, người khác buông tay; đứng lâu tự dồn trọng tâm. Người nói tự có cử chỉ (4 kiểu xoay vòng), gật đầu, miệng đổi hình theo tiếng; người nghe gật nhẹ và nhìn về phía người nói — tự động qua `DN_THOAI`, không cần ghi trong `canh.js`. Tắt cử chỉ: `tay: 'buong'` hoặc `o.nhin` cố định. **Không còn tay đút túi áo.**
+
 ## Chọn trang phục theo cảnh (anh chốt 2026-12-12)
 Anh: "khi đi làm chọn đúng đồ nghề, ngày gì như cưới, đám ma chọn đúng đồ ngày; ở nhà mặc đồ bình thường, không phải chọn đồ nghề đồ ngày; với các ngày phải tuân thủ mặc đúng đồ".
 Mỗi cảnh, trước khi gọi `vai()`, xác định nhân vật đang **ở đâu / làm gì / ngày gì**, rồi chọn đồ theo thứ tự ưu tiên:
