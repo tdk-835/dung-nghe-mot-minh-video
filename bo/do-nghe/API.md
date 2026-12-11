@@ -59,8 +59,20 @@ Phụ đề tự vẽ ở đáy → giữ ~180 px đáy không có chữ khác. 
 - Hiệu ứng (tối đa 1 lần / video, đúng cú hù): `kdRung(t, t0)` · `kdChop(t, t0)` · `kdNhuom('#8a0a0a', 0.25)`
 - Bóng dưới chân: `vnBong(x, y, 46 * s, 9 * s, 0.4)`
 
-## Máy quay chậm (mọi cảnh nên có)
-```js
-ve(t, u) { ctx.save(); const z = 1 + 0.06 * u, fx = 1000, fy = 500; ctx.translate(fx, fy); ctx.scale(z, z); ctx.translate(-fx, -fy);
-  kdSang(…); kdMa(…); ctx.restore(); kdToi(0.75); }
-```
+## Máy quay — `do-nghe/may-quay.js` (luật: `luat/MAY-QUAY.md`)
+Thay hẳn mục "Máy quay chậm (mọi cảnh nên có)" cũ: máy đứng yên là chính, zoom chậm ≤ 20 % số cảnh.
+Gọi sau `ctx.save()` ở đầu `ve()`, vẽ cảnh, rồi `ctx.restore()` trước `kdToi` / `mauAm`. Đèn khai trong `kdSang(…, { den })` tự quy đổi đúng chỗ cho khâu màu khi khung bị cắt / phóng.
+| Hàm | Làm gì |
+|---|---|
+| `mayKhung(cx, cy, co, { vao })` | Cắt cỡ cảnh từ cùng cảnh đã vẽ. `co`: `'toan'` · `'trung'` (×1,5) · `'can'` (×2,1) · `'dacTa'` (×3) · số. `(cx, cy)` = điểm cần nhìn (giữa mặt, đồ vật) trong toạ độ cảnh; `vao` = chỗ điểm đó nằm trên màn hình (mặc định `[960, 460]`; 1/3: `[700, 430]` / `[1220, 430]`). Tự chặn lộ mép cảnh. |
+| `mayShot(t, [0, 2.1, 4])` | Số shot đang chạy (0, 1, 2…) theo giây trong cảnh → tách một câu dài thành nhiều shot. |
+| `mayThoai(t, { A: [x, y], B: [x, y], luot: [[0, 'hai'], [2, 'A'], [4, 'B']], co: 'trung' })` | Thoại cắt qua lại: A, B = giữa mặt hai người; người nói đặt ở 1/3 phía mình. Trả về `'hai'` / `'A'` / `'B'`. |
+| `mayQuaVai(t, maVai, 'trai' \| 'phai', { s: 4.6, x, toi: 0.5, vai: {…} })` | Người quay lưng to, tối, mờ ở tiền cảnh. Vẽ SAU `ctx.restore()`. Không dùng cho người đang chèo. |
+| `mayNghi(t, dai, cx, cy, { co: 'can', max: 1.06 })` | Cận + đẩy rất chậm — đoạn tâm lý. |
+| `mayDoa(t, { cx, cy, tg, cat: [t2, t3], buoc: ['toan', 'trung', 'can'] })` | Cắt dần vào 2–3 shot đứng im, giật đúng `tg`. Trả về số shot để cảnh quyết vẽ gì ở shot nào. |
+| `mayCheTien('trai' \| 'phai', { kieu: 'cot' \| 'la' \| 'khe', rong: 260 })` | Vật che tối mờ ở mép khung (rình). Vẽ ở toạ độ màn hình, sau cảnh, trước `kdToi`. |
+| `mayZoom(t, t0, dai, max, fx, fy)` · `mayGiat(t, tg, fx, fy, k = 1.18, rung = 0.4)` | Slow_Zoom_In · Jump_Punch_Shake (trước đây nằm trong `bo-canh.js` từng dự án, nay có sẵn). |
+| `mayDiem(x, y)` | Điểm cảnh → toạ độ màn hình (để khai `window.DN_LOI_DEN` khi cảnh bị cắt khung). |
+- Máy thấp / máy cao cho người: `vai(…, { may: 'duoi' })` (ma, kẻ đe doạ — nhìn lên) · `{ may: 'tren' }` (người bất lực — nhìn xuống).
+- Ví dụ shot dọa: `const sh = mayShot(t, [0, 1.8, 3.4]); ctx.save(); if (sh === 1) mayKhung(xMat, yMat, 'can', { vao: [1150, 420] }); if (sh === 2) mayKhung(xChan, yChan, 'dacTa'); …vẽ…; ctx.restore(); if (sh === 0) mayCheTien('trai'); kdToi(0.5);`
+- Soát: `python cong-cu/soat_may.py <chương>` (% zoom, số cú giật, số lần cắt cỡ, nghi khung lặp > 2 cảnh — mở lại bằng mắt).

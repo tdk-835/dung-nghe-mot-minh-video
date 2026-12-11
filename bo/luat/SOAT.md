@@ -25,6 +25,7 @@ Anh giục gửi mà cổng chưa qua → nói thật còn thiếu bước nào,
 | 2. Soát logic truyện | Đọc lại **toàn bộ** `loi.md` theo thứ tự, đi đủ 9 ô ở mục "Soát logic" dưới đây | 9 ô đều có câu trả lời; chỗ vướng đã báo anh **trước khi** đọc giọng |
 | 3. Soát hình từng người | Mở `<chương>/soat-nguoi.jpg` mọi chương, đối chiếu bảng "Lỗi anh từng bắt" (`luat/HINH.md`) | Mở hết các ô, ô nghi đã cắt ảnh to |
 | 3b. Soát màu | Đi 8 ô màu của `luat/BANG-MAU.md` mục 7 trên tờ soát mọi cảnh | Mọi cảnh qua 8 ô; cảnh vướng đã sửa |
+| 3c. Soát máy quay | `python cong-cu/soat_may.py <chương>` (luật `luat/MAY-QUAY.md`) | QUA: zoom ≤ 20 % số cảnh, giật ≤ 3, một khung ≤ 2 lần / chương; nghi khung lặp thì mở lại bằng mắt |
 | 4. Soát động tác | Liệt kê mọi hành động (cảnh, ai, làm gì), đối chiếu `luat/DONG-TAC.md` | Không còn động tác ngoài bảng |
 | 5. Soát video thật | `python cong-cu/soat_video.py <dự án>` (mỗi cảnh 2 lúc, 12 ô/tờ → `chuong-NN/soat-video/to-XX.jpg`), mở **hết mọi tờ**, ghi từng tờ đã mở + lỗi vào `soat-video/da-mo.txt` | Đã mở đủ số ô máy in ra ("TỔNG N ô") |
 | 6. Nghe | Nghe lại mọi câu vừa đọc lại giọng, khớp chữ phụ đề | Giọng đúng chữ, đúng người nói |

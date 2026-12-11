@@ -10,9 +10,9 @@
 4. **Ma lộ mặt TỪ TỪ** (anh chốt 2026-12-11, chi tiết ở mục "Quy trình ma lộ mặt" dưới đây): đầu truyện chưa thấy ma (chỉ tiếng, dấu vết) → một PHẦN (bàn tay, tóc, bóng, khe cửa, sương) → cả người nhưng mặt che / nhoè → **twist lộ rõ mặt và giữ lộ tới hết**. Không bao giờ cho ma đứng rõ giữa cảnh ở lần đầu, không lùi bậc.
 5. **Dấu vết lời nói tới thì VẼ ra và cho nó chuyển động**: dấu tay hiện dần, vệt nước bò, giọt rơi, khói trôi ngang, vàng mã bay.
 6. **Có ít nhất 1 cảnh cận trung mặt** ở câu sợ nhất hoặc câu kết; mắt + mồ hôi đọc được. Người vẫn ngang tầm mắt, cao 1/2-2/3 khung ở cảnh thường.
-7. **Mỗi nơi 4 góc cố định** (Wide cao · Side 90° · TopDown · qua vai / khe cửa) — xem `MAY-QUAY.md`. Cận chỉ cho manh mối, ≤ ~6 lần / chương. Câu ví von không vẽ.
+7. **Mỗi nơi 4 góc cố định** (Wide cao · Side 90° · TopDown · qua vai / khe cửa) — xem `MAY-QUAY.md`. Cận chỉ cho manh mối, ≤ ~6 lần / chương. Câu ví von không vẽ. Cỡ cảnh (toàn / trung / cận / đặc tả), 5 kiểu máy, một khung ≤ 2 lần / chương: bảng trong `luat/MAY-QUAY.md`.
 8. **Nhân vật cử động theo lời** (xem `do-nghe/NHAN-VAT.md` mục "Cử động"): lời nói ai đi / tới / bỏ đi → `dnDi` đi thật trong khung; lời nói giơ tay, chỉ, nhặt, giật, ôm → `dnTay` đổi tay đúng lúc chữ đó vang lên (giây trong cảnh ≈ `this._m.loiTu` + vị trí chữ); ngoảnh lại, quay sang → `dnQuay`. Mỗi cảnh có người nên có ít nhất MỘT cử động ngoài thở / chớp. Thở, chớp, nhép miệng theo thoại là tự có.
-9. **Máy đứng yên là chính** (70-80 %); chuyển động nằm ở người, đèn lay, sương, nước, khói. Không lia, không zoom ra, không zoom mượt vào chi tiết. Zoom chậm 100→106 % chỉ cho đoạn tâm lý; giật 118 % + rung chỉ ở cú hù.
+9. **Máy đứng yên là chính** (70-80 %); chuyển động nằm ở người, đèn lay, sương, nước, khói. Không lia, không zoom ra, không zoom mượt vào chi tiết. Zoom chậm 100→106 % chỉ cho đoạn tâm lý, ≤ 20 % số cảnh; giật 118 % + rung chỉ ở cú hù.
 
 ## Đúng lời
 Mỗi cảnh hỏi: lời này ở ĐÂU · LÚC NÀO (trưa / đêm / sáng) · AI ở đó · đang làm gì → hình đúng như vậy. Lời "trưa" thì khoá `'trua'`, lời "sáng ra" thì `'suong'`.
