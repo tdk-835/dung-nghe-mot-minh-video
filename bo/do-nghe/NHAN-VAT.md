@@ -79,6 +79,20 @@ Anh (bổ sung): "chuyện bình thường ko phải truyện kiểu ngày xưa 
 5. **Truyện thời xưa** → nhóm `'xua'` + đồ xưa của miền (`BAC_NU_HOI`, `BAC_NAM_XUA`, `TRUNG_NU`, `TRUNG_NAM_XUA`, `NAM_NU`, `NAM_NAM`); dịp đặc biệt thời xưa vẫn theo ý 1.
 Cùng một nhân vật đổi đồ giữa các cảnh phải có lý do trong truyện (đi làm về, đi đám, sang ngày khác); trong một cảnh liên tục không được tự đổi đồ.
 
+## Thiết kế nhân vật kinh dị (anh duyệt 2026-12-12)
+Phim ma sống nhờ **mặt người sợ** và **bóng dáng trong đêm**. Vai mới hoặc sửa vai: làm đủ 7 bước theo thứ tự; mỗi bước vẽ bảng thử, gửi anh duyệt rồi mới làm bước sau.
+1. **Mắt to chỉ lúc sợ.** Bình thường mắt hiền. `mat: 'lo' | 'so' | 'kinhHai'` tự mở to (1,05 / 1,3 / 1,45 lần), con ngươi co, lộ lòng trắng. Người xem sợ vì thấy mắt **đổi** — đừng để mắt to suốt. Đầu người lớn to hơn thật 15 % (`DN_DAU_TO`, trẻ con 5 %) cho mặt đọc được ở cảnh rộng.
+2. **Mặt sợ 3 bậc, lên dần theo truyện.** `lo`: mày chụm lên giữa, miệng trễ · `so`: mắt to, quầng thâm, mồ hôi, mặt tái nhẹ, môi nhạt · `kinhHai`: trợn, tái rõ, quầng đậm, miệng há méo lệch. Tái chỉnh tay `tai: 0..0,28` — quá 0,3 người sống đọc thành ma, cấm.
+3. **Dáng riêng từng vai** (`than: { h, vai, eo, bung, gu }` trong `DAN_GOC`). Soi bóng đen cả dàn: không hai vai trùng bóng. Già gù/còng (`gu`), trung niên bụng (`bung`), thanh niên gầy cao, nông dân vai rộng, thầy pháp gầy khô. Chèo không gù (giữ dáng chèo đã chốt); lạy, nằm không gù.
+4. **Bàn tay có ngón.** 4 ngón tách đầu, dài gầy, hơi xòe + ngón cái; không vẽ tay cục. Tay chắp giữ dáng đã chốt.
+5. **Quần áo kể hoàn cảnh** (`cu: 0..1`): nghèo, làm ruộng, người già trong làng → áo bạc, ố, vá, nhàu (`cu` 0,5–1); địa chủ, người thành phố, bác sĩ, sư → áo mới (`cu` 0). Chọn đồ vẫn theo 5 ưu tiên ở mục "Chọn trang phục"; `cu` chỉ làm cũ đi.
+6. **Ánh sáng làm phần rợn.** Đêm có nguồn sáng (`KD_NGUON`) máy tự phủ bóng gắt nửa mặt phía khuất đèn, cạnh cứng; ban ngày không có. Tắt: `bongGat: 0`; ép: `bongGat: 0..0,38`.
+7. **Con ma thiết kế sau cùng** — có người sống chuẩn rồi mới làm con ma "sai" so với người: cổ hơi dài, đứng im bất thường, tóc che mặt, tỉ lệ lệch một chút.
+
+**Tay khi nói (anh chê "gãy tay", "tay ngắn tay dài"):** góc 3/4 / nghiêng chỉ tay GẦN máy làm cử chỉ — tay mở ra chìa về người nghe, khuỷu gập nhẹ, lòng tay ngang bụng, tay kia buông; chính diện hai tay mở đều. Cấm cẳng tay giơ ngang cằm với khuỷu dính ngực, cấm tay xa chống nạnh, cấm một tay đưa thẳng về phía máy (bị kéo dài).
+
+**Soát trước khi gửi:** bảng bóng đen cả dàn · bảng 4 bậc mặt (cận + rộng) · bảng ngày/đêm · vẽ lại 46 bảng (`bang_nhan_vat.js`, `bang_tu_the.js`) + video `soi_dong_tac.js`, `soi_buoc.js` · `soat_loi.js` trên một chương có cận mặt — người chìm nền thì giảm độ đậm, không nới ngưỡng.
+
 ## Luật đã chốt — không đổi
 - **Tay chắp** (vái, khấn, tu sĩ): dáng đã duyệt, không sửa. Khi chắp tay thì không cầm vật — bộ vẽ tự bỏ `vat`.
 - Nằm: không cầm vật, tay buông. Nhìn từ `lung` vẫn thấy nghiêng mặt (cố ý). `nam` + `thang` = nhìn từ trên xuống.

@@ -90,6 +90,7 @@ Nền đen 60–65 %, đỏ tươi 2–7 % (chỉ chữ dòng 2 `#C01E24` và m�
 | Lớp `tu_nhien` | độ sáng đích ≈ 0,38, nâng vùng tối mạnh hơn, đậm màu ngày ≈ 0,34 / đêm ≈ 0,30, phủ ấm `#6e6a5e` 12 % | `do-nghe/bang-mau.js` |
 | Lớp `am` tự động | không có đèn thật thì nâng vùng tối 0,68–0,78 nhưng lùi về 0,55 nếu khung sáng quá 0,32 | `mauAmTuDong` trong `do-nghe/bang-mau.js` |
 | Áo riêng từng vai — mẫu phim *Chèo đò đêm* | Nhân chàm `#3A4E6E` · ông lái đò nâu vàng `#7E6244` · bà buôn tím mận `#5B3E50` · ông Hai Lực (trẻ + già) nâu đỏ sẫm `#5C4038` · người làng ô liu sẫm `#5E5A2E` · bạn Nhân xanh rêu `#3E5A4A` | `AO_PHIM` trong `ket-qua/cheo-do-dem/bo-canh.js` |
+| Mặt sợ (người sống) | tái phủ `#8E9A9C` ≤ 0,28 · bóng gắt multiply `#3A3036` ≤ 0,38 (chỉ đêm có `KD_NGUON`) · lòng trắng `#D8D2C4` · quầng `#5A4A50` ~0,35 · mồ hôi `#D6E2F2` | `dauNguoi` / `_matNV2` trong `do-nghe/nguoi-kenh.js` |
 
 ## 9. Lịch sử
 | Ngày | Đổi gì | Vì sao |
@@ -98,3 +99,4 @@ Nền đen 60–65 %, đỏ tươi 2–7 % (chỉ chữ dòng 2 `#C01E24` và m�
 | 2026-12-11 | `tu_nhien` mặc định; `am` chỉ hook + twist; bỏ tông nhuộm cũ | anh: nhuộm cả chương đau mắt |
 | 2026-12-12 | 2.0: tờ luật duy nhất; da người sống ấm, ma lạnh; cây đêm tối ngả lam; người tách nền (viền trăng); hook có điểm sáng; quy trình đổi màu | anh: "video phải màu thật đẹp" — soi ch00/ch02 thấy ma–người cùng màu, tre chói, áo chìm, hook đục |
 | 2026-12-12 (chiều) | Điền giá trị 2.0 (mục 8); mục 5 thành bảng ba loại cảnh; áo riêng từng vai; quầng ấm chỉ ở đèn thật; tre đêm; da ma giữ lạnh | anh xem ảnh trước/sau lần 1–3 + áo trên cảnh thật Chèo đò đêm, bảo sửa cho hoàn hảo rồi ghi luật |
+| 2026-12-12 (tối) | Mặt sợ: tái, bóng gắt nửa mặt đêm, lòng trắng, quầng (mục 8) | anh duyệt bộ nhân vật kinh dị; luồng màu cho số |

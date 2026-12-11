@@ -59,6 +59,8 @@ Mọi chương, trước khi dựng video: chạy `node cong-cu/soat_loi.js <ch�
 | **Thấy vật dưới nước** (mái chèo, sào, chân) | Mọi thứ dưới mặt nước phải bị cắt hoặc mờ hẳn. |
 | **Đổi tay khi đổi hướng** | Dáng đã chốt (chèo, chắp tay) giữ đúng tay ở mọi góc — xem 6 góc cả `flip`. |
 | **Vật bị che sai lớp** (sào xuyên người, tay trước/sau sai) | Vật người cầm nằm giữa thân và bàn tay; tay nào bị che theo dáng đã chốt. |
+| **Nhân vật chưa rợn** (mắt nhỏ, lúc sợ như lúc thường; ai cũng một khuôn dáng; tay cục; áo mới tinh; không bóng) — anh bắt 2026-12-12 | Theo 7 bước `do-nghe/NHAN-VAT.md` mục "Thiết kế nhân vật kinh dị" |
+| **Tay nói như gãy / tay ngắn tay dài** (cẳng tay giơ ngang cằm, khuỷu dính ngực; tay xa chống nạnh) — anh bắt 2026-12-12 | 3/4: chỉ tay gần máy mở ra chìa về người nghe, khuỷu gập nhẹ, tay kia buông; chính diện hai tay mở đều |
 | **Hai nhân vật trông như một người** (bạn Nhân ở quán và ông Lực; người làng đội nón đóng nhiều vai — anh bắt 2026-12-10) | Mở `VAI.md` của dự án: mỗi nhân vật một mã vai riêng. Soát mỗi cảnh: mã vai đúng nhân vật trong lời; quần chúng chỉ đứng xa / mờ / quay lưng. |
 | **Đội nón trong nhà** | Cảnh trong nhà (nhà, giường, vựa, quán): không ai có nón lá. |
 | **Mảng đỏ lạ** (gối đỏ đầu giường — thật ra là khăn bàn thờ vẽ lạc chỗ) | Đỏ chỉ cho guốc đỏ và ma. Soát mọi mảng đỏ trong khung: là gì, có đúng chỗ không. Gối, chăn, phong bì: màu trung tính. |
