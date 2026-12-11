@@ -102,7 +102,7 @@ const NV2_TAY = {
   chi:       (i, sx, K) => i === 1 ? [sx * (K.sw + 26), K.yVai + 16, 72] :   /* khuỷu gập nhẹ, không thẳng đơ như gậy (anh chê tay ông Lực, 2026-12-11) */ [sx * (K.sw + 4), K.yVai + 98, 3],
   gio:       (i, sx, K) => [sx * (K.sw + 14), K.yVai - 44, 28],
   vuon:      (i, sx, K) => [sx * 12, K.yVai + 8, 98],
-  cam:       (i, sx, K) => i === 1 ? [sx * 14, K.yNguc + 34, 30] : [sx * (K.sw + 4), K.yVai + 98, 3],
+  cam:       (i, sx, K) => i === (K.camI ?? 1) ? [sx * 10, K.yVai + 80, 36] :   /* cầm 1 tay: khuỷu gập vuông sát sườn, cẳng tay nằm ngang ra trước để luôn thấy cẳng tay, không cụt / rời (anh bắt 2026-12-11) */ [sx * (K.sw + 4), K.yVai + 98, 3],
   cheo:      (i, sx, K) => { const f = K.xa ?? 1; return sx === f ? [f * (K.sw + 6), K.yHong + 4, 36] : [f * K.sw * 0.3, K.yNguc - 18, 62]; },   // chèo đò (đã chốt): tay PHẢI luôn ở trên vắt chéo ngực, tay TRÁI luôn ở dưới ngang hông bị sào che; quay hướng nào cũng không đổi tay   // chèo đò: tay PHẢI ở trên vắt chéo qua ngực, tay TRÁI ở dưới ngang hông, cả hai cùng nắm sào; sào vẽ bằng o.sao(tayTren, tayDuoi)
   tui:       (i, sx, K) => [sx * (K.sw - 4), K.yHong + 6, 4],
   nang:      (i, sx, K) => i === 1 ? [sx * 6, K.yVai + 36, 62] : [sx * (K.sw + 4), K.yVai + 98, 3],   // nâng chén / đưa tay ra giữa VỪA PHẢI (khuỷu còn gập, không vươn thẳng) — cụng chén
@@ -150,6 +150,7 @@ function _tayNV2(kieu, o, i, sx, K) { const f = (kk) => (NV2_TAY[kk] || NV2_TAY.
 
 function nguoi(t, x, y, s, o = {}) {
   o = _songNV2(t, x, o);
+  if ((!o.tay || o.tay === 'cam' || o.tay === 'buong') && !['di', 'chay', 'nam'].includes(o.dang) && typeof VAT !== 'undefined' && o.vat === VAT.nhang) o = Object.assign({}, o, { tay: 'huong' });   // cầm hương luôn chắp 2 tay trước ngực — 'cam' làm 1 tay cụt, 'buong' làm hương thòng xuống (anh bắt 2026-12-11)
   const T = NV2_TUOI[o.tuoi || 'tre'], nu = o.gioi === 'nu', goc0 = o.goc ?? '3q', L0 = _L2(o.bong), may = o.may || 'ngang';
   const dangG = o.dang || 'dung', nam = dangG === 'nam' || dangG === 'namCo', dang = dangG === 'namCo' ? 'ngoiXom' : dangG === 'nam' ? 'dung' : dangG;
   const goc = goc0;   // góc mặc định là 3/4; chọn góc theo bảng "Góc nhân vật" trong luat/MAY-QUAY.md
@@ -286,7 +287,8 @@ function nguoi(t, x, y, s, o = {}) {
   // --- tay ---
   if (dang === 'di' && (!o.tay || o.tay === 'buong' || o.tay === 'diTay') && o.tayTu == null) o = Object.assign({}, o, diK >= 1 ? { tay: 'diTay' } : { tay: 'diTay', tayTu: 'buong', tayK: diK });   // đi: tay buông tự đung đưa, to dần theo bước
   const kieu = layDong ? 'layDong' : dang === 'chay' && !['cheMat', 'cheMieng', 'om'].includes(o.tay) ? 'chay' : (D.tay === 'chapVai' ? D.tay : nam ? 'buong' : o.tay || D.tay || 'buong'), K = { sw, hw, hy, yVai, yNguc, yEo, yHong: hy, yMieng: yCo - 30 * T.dau * kd + 17 * T.dau * kd, yMat: yCo - 30 * T.dau * kd, ph };
-  if (kieu === 'cheo') K.xa = o.flip ? -1 : 1;   // chèo: phía tay TRÁI (tay dưới). Lật hướng (flip là soi gương) thì đổi chỉ số tay để vẫn là tay PHẢI ở trên
+  if (kieu === 'cheo') K.xa = o.flip ? -1 : 1;
+  K.camI = kieu === 'cam' && !o.vatTrai && !lung && Math.abs(sn) > 0.8 && sau(rot([-(sw - 5), yVai + 6, 0])) > sau(rot([sw - 5, yVai + 6, 0])) ? 0 : 1;   // cầm 1 tay: nhìn nghiêng / 3/4 thì tay cầm là tay GẦN máy, thấy đủ vai-khuỷu-bàn tay (anh bắt 2026-12-11: tay xa mọc ra từ ngực)   // chèo: phía tay TRÁI (tay dưới). Lật hướng (flip là soi gương) thì đổi chỉ số tay để vẫn là tay PHẢI ở trên
   const kc = o.tayTu && (o.tayK ?? 1) < 0.5 && !layDong ? o.tayTu : kieu, camHuong = kc === 'huong' || kc === 'huongTran', chap = kc === 'chapTay' || kc === 'chapVai' || kc === 'chapTran' || camHuong || (kieu === 'layDong' && D.layK < 0.3 && !(o.tayTu && o.tayTu !== 'layDong' && (o.tayK ?? 1) < 0.6)), coTay = [], longTay = [];
   for (const i of [0, 1]) {
     const sx = i ? 1 : -1, S3 = rot([sx * (sw - 5), yVai + 6, 0]), d3 = _tayNV2(kieu, o, i, sx, K), D3 = kieu === 'layDong' ? (() => { const u = Math.max(0, Math.min(1, (D.layK - 0.2) / 0.65)), A = rot([sx * 3, K.yNguc - 6, 32]), B = [sx * (hw * 0.55 + 6), -6, S3[2] + 30], C = A.map((v, j) => v + (B[j] - v) * u);
@@ -297,7 +299,7 @@ function nguoi(t, x, y, s, o = {}) {
           const a = dich(tu), b = dich(kieu), u = Math.max(0, kk), e = u * u * u * (u * (6 * u - 15) + 10); return a.map((v, j) => v + (b[j] - v) * e); })();
     const tayUp = D3[1] > -24;   // bàn tay úp sàn
     // hướng khuỷu (khung thân): bình thường chúc xuống + hơi ra ngoài + ra sau; chạy: ra sau; tay úp sàn: bè ra hai bên
-    const Sb = [sx * (sw - 5), yVai + 6, 0], vP = (camHuong || kc === 'chapTran') ? [sx * 1.5, 0.55, -0.35] : chap ? [sx * 0.85, 0.75, -0.15] :   /* cầm hương / nâng tay vái: khuỷu mở sang hai bên, không vắt chéo ngực */ kieu === 'chay' ? [sx * 0.25, 0.35, -1] : kieu === 'omGoi' ? [sx * 1.6, 0.1, 0.25] : tayUp ? [sx, 0.35, -0.25] : [sx * 0.55, 1, -0.45];
+    const Sb = [sx * (sw - 5), yVai + 6, 0], vP = (camHuong || kc === 'chapTran') ? [sx * 1.5, 0.55, -0.35] : chap ? [sx * 0.85, 0.75, -0.15] :   /* cầm hương / nâng tay vái: khuỷu mở sang hai bên, không vắt chéo ngực */ kieu === 'chay' ? [sx * 0.25, 0.35, -1] : kc === 'cam' && i === K.camI ? [sx * 0.35, 1, 0.05] :   /* cầm 1 tay: khuỷu buông thẳng cạnh sườn */ kieu === 'omGoi' ? [sx * 1.6, 0.1, 0.25] : tayUp ? [sx, 0.35, -0.25] : [sx * 0.55, 1, -0.45];
     if ((camHuong || kc === 'chapTran') && !lung && Math.abs(c) > 0.2) D3[0] -= 0.55 * D3[2] * sn / c;   // 3/4: dời đôi tay về giữa người trên màn hình -> tay gần không vắt ngang ngực
     const P3 = kieu === 'layDong' && D.layK > 0.5 ? [sx * (hw * 0.62 + 18), -7, S3[2] - 26].map((v, j) => v - S3[j]) : rot(Sb.map((v, j) => v + vP[j] * 40)).map((v, j) => v - S3[j]);   // lạy: khuỷu hạ xuống sàn cạnh gối
     const [K3, W3] = _ik3(S3, D3, 52, 47, P3), S = pj(S3), khuyu = pj(K3), cot = pj(W3); coTay.push(cot); { const dx = cot[0] - khuyu[0], dy = cot[1] - khuyu[1], l = Math.hypot(dx, dy) || 1; longTay.push([cot[0] + dx / l * 8, cot[1] + dy / l * 8]); }   // giữa lòng bàn tay: sào chèo đi qua đây
@@ -310,7 +312,7 @@ function nguoi(t, x, y, s, o = {}) {
       else _to2(_chi2([S, khuyu, cot], [10, 8.2, ao2.tayRong ? 9.5 : 6.6]), ma, L, { sau: 4 });
       if (!chap && !xaCheo) banTay(cot, tayUp ? [cot[0] - sn * 12, cot[1] - (1 - Math.abs(sn)) * 7] : khuyu, md, L, kc === 'cheMieng' && i === 0 ? [sx * c - sn, 0] : [-sx * c + sn, 0], tayUp ? 0.75 + 0.25 * Math.abs(sn) : 1);   // úp sàn: ngón hướng trước
       const tayDat = kieu === 'lay' || kieu === 'chongTay' || kieu === 'layDong';   // tay úp/chống sàn: không cầm đồ
-      if (i === (kc === 'xach' || kc === 'nhat' ? 0 : 1) && o.vat && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) { o.vat(cot[0], cot[1] + 8); _nguoiNgonCai(cot, md); }
+      if (i === (kc === 'xach' || kc === 'nhat' ? 0 : kc === 'cam' ? K.camI : 1) && o.vat && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) { if (kc === 'cam') { const g = longTay[i]; o.vat(g[0], g[1] - 4); } else o.vat(cot[0], cot[1] + 8); _nguoiNgonCai(cot, md); }   // cầm 1 tay: đồ nằm trong lòng bàn tay, không treo dưới tay
       if (i === 0 && o.vatTrai && !tayDat && !chap && !nam && !(lung && D3[2] > 30)) { o.vatTrai(cot[0], cot[1] + 8); _nguoiNgonCai(cot, md); }
     }]);
     if (xaCheo) ve.push([20, () => banTay(cot, khuyu, md, L, [-sx * c + sn, 0], 1)]);
@@ -610,7 +612,7 @@ const VAT = {
   den: (x, y) => { ctx.fillStyle = '#3a2a1c'; ctx.fillRect(x - 5, y + 6, 10, 5); ctx.fillStyle = 'rgba(255,214,140,0.9)'; ctx.beginPath(); ctx.ellipse(x, y, 4, 7, 0, 0, 7); ctx.fill(); },
   dienThoai: (x, y) => { ctx.fillStyle = '#121216'; ctx.fillRect(x - 5, y - 6, 10, 17); ctx.fillStyle = 'rgba(190,215,255,0.9)'; ctx.fillRect(x - 3.8, y - 4.6, 7.6, 14); },
   nhang: (x, y) => { _net(1.4, '#b03020'); for (const d of [-2, 0, 2]) { ctx.beginPath(); ctx.moveTo(x + d, y + 4); ctx.lineTo(x + d * 2, y - 26); ctx.stroke(); } ctx.fillStyle = '#ff8a40'; for (const d of [-2, 0, 2]) { ctx.beginPath(); ctx.arc(x + d * 2, y - 26, 1.3, 0, 7); ctx.fill(); } },
-  kiemGo: (x, y) => { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.9); ctx.fillStyle = '#8a5a32'; ctx.fillRect(-2.5, -70, 5, 64); ctx.fillRect(-8, -6, 16, 4); _net(1); ctx.strokeRect(-2.5, -70, 5, 64); ctx.restore(); },
+  kiemGo: (x, y) => { ctx.save(); ctx.translate(x, y); ctx.rotate(0.9);   /* lưỡi chĩa lên phía TRƯỚC mặt, không đâm ngược vào người (anh bắt 2026-12-11) */ ctx.fillStyle = '#8a5a32'; ctx.fillRect(-2.5, -70, 5, 64); ctx.fillRect(-8, -6, 16, 4); _net(1); ctx.strokeRect(-2.5, -70, 5, 64); ctx.restore(); },
 };
 
 // ---------------------------------------------------------------- DÀN DIỄN VIÊN (dùng lại mọi truyện — truyện mới chỉ đổi tên)
@@ -632,7 +634,7 @@ const DAN_GOC = {   // màu theo bảng màu kênh (luat/BANG-MAU.json, anh ch�
   NI_CO:          { ten: 'ni cô', gioi: 'nu', tuoi: 'tre', toc: 'troc', ao: 'lam', aoMau: '#5E6366', quanMau: '#4E5746', tay: 'chapTay', net: 4 },
   THAY_PHAP:      { ten: 'thầy pháp', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'khanDong', muMau: '#3A3131', ao: 'aoDai', tocMau: '#798286', aoMau: '#1D252F', ao2Mau: '#8A4A44', quanMau: '#DEDCD4', rau: 'de', rauMau: '#798286', tay: 'lacChuong', vat: VAT.chuong, vatTrai: VAT.bua, net: 5 },
   BA_DONG:        { ten: 'bà đồng', gioi: 'nu', tuoi: 'trung', toc: 'bui', mu: 'khanVan', ao: 'aoDai', tocMau: '#1E2128', aoMau: '#8A4A44', ao2Mau: '#AD925B', quanMau: '#DEDCD4', tay: 'huong', vat: VAT.nhang, net: 1 },   // cầm nén hương đứng thẳng (anh chốt bảng tay: 'huong', không cầm ngang ở cổ tay — 2026-12-11)
-  THAY_CUNG_GIA:  { ten: 'ông thầy cúng già', gioi: 'nam', tuoi: 'gia', toc: 'hoi', mu: 'khanDong', ao: 'aoDai', tocMau: '#798286', aoMau: '#5E6366', quanMau: '#DEDCD4', rau: 'de', tay: 'cam', vat: VAT.nhang, net: 6 },
+  THAY_CUNG_GIA:  { ten: 'ông thầy cúng già', gioi: 'nam', tuoi: 'gia', toc: 'hoi', mu: 'khanDong', ao: 'aoDai', tocMau: '#798286', aoMau: '#5E6366', quanMau: '#DEDCD4', rau: 'de', tay: 'huong', vat: VAT.nhang, net: 6 },   // cầm hương = chắp 2 tay trước ngực như bà đồng (anh bắt 2026-12-11: 'cam' làm 1 tay ngắn 1 tay dài)
   BAC_SI:         { ten: 'bác sĩ trực đêm', gioi: 'nam', tuoi: 'tre', toc: 'ngan', ao: 'blouse', ongNghe: true, tocMau: '#1E2128', aoMau: '#DEDCD4', quanMau: '#141B20', kinh: true, net: 8 },
   NONG_DAN:       { ten: 'người làm ruộng', gioi: 'nam', tuoi: 'trung', toc: 'ngan', mu: 'nonLa', ao: 'baBa', tocMau: '#1E2128', aoMau: '#4E5746', quanMau: '#3A3324', chanTran: true, net: 7 },
 };

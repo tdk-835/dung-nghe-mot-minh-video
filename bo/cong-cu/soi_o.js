@@ -11,7 +11,8 @@ const { chromium } = require(path.join(GOC, 'node_modules', 'playwright'));
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#23252d'; ctx.fillRect(0, 0, 1920, 1080);
     const CELLS = JSON.parse(ARG);
     ctx.font = '700 15px BeVietnam'; ctx.fillStyle = '#9aa'; ctx.textAlign = 'center';
-    CELLS.forEach(([ma, dang, g, ex], i) => { const j = i % 4, r = Math.floor(i / 4), cx = 10 + j * 475, cy = 40 + r * 515;
+    CELLS.forEach(([ma, dang, g, ex], i) => { if (ex) for (const k of ['vat', 'vatTrai']) if (typeof ex[k] === 'string') ex[k] = VAT[ex[k]];   // vat: tên trong VAT ("nhang", "dienThoai"…)
+      const j = i % 4, r = Math.floor(i / 4), cx = 10 + j * 475, cy = 40 + r * 515;
       ctx.fillStyle = '#9aa'; ctx.fillText(ma + ' · ' + dang + ' · ' + (typeof g === 'number' ? (g * 180 / Math.PI).toFixed(0) + '°' : g) + (ex ? ' ' + JSON.stringify(ex) : ''), cx + 230, cy - 8);
       ctx.save(); ctx.beginPath(); ctx.rect(cx, cy, 460, 500); ctx.clip(); ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(cx, cy, 460, 500);
       if (dang === 'ngoiGhe') gheGo(cx + 230, cy + 488, 1.3, g, undefined, (NV2_TUOI[vai(ma).tuoi] || NV2_TUOI.tre).h);
