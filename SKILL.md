@@ -16,7 +16,9 @@ Skill gồm một bộ làm video kinh dị 2D (thư mục `bo/`) đã chỉnh r
 
 ## Quy trình
 Quy trình chung mới (25-35 phút, móc mở đầu, mỗi người một giọng, 2 lần dừng duyệt) nằm ở đầu `bo/CLAUDE.md`; luật máy quay + che khuất ở `bo/luat/MAY-QUAY.md`.
-Đi theo **`bo/CLAUDE.md`** (khâu A → 6 và lệnh phụ H). Đọc nó khi bắt đầu một việc làm video. Những điểm khác với tệp đó:
+Đi theo **`bo/CLAUDE.md`** (khâu A → 6 và lệnh phụ H). Đọc nó khi bắt đầu một việc làm video.
+
+**BẮT BUỘC (anh chốt 2026-12-12): làm tới khâu nào thì mở đọc quy trình của khâu đó trước rồi mới làm** — bảng "khâu → tệp phải đọc" ở **Luật số 0** đầu `bo/CLAUDE.md`. Áp cả khi chỉ sửa lại một phần, và cả khi giao cho luồng phụ. Chưa đọc thì không làm; làm xong đi đủ các bước soát của khâu đó trong `bo/luat/SOAT.md`. Những điểm khác với tệp đó:
 
 1. **Kênh đã có hướng**: dùng `<thư mục kênh>/kenh-cua-toi.md` nếu có. Nếu chưa có, làm Mục 0 một lần với anh, rồi ghi vào thư mục kênh.
 2. **Động tác**: nhân vật chỉ làm động tác anh đã duyệt, gọi đúng hàm trong **`bo/luat/DONG-TAC.md`** (đi, ngồi, nằm, quỳ, lạy, thắp hương, niệm Phật, giật mình, run sợ, ngã lết, nhặt đồ…). Không tự chế dáng / tay; động tác chưa có thì viết lại cảnh hoặc làm mới và gửi anh duyệt trước khi dùng.

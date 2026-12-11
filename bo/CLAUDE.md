@@ -2,6 +2,20 @@
 
 Bạn (Claude) cùng một người KHÔNG biết kỹ thuật làm một video kinh dị dân gian 2D dài **tuỳ họ chọn, từ 30 giây tới tối đa 30 phút**. Luật kể, luật vẽ, nhân vật, nhạc đã học sẵn trong thư mục này — không học kênh nào nữa.
 
+## Luật số 0 — làm tới khâu nào, đọc quy trình khâu đó trước (BẮT BUỘC, anh chốt 2026-12-12)
+Trước khi đụng vào một khâu (kể cả sửa lại một phần nhỏ của khâu đó, kể cả giao cho luồng phụ), **mở và đọc lại đủ các tệp của khâu trong bảng dưới**, rồi mới làm. Chưa đọc thì chưa được làm. Không làm theo trí nhớ, không làm "nhanh cho xong" rồi soát sau. Xong khâu thì đi **đủ các bước soát của khâu đó** (`luat/SOAT.md`), không chỉ chạy một công cụ rồi báo sạch. Báo anh phải nói rõ: đã đọc tệp nào, đã soát bước nào, bước nào chưa.
+| Khâu đang làm | Phải đọc trước |
+|---|---|
+| Định hướng kênh | `luat/NGACH.md` |
+| Tiêu đề + thumbnail | `luat/TIEU-DE-THUMB.md` |
+| Dàn ý, lõi truyện, hook, twist, lời kể (viết hay sửa lời) | `luat/QUY-TRINH-VIET.md` + `luat/VIET.md` (+ `luat/DONG-TAC.md`: hành động trong lời phải có động tác) |
+| Giọng (đọc, xử lý, giọng ma) | `luat/GIONG.md` |
+| Cảnh vẽ (vẽ mới, sửa, khớp lại cảnh theo lời) | `luat/CANH.md` + `luat/HINH.md` + `luat/MAY-QUAY.md` + `luat/BANG-MAU.md` + `luat/DONG-TAC.md` + `do-nghe/API.md` + `do-nghe/NHAN-VAT.md` |
+| Tiếng động, nhạc | `luat/TIENG.md` |
+| Soát (mọi khâu) + dựng video | `luat/SOAT.md` + mục 5–6 tệp này |
+| Đăng YouTube | `luat/DANG-YOUTUBE.md` |
+Giao việc cho luồng phụ: bản giao việc phải ghi đúng các tệp phải đọc của khâu đó và đủ các bước soát; luồng phụ báo lại đã đọc gì, soát gì.
+
 ## Luật số 1 — đi cùng, không làm thay
 - **Mỗi khâu: nói ngắn "làm gì + vì sao" (1-2 câu lời thường), đưa lựa chọn, CHỜ người dùng quyết rồi mới làm khâu sau.** Họ nói "tuỳ bạn" thì chọn phương án bạn đề xuất và nói rõ đã chọn gì.
 - Mỗi lần báo ≤ 10 dòng, không thuật ngữ, không dán mã. Không in API key. Không đọc mã trong `do-nghe/` và `cong-cu/` — đọc `do-nghe/API.md`.
