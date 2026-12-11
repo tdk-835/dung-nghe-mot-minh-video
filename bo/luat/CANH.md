@@ -1,6 +1,9 @@
-# LUẬT CẢNH — vùng miền và tủ cảnh
+# LUẬT CẢNH — vùng miền, quy trình thiết kế cảnh, kỹ thuật vẽ
 
-Áp cho mọi nơi chốn (nhà, phòng, bếp, sân, chợ, bến, đường, đình chùa, nghĩa địa). Quy trình thiết kế cảnh đầy đủ (ba tầng xa / giữa / gần, các bước) còn là bản nháp, anh chưa duyệt toàn văn; phần dưới đây anh đã ra lệnh trực tiếp nên là luật.
+Áp cho mọi nơi chốn (nhà, phòng, bếp, sân, chợ, bến, đường, đình chùa, nghĩa địa). Anh chốt toàn bộ 2026-12-12. Mẫu chuẩn: gian thờ bản 10 (`TC.gianThoBac` trong `do-nghe/tu-canh.js`).
+
+Anh: "cảnh thiếu rất nhiều đồ… chỉ là tranh, tạo cảm giác rất xấu"; "e phải tìm hiểu nhà có gì các thứ chứ".
+Đích: người xem nhìn một giây là biết **ở đâu, năm nào, nhà ai, giàu hay nghèo**. Cảnh phải có người sống ở đó thì ma xuất hiện mới rợn.
 
 ## 1. Vùng miền — bắt buộc trước khi vẽ (anh dặn 2026-12-12)
 Anh: "vẽ cảnh tuỳ vào truyện theo vùng miền — cảnh nhà, cảnh phòng, cảnh chợ các thứ phải theo vùng miền".
@@ -15,6 +18,67 @@ Người trong cảnh cũng mặc theo miền / dân tộc: `TU_DO` nhóm `mien`
 - **Đèn dầu** phải ra cây đèn thật cỡ ~30 cm (cao ≈ 1/5 người đứng): bầu dầu, cổ đồng, bóng thông phong, ngọn lửa cam nhỏ. Không dùng đèn mẫu của `'denDau'` (thành cục loá, "đèn quá to"); trong nhà dùng `kdSang('dem', …, { den })` rồi tự vẽ đèn SAU `kdSang`, `window.DN_DIEM_AM = false`. Soát ảnh SAU khâu màu.
 - **Đồ nhỏ** phóng to phải ra đúng hình thật (dép từng bị vẽ thành "hai con sên").
 - **Đồ sát vách** tính chân theo phối cảnh, chạm sàn (chậu cây từng lơ lửng 45 px).
+
+## 3. Quy trình thiết kế cảnh (anh chốt 2026-12-12)
+
+### Bước 1 — Đọc chuyện, liệt kê nơi chốn
+Với mỗi nơi chốn trong truyện, ghi một dòng:
+- nơi (gian thờ, buồng, bếp, bến, sông…) · vùng miền · thời kỳ · giờ (ngày / đêm / sáng sớm) · mùa
+- chủ nhà là ai, làm nghề gì, giàu hay nghèo (ông lái đò nghèo, nhà cũ)
+- chuyện gì xảy ra ở đây: ai đứng đâu, **ma nấp chỗ nào**, vật manh mối nào phải thấy rõ
+
+### Bước 2 — Tìm hiểu nơi thật có gì
+Lập danh sách đồ thật của đúng loại nhà / nơi đó (xem mục "Tủ cảnh theo vùng" dưới). Thêm **đồ của nghề** chủ nhà (lái đò: mái chèo, lưới, đèn bão, áo tơi) và **dấu thời gian** (lịch tờ, đồng hồ quả lắc, ám khói, vôi bong, mạng nhện). Ít nhất 12 món cho một phòng.
+
+### Bước 3 — Viết tờ thiết kế BA TẦNG (gửi anh kèm ảnh)
+| Tầng | Là gì | Ví dụ gian thờ |
+|---|---|---|
+| **Xa** (vách hậu) | đồ chính của nơi đó, đặt giữa hoặc theo luật nhà thật; chỗ tối cho ma | tủ thờ giữa gian, hoành phi, câu đối; đồ thờ trên tủ; cửa buồng rèm vén, trong tối đen |
+| **Giữa** | chỗ người đứng / ngồi + nguồn sáng + đồ sinh hoạt | bàn gỗ 2 ghế dựa, giỏ ủ ấm, chén, đèn dầu; góc đồ nghề lái đò |
+| **Gần** (sát máy, tối, bị cắt mép khung) | tạo chiều sâu, khung nhìn | cánh cửa + cột hiên bên trái, góc chõng tre dưới phải |
+| **Ánh sáng** | MỘT nguồn thật (đèn dầu, lửa bếp, trăng qua cửa); góc xa chìm tối; quầng vàng cam, không trắng | đèn dầu trên bàn |
+| **Chỗ ma** | góc tối / sau rèm / ngoài cửa sổ — để sẵn từ đầu | cửa buồng tối |
+| **Dấu đời sống** | bừa một chút, cũ, ám, vết | vôi bong, ám khói, mạng nhện, nền gạch mòn |
+
+### Bước 4 — Phối cảnh và tỉ lệ
+- Phòng trong: phối cảnh một điểm tụ (trần, hai vách bên, nền chạy về một điểm), không vẽ phẳng như phông.
+- Người tiền cảnh s ≈ 2,2 (cao ~660 px); đồ đặt đúng tỉ lệ người đứng cạnh (bàn ~0,75 m, tủ thờ ~1 m, chum ~0,7 m).
+- Mọi đồ phải **chạm sàn / treo đinh / đặt trên mặt bàn** có bóng đổ — không lơ lửng (bảng "Lỗi anh từng bắt", HINH.md).
+- Đồ không che mặt người, không đè lên vật manh mối.
+
+### Bước 5 — Vẽ vào tủ cảnh, mỗi nơi 2–3 góc máy
+Mỗi nơi là một hàm có tham số (góc toàn / góc giường / góc cửa, đèn bật / tắt, ngày / đêm). Chương sau gọi lại, đổi góc; không lặp đúng một hình.
+
+### Bước 6 — Soát trước khi gửi
+1. Mở ảnh 1920×1080 bằng mắt, phóng to chỗ đèn, chỗ đồ chạm sàn, chỗ chồng lớp.
+2. Đo máy: 0 % điểm trắng loá (> 245) quanh đèn; đỏ tươi chỉ trên đồ thờ.
+3. 8 ô màu của `luat/BANG-MAU.md` (chủ thể sáng nhất, người tách nền, không gì chói hơn người…).
+4. Không chữ Hán / dấu tôn giáo khác lạc chỗ; đồ thờ sạch, ngay ngắn (không bôi xấu bàn thờ).
+5. Đèn dầu phải ra **cây đèn thật** cỡ ~30 cm (cao ≈ 1/5 người đứng): bầu dầu, cổ đồng, bóng thông phong, ngọn lửa cam nhỏ. Trong nhà dùng `kdSang('dem', …, { den })` + tự vẽ đèn SAU kdSang, đặt `window.DN_DIEM_AM = false`; không dùng đèn mẫu của `'denDau'` (thành cục loá; anh "rất khó chịu", "đèn quá to", 2026-12-12). Soát ảnh SAU khâu màu.
+6. **Đúng vùng** (mục 1): không món nào lạc vùng / lạc thời.
+7. Đồ nhỏ phải ra đúng hình thật khi phóng to (dép từng bị vẽ thành "hai con sên"); đồ sát vách bên phải tính chân theo phối cảnh (chậu cây từng lơ lửng 45 px).
+
+### Bước 6b — KỸ THUẬT VẼ để ra cảnh như gian thờ bản 10 (lỗi anh bắt → cách làm)
+| # | Việc | Cách làm | Lỗi nếu bỏ |
+|---|---|---|---|
+| 1 | Phòng có chiều sâu | Một điểm tụ `V`; vách hậu `BX0..BX1, BY0..BY1`; mọi đồ đặt bằng `P(x, y, k)`; chân đồ sát vách bên lấy y sàn theo phối cảnh (`c6NenY`) | đồ lơ lửng, "chỉ là tranh" |
+| 2 | Đồ là khối, không là mảng | Mỗi đồ to (tủ, bàn, chõng) vẽ đủ mặt trên + mặt trước + mặt bên theo phối cảnh (`m5Khoi`); gỗ có vân, mắt gỗ, viền sáng mép trên, mặt quay về đèn sáng hơn | "nét vẽ còn đơn giản" |
+| 3 | Đồ nhỏ ra hình thật | Phóng to từng món: dép có lòng bàn chân + quai; giỏ ủ ấm đan theo hàng; chiếu cói có sọc; nón có vòng + nan | dép "con sên" |
+| 4 | Bóng | Bóng gầm dưới mọi đồ chạm sàn; bóng người + đồ đổ lên vách về phía xa đèn; bóng tiếp đất dưới chân | đồ dán lên, người trôi |
+| 5 | Một nguồn sáng | `kdSang('dem', …, { den: [[x, y, r]] })`, r ≈ 500–600; tối dần ra xa đèn (`c6AnhDen`), góc xa chìm; **đèn tự vẽ SAU kdSang** (`m8DenDau`, k ≈ 0,7 ≈ 30 cm), `DN_DIEM_AM = false`; không dùng đèn mẫu `'denDau'` | đèn loá, "đèn quá to" |
+| 6 | Người khớp cảnh | Vẽ người qua `m7Nguoi`: tối phía xa đèn, ấm phía gần đèn (nhân cam nhạt, cắt đúng dáng), chừa vùng chân | người như dán, bạc như ma |
+| 7 | Ba tầng | Tầng gần sát máy phải là đồ thật nhìn ra được (cánh cửa có pa-nô, cột tròn, góc chõng), tối nhưng có mép bắt sáng | mảng đen vô nghĩa |
+| 8 | Chữ trên hoành phi / câu đối | Chữ Quốc ngữ thật (vd "Đức Lưu Quang"), không nét giả trông như chữ Hán | chữ lạ, sai tục |
+| 9 | Chỗ ma | Để sẵn một khoảng tối có khung (cửa buồng, rèm), không đặt đồ che | twist không có chỗ |
+| 10 | Độ sáng sau khâu màu | Đo ảnh ra: V trung bình ≥ 0,15 (đáy `soat_loi`), trắng > 245 = 0 %. Thiếu sáng thì nới quầng đèn / bớt lớp làm tối, KHÔNG tăng sáng cả khung | cảnh đen kịt hoặc bạc |
+
+**Tủ hàm vẽ: `do-nghe/tu-canh.js`** (nạp sẵn trong khung dựng, chỉ lộ `window.TC`, không đè hàm nào của bộ):
+- Cảnh mẫu: `TC.gianThoBac(t, { nguoi: [{ vai, x, y, s, ngoi }], truocNguoi, sauNguoi, hoanhPhi })`: gian thờ Bắc bộ đêm, đèn dầu trên bàn trà, chừa cửa buồng tối cho ma. Chỗ người đã thử: ngồi ghế x 605 y 985 s 2,2; đứng x 1300 y 1010 s 2,25.
+- Hàm lẻ: `TC.khoi` (khối phối cảnh), `tuTho`, `banTra`, `sanGach`, `vachHau`, `vachBen`, `cot`, `cuaBuong`, `dep`, `chau`, `phich`, `chong`, `nonTreo`, `chum`, `tranhGa`, `hoanhPhi`, `denDau`, `nguoiKhop`, `bongSan`, `bongNguoiVach`.
+- Video sau: cùng vùng thì gọi cảnh mẫu / ghép hàm lẻ; khác vùng thì vẽ cảnh mới theo kỹ thuật 1–10, thêm vào `tu-canh.js` thành cảnh mẫu mới (vd `TC.nhaMienTay`), gửi anh duyệt.
+
+### Bước 7 — Gửi anh
+Ảnh trước / sau (cảnh thật trong video ↔ bản mới) + tờ ba tầng. Anh duyệt mới đưa vào bộ cảnh.
 
 ## TỦ CẢNH THEO VÙNG
 
