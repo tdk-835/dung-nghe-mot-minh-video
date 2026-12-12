@@ -60,6 +60,7 @@ if __name__ == "__main__":
             if not la_nen(x) and float(x.get("giay", 0)) > L: loi.append(f"c{N} {t}: giây {x['giay']} quá cuối cảnh {c} (dài {L:.2f})")
             f = os.path.join(DA, "tieng", t + ".mp3")
             if not os.path.exists(f): loi.append(f"c{N} {t}: thiếu tệp tieng/{t}.mp3 — chạy tieng_dong.py"); continue
+            if os.path.getsize(f) == 0: loi.append(f"c{N} {t}: tệp tieng/{t}.mp3 rỗng (0 byte) — xoá rồi chạy lại tieng_dong.py"); continue
             dt = dai_tep(FP, f); dm = max(0.5, min(90.0, float(x["dai"])))
             if x.get("loai") != "hu" and dt and abs(dt - dm) > 0.15: loi.append(f"c{N} {t}: tệp dài {dt:.2f} s ≠ dai {dm:.2f} — tệp cũ, xoá rồi chạy lại tieng_dong.py")
             m = moc[c - 1]; g = luc(x)
