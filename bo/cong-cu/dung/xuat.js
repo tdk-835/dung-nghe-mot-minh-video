@@ -113,13 +113,25 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   // (2) IM THẬT trước cú hù: mọi lớp trừ giọng tắt dần 0,25 s → im 0,9 s → HÙ → im tiếp 1 s rồi trở lại dần 1,5 s
   const IM = 0.9, cong = hu.length ? hu.map(h => `if(lt(t,${f2(h)}),clip((${f2(h - IM)}-t)/0.25,0,1),clip((t-${f2(h + 1)})/1.5,0,1))`).join('*') : '1';
   const nhacVol = hu.length ? `${cong}*` + hu.map(h => `if(between(t,${f2(h)},${f2(h + 4)}),0.4,1)`).join('*') : '1';
+  // (4) NHẠC THEO CẢNH (luat/TIENG.md): nền `ke`; từ 2 cảnh trước mỗi cú hù tới 4 s sau hù chuyển `cang` (hoà 2,5 s); 6 s trước hù nhạc dâng dần (×1,8) rồi cổng im cắt.
+  //   nhac.json: {"theo_canh": false} = một bài cả truyện như cũ · "doan": [{"chuong":N,"canh_tu":a,"canh_den":b,"bai":"ke"|"cang"|"im"}] = chỉnh tay (đè lên tự động)
+  const NJ = docJ(path.join(DIR, 'nhac.json'), {}), theoCanh = NJ.theo_canh !== false;
+  const tuyet = (c, k) => lech[c] + MC[c].bd[Math.max(0, Math.min(MC[c].moc.length - 1, k))];
+  const doan = { cang: [], im: [], ke: [] };
+  if (theoCanh) for (const x of tieng.filter(x => x.hu)) { const c = soCh(x), k = (x.canh | 0) - 1; doan.cang.push([tuyet(c, k - 2), luc(x) + 4]); }
+  for (const d of (NJ.doan || [])) { const c = CH.findIndex(cc => +(path.basename(cc).match(/\d+/) || [-1])[0] === d.chuong); if (c < 0) continue;
+    const a = tuyet(c, (d.canh_tu | 0) - 1), b = (d.canh_den | 0) >= MC[c].moc.length ? lech[c] + HD[c] : tuyet(c, d.canh_den | 0); (doan[d.bai] || doan.ke).push([a, b]); }
+  const bat = (ds, f) => ds.length ? `min(1,${ds.map(([a, b]) => `clip((t-${f2(a)})/${f},0,1)*clip((${f2(b)}-t)/${f},0,1)`).join('+')})` : '0';
+  const selCang = theoCanh ? `max(0,${bat(doan.cang, 2.5)}-${bat(doan.ke, 2.5)})` : (nhacTen === 'cang' ? '1' : '0'), selIm = bat(doan.im, 1.5);
+  const dang = hu.length ? hu.map(h => `if(lt(t,${f2(h)}),1+0.8*clip((t-${f2(h - 6.9)})/6,0,1),1)`).join('*') : '1';
+  const nhacKe = path.join(GOC, 'nhac', 'ke.mp3'), nhacCang = path.join(GOC, 'nhac', 'cang.mp3');
   const laNen = (x) => x.nen || x.loai === 'song';
   // (1) nền nơi chốn: chương nào đã khai nền ("nen": true) thì tắt tiếng đêm chung (nen-dem) trong chương đó
   const coNen = CH.map((c, i) => tieng.some(x => laNen(x) && soCh(x) === i));
   const demVol = [cong, ...CH.map((c, i) => coNen[i] ? `if(between(t,${f2(lech[i])},${f2(lech[i] + HD[i])}),0,1)` : '').filter(Boolean)].join('*');
-  const vao = ['-i', giong, '-stream_loop', '-1', '-i', nhac, '-stream_loop', '-1', '-i', nen];
+  const vao = ['-i', giong, '-stream_loop', '-1', '-i', nhacKe, '-stream_loop', '-1', '-i', nen, '-stream_loop', '-1', '-i', nhacCang];
   // (5) chia dải: nhạc khoét 3 kHz (vùng giọng) −4 dB, cắt dưới 40 Hz · nền + tiếng đêm cắt dưới 80 Hz · tiếng động cắt dưới 60 Hz (trừ tim/u/dap/hu giữ bass)
-  let loc = `[0:a]asplit=4[v][k1][k2][k3];[1:a]atrim=0:${D},afade=t=in:d=2,afade=t=out:st=${FO}:d=3,highpass=f=40,equalizer=f=3000:t=q:w=1.2:g=-4,volume=0.07,volume='${nhacVol}':eval=frame[m0];[m0][k1]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=600[m];[2:a]atrim=0:${D},highpass=f=80,volume=0.04,volume='${demVol}':eval=frame[n]`, tron = '[v][m][n]', k = 3;
+  let loc = `[0:a]asplit=4[v][k1][k2][k3];[1:a]atrim=0:${D},volume='(1-(${selCang}))':eval=frame[mk];[3:a]atrim=0:${D},volume=0.6,volume='${selCang}':eval=frame[mc];[mk][mc]amix=inputs=2:normalize=0,afade=t=in:d=2,afade=t=out:st=${FO}:d=3,highpass=f=40,equalizer=f=3000:t=q:w=1.2:g=-4,volume=0.07,volume='${nhacVol}*${dang}*(1-(${selIm}))':eval=frame[m0];[m0][k1]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=600[m];[2:a]atrim=0:${D},highpass=f=80,volume=0.04,volume='${demVol}':eval=frame[n]`, tron = '[v][m][n]', k = 4;   // vào 3 = cang
   const VANG = { song: 'aecho=0.8:0.5:70:0.12', nha: 'aecho=0.8:0.6:30|55:0.22|0.14', dai: 'aecho=0.8:0.75:110|230|370:0.32|0.22|0.14' };   // (6) tiếng vang theo không gian
   const thuong = [], hu_ = [], nen_ = [];
   for (const x of tieng) { const f = path.join(DIR, 'tieng', x.ten + '.mp3'); if (!fs.existsSync(f)) { console.log(`⚠ thiếu tiếng ${x.ten} — chạy cong-cu/tieng_dong.py`); continue; }

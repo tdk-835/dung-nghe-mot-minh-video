@@ -52,3 +52,10 @@ Mẫu: `{"ten":"c0b-guoc-4a","loai":"go","so":1,"chuong":0,"canh":4,"giay":0.3,"
 7. **Thiếu loại tiếng**: thêm vào `LOAI`/`LIEN` trong `tieng_dong.py` (tạo trên máy, không tốn credit), xem phổ + nghe thử; nền mới thêm vào `NEN` của `tao_nen.py`, chạy `tao_nen.py`, rồi đẩy git (tệp nền phải nằm trên git để truyện sau dùng đúng tiếng đã duyệt).
 
 **Cấm trong nền (anh bỏ 2026-12-12, "tít tít váng đầu")**: không dùng tiếng tổng hợp có cao độ đều (dế, chim, côn trùng bằng sóng sin) — nghe ra tiếng bíp điện tử. Nền chỉ là tiếng ồn có lọc (gió, nước, phòng lặng, lao xao). Muốn dế/chim thật thì phải dùng tiếng thu sẵn, anh duyệt trước.
+
+## Nâng cấp kiểu xưởng phim (2026-12-12)
+- **Nền nhiều lớp** (`tao_nen.py` bảng CHI_TIET): nền xa + lớp chi tiết gần dâng lên thưa, không đều (nước vỗ, gió giật, lá xào, gió lùa khe cửa). Chỉ dùng tiếng ồn có lọc.
+- **Ghép lớp tiếng chính** (`tieng_dong.py`): `hu` = tiếng hù gốc + tiếng trầm rơi 50→28 Hz + đuôi vang tối; `go` = thân gỗ + "thịch" trầm + vỏ + tiếng khô; `dap` = gió ván + trầm + gỗ va + tiếng chát.
+- **Nhạc theo cảnh** (`xuat.js`): nền dùng `ke`; từ 2 cảnh trước mỗi cú hù tới 4 s sau hù chuyển sang `cang` (hoà 2,5 s); 6 s trước hù nhạc dâng dần ×1,8 rồi cổng im cắt. Chỉnh tay trong `nhac.json`: `"doan":[{"chuong":N,"canh_tu":a,"canh_den":b,"bai":"ke"|"cang"|"im"}]` (`"im"` = tắt nhạc đoạn đó); `"theo_canh": false` = về một bài cả truyện.
+- **Khớp hình trên video thật** (`soat_tieng.py` mục 7): với mỗi cú hù, đọc `hinh.mp4` trong ±1 s, tìm khung đổi mạnh nhất. Lệch > 0,1 s = LỖI, và máy báo luôn số giây cần dời. Hình không đổi = CẦN XEM. `hinh.mp4` cũ hơn `canh.js` = CẦN XEM (dựng lại hình rồi soát).
+- **Kho tiếng thật** (chưa làm, chờ anh chọn nguồn): `tai-nguyen/tieng-that/<loai>.mp3`. Mỗi tiếng anh duyệt một lần.

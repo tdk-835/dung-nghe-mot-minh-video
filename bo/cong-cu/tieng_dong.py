@@ -20,11 +20,11 @@ SR = 44100
 R = "(random(0)*2-1)"
 # tiếng lặp: (biểu thức theo X = giây kể từ lần gần nhất, bộ lọc, số lần mặc định, cách mặc định)
 LOAI = {
-    "go":   (f"sin(2*PI*115*X)*exp(-32*X)+0.45*{R}*exp(-90*X)", "lowpass=f=1800", 3, 0.7),             # gõ cửa gỗ
+    "go":   (f"sin(2*PI*115*X)*exp(-32*X)+0.55*sin(2*PI*62*X)*exp(-20*X)+0.3*sin(2*PI*240*X)*exp(-55*X)+0.45*{R}*exp(-90*X)+0.3*{R}*exp(-700*X)", "lowpass=f=2400,highpass=f=45", 3, 0.7),             # gõ gỗ GHÉP LỚP: thân gỗ 115 Hz + trầm 62 Hz "thịch" + vỏ 240 Hz + tiếng khô "cộc" đầu
     "tim":  ("sin(2*PI*52*X)*exp(-16*X)+0.8*if(gte(X,0.28),sin(2*PI*48*(X-0.28))*exp(-18*(X-0.28)),0)", "lowpass=f=300", 4, 0.95),   # tim đập trầm
     "buoc": (f"0.7*{R}*exp(-45*X)+0.6*sin(2*PI*85*X)*exp(-28*X)", "lowpass=f=1400", 4, 0.55),         # bước chân / dép
     "giot": ("sin(2*PI*(1500-900*X)*X)*exp(-26*X)", "aecho=0.6:0.5:120:0.3", 5, 1.1),                  # giọt nước
-    "dap":  (f"{R}*exp(-14*X)+1.2*sin(2*PI*60*X)*exp(-7*X)", "lowpass=f=2500", 1, 9),                 # cửa đập mạnh
+    "dap":  (f"{R}*exp(-14*X)+1.2*sin(2*PI*60*X)*exp(-7*X)+0.6*sin(2*PI*140*X)*exp(-16*X)+0.4*{R}*exp(-500*X)", "lowpass=f=2500", 1, 9),                 # cửa đập GHÉP LỚP: gió ván + trầm + gỗ va + tiếng chát đầu
     "rung": (f"(sin(2*PI*165*X)+0.55*sin(2*PI*330*X)+0.3*sin(2*PI*495*X)+0.35*{R})*(lt(X,0.5)+gt(X,0.72)*lt(X,1.22))*(1-exp(-80*mod(X,0.72)))", "highpass=f=110,lowpass=f=2600,equalizer=f=900:t=q:w=1.5:g=4", 3, 2.05),   # điện thoại rung trên mặt bàn gỗ: 2 hồi rung mỗi cuộc
     "chuong": ("sin(2*PI*196*X)*exp(-1.1*X)+0.55*sin(2*PI*392.8*X)*exp(-1.6*X)+0.35*sin(2*PI*530*X)*exp(-2.4*X)+0.25*sin(2*PI*98*X)*exp(-0.8*X)", "lowpass=f=3000,aecho=0.8:0.7:180|360:0.3|0.18", 2, 2.4),   # chuông đồng chùa "boong" ngân dài
     "ho":   (f"({R}*exp(-9*X)*(1-exp(-120*X))+0.5*{R}*gte(X,0.32)*exp(-11*(X-0.32)))", "bandpass=f=650:width_type=h:w=700,lowpass=f=2400", 2, 0.9),   # tiếng ho khan (2 hắng mỗi cơn)
@@ -49,8 +49,11 @@ LIEN = {
 
 def tao(x, out, FF):
     loai, dai = x.get("loai", ""), max(0.5, min(90.0, float(x.get("dai", 2))))
-    if loai == "hu":
-        shutil.copyfile(os.path.join(GOC, "tai-nguyen", "hu.mp3"), out); return
+    if loai == "hu":   # cú hù GHÉP LỚP: tiếng hù gốc + bass rơi 50→28 Hz (cảm giác "tụt tim") + đuôi vang tối tắt dần
+        sub = f"aevalsrc=0.9*sin(2*PI*(50-22*min(t\\,1.2)/1.2)*t)*exp(-1.6*t)*(1-exp(-60*t)):s={SR}:d=2.5"
+        subprocess.run([FF, "-v", "error", "-y", "-i", os.path.join(GOC, "tai-nguyen", "hu.mp3"), "-f", "lavfi", "-i", sub, "-filter_complex",
+                        "[0:a]aformat=channel_layouts=mono,asplit[g][v];[v]lowpass=f=1800,aecho=0.8:0.6:140|290|460:0.35|0.22|0.12[vv];[g][vv]amix=inputs=2:normalize=0[h];[1:a]lowpass=f=90[s];[h][s]amix=inputs=2:normalize=0,afade=t=out:st=2.5:d=0.45,loudnorm=I=-16:TP=-1.5[o]",
+                        "-map", "[o]", "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
     ra = min(0.6, dai / 3); mo = f"afade=t=in:d=0.02,afade=t=out:st={dai - ra:.2f}:d={ra:.2f}"
     nen = os.path.join(GOC, "tai-nguyen", "nen", loai + ".mp3")   # NỀN NƠI CHỐN: lấy tệp chung trên git (tao_nen.py), lặp liền, mỗi tiếng bắt đầu một chỗ khác
     if os.path.exists(nen):

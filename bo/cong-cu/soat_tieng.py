@@ -30,7 +30,7 @@ if __name__ == "__main__":
     T = json.load(open(os.path.join(DA, "tieng.json"), encoding="utf-8"))
     chon = [int(x) for x in sys.argv[2:]]
     CH = sorted(int(d.split("-")[1]) for d in os.listdir(DA) if d.startswith("chuong-") and os.path.exists(os.path.join(DA, d, "giong", "moc.json")))
-    loi, xem, dong = [], [], []
+    loi, xem, dong, dong_hu = [], [], [], []
     hop = set(LOAI) | set(LIEN) | {"hu"}
     for x in T:
         if (x.get("chuong") if x.get("chuong") is not None else 1) not in CH: loi.append(f"{x.get('ten')}: không có chương {x.get('chuong')}")
@@ -71,12 +71,28 @@ if __name__ == "__main__":
             a = luc(x); so, cach = int(x.get("so", 1) or 1), float(x.get("cach", 0) or 0); cuoi = a + (so - 1) * cach + 0.3
             for h in hu:
                 if a < h and cuoi > h - IM: xem.append(f"c{N} {x['ten']}: kêu tới {cuoi - (h - IM):.2f} s trong khoảng im trước cú hù (bị cổng im tắt)")
+        # 7. KHỚP HÌNH TRÊN VIDEO THẬT: cú hù phải trùng khung đổi mạnh nhất (giật / cắt / ma hiện) trong ±1 s quanh nó, lệch ≤ 0,1 s
+        hv = os.path.join(D, "hinh.mp4")
+        if hu and os.path.exists(hv):
+            if os.path.getmtime(hv) < os.path.getmtime(os.path.join(D, "canh.js")): xem.append(f"c{N}: hinh.mp4 cũ hơn canh.js — dựng lại hình rồi soát khớp hù")
+            for x in [x for x in X if x.get("hu")]:
+                h = luc(x); a = max(0, h - 1)
+                r = subprocess.run([FF, "-hide_banner", "-ss", f"{a:.2f}", "-t", "2", "-i", hv, "-vf", "scale=320:-2,select='gte(scene,0)',metadata=print:key=lavfi.scene_score", "-an", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="ignore").stderr
+                cap, t = [], None
+                for dd in r.splitlines():
+                    if "pts_time:" in dd: t = float(dd.split("pts_time:")[1].split()[0])
+                    elif "scene_score=" in dd and t is not None: cap.append((float(dd.split("=")[1]), a + t))
+                if not cap: xem.append(f"c{N} {x['ten']}: không đọc được hinh.mp4 quanh {h:.2f} s"); continue
+                diem, tg = max(cap)
+                if diem < 0.015: xem.append(f"c{N} {x['ten']}: quanh {h:.2f} s hình không đổi gì (điểm {diem:.3f}) — cú hù không có hình đi kèm?")
+                elif abs(tg - h) > 0.1: loi.append(f"c{N} {x['ten']}: hù lệch hình {tg - h:+.2f} s (hình đổi mạnh ở {tg:.2f} s chương, tiếng ở {h:.2f} s) — dời giay thành {float(x['giay']) + tg - h:.2f}")
+                else: dong_hu.append(f"c{N} {x['ten']} khớp hình {tg - h:+.2f} s")
         rieng = [x for x in X if not la_nen(x) and x.get("loai") != "cheo"]
         if not 3 <= len(rieng) <= 8: xem.append(f"c{N}: {len(rieng)} tiếng riêng (luật 3–5, chương dài ≤ 8)")
         v = os.path.join(D, f"xem-chuong-{N:02d}.mp4")
         tron = os.path.exists(v) and os.path.getmtime(v) < os.path.getmtime(os.path.join(DA, "tieng.json"))
         dong.append(f"chương {N}: {n} cảnh · {len(rieng)} riêng · {sum(1 for x in X if la_nen(x))} nền · {len(hu)} hù · lỗi {len(loi) - l0} · cần xem {len(xem) - x0}" + (" · CẦN TRỘN LẠI TIẾNG" if tron else ""))
-    ra = ["SOÁT TIẾNG — " + ("ĐẠT" if not loi else f"CHƯA ĐẠT ({len(loi)} lỗi)"), *dong, "", "LỖI:", *(loi or ["(không)"]), "", "CẦN XEM:", *(xem or ["(không)"])]
+    ra = ["SOÁT TIẾNG — " + ("ĐẠT" if not loi else f"CHƯA ĐẠT ({len(loi)} lỗi)"), *dong, *(["", "KHỚP HÌNH (video thật):", *dong_hu] if dong_hu else []), "", "LỖI:", *(loi or ["(không)"]), "", "CẦN XEM:", *(xem or ["(không)"])]
     open(os.path.join(DA, "soat-tieng.txt"), "w", encoding="utf-8").write("\n".join(ra) + "\n")
     print("\n".join(ra[: 1 + len(dong)]))
     print(f"→ soat-tieng.txt · {len(loi)} lỗi · {len(xem)} cần xem")
