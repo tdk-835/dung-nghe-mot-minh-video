@@ -83,10 +83,10 @@ Cùng một nhân vật đổi đồ giữa các cảnh phải có lý do trong 
 Phim ma sống nhờ **mặt người sợ** và **bóng dáng trong đêm**. Vai mới hoặc sửa vai: làm đủ 7 bước theo thứ tự; mỗi bước vẽ bảng thử, gửi anh duyệt rồi mới làm bước sau.
 1. **Mắt to chỉ lúc sợ.** Bình thường mắt hiền. `mat: 'lo' | 'so' | 'kinhHai'` tự mở to (1,05 / 1,3 / 1,45 lần), con ngươi co, lộ lòng trắng. Người xem sợ vì thấy mắt **đổi** — đừng để mắt to suốt. Đầu người lớn to hơn thật 15 % (`DN_DAU_TO`, trẻ con 5 %) cho mặt đọc được ở cảnh rộng.
 2. **Mặt sợ 3 bậc, lên dần theo truyện.** `lo`: mày chụm lên giữa, miệng trễ · `so`: mắt to, quầng thâm, mồ hôi, mặt tái nhẹ, môi nhạt · `kinhHai`: trợn, tái rõ, quầng đậm, miệng há méo lệch. Tái chỉnh tay `tai: 0..0,28` — quá 0,3 người sống đọc thành ma, cấm.
-3. **Dáng riêng từng vai** (`than: { h, vai, eo, bung, gu }` trong `DAN_GOC`). Soi bóng đen cả dàn: không hai vai trùng bóng. Già gù/còng (`gu`), trung niên bụng (`bung`), thanh niên gầy cao, nông dân vai rộng, thầy pháp gầy khô. Chèo không gù (giữ dáng chèo đã chốt); lạy, nằm không gù.
-4. **Bàn tay có ngón.** 4 ngón tách đầu, dài gầy, hơi xòe + ngón cái; không vẽ tay cục. Tay chắp giữ dáng đã chốt.
+3. **Dáng riêng từng vai** (`than: { h, vai, eo, bung, gu }` trong `DAN_GOC`). Soi bóng đen cả dàn: không hai vai trùng bóng. Hai vai cùng tuổi đứng chung một truyện (ông Lâm – ông Lực) phải khác ít nhất 2 trong 3: dáng (`than`), tóc (hói / húi / dài), râu — màu áo không đủ. Cổ người lớn ngắn, chân cổ loe ra vai; không cổ dài vai mỏng. Già gù/còng (`gu`), trung niên bụng (`bung`), thanh niên gầy cao, nông dân vai rộng, thầy pháp gầy khô. Chèo không gù (giữ dáng chèo đã chốt); lạy, nằm không gù.
+4. **Bàn tay có ngón, đủ to.** 4 ngón tách đầu, dài gầy, hơi xòe + ngón cái; không vẽ tay cục. Bàn tay người lớn ≈ mặt từ cằm tới chân tóc (`banTay` phóng 1,22 — anh duyệt 2026-12-12); cẳng tay có bắp phồng giữa, khuỷu thắt, nhỏ dần về cổ tay — không vẽ tay ống. Tay chắp giữ dáng đã chốt.
 5. **Quần áo kể hoàn cảnh** (`cu: 0..1`): nghèo, làm ruộng, người già trong làng → áo bạc, ố, vá, nhàu (`cu` 0,5–1); địa chủ, người thành phố, bác sĩ, sư → áo mới (`cu` 0). Chọn đồ vẫn theo 5 ưu tiên ở mục "Chọn trang phục"; `cu` chỉ làm cũ đi.
-6. **Ánh sáng làm phần rợn.** Đêm có nguồn sáng (`KD_NGUON`) máy tự phủ bóng gắt nửa mặt phía khuất đèn, cạnh cứng; ban ngày không có. Tắt: `bongGat: 0`; ép: `bongGat: 0..0,38`.
+6. **Ánh sáng làm phần rợn.** Đêm có nguồn sáng (`KD_NGUON`) máy tự phủ bóng gắt nửa mặt phía khuất đèn; ban ngày không có. Mép bóng CONG theo khối mặt (trán → lõm vào hốc mắt → gò má lồi ra sáng → quai hàm), mềm ~5 px — cấm mép thẳng dọc chia đôi mặt như mặt nạ (anh duyệt 2026-12-12). Tắt: `bongGat: 0`; ép: `bongGat: 0..0,38`.
 7. **Con ma thiết kế sau cùng** — có người sống chuẩn rồi mới làm con ma "sai" so với người: cổ hơi dài, đứng im bất thường, tóc che mặt, tỉ lệ lệch một chút.
 
 **Tay khi nói (anh chê "gãy tay", "tay ngắn tay dài"):** góc 3/4 / nghiêng chỉ tay GẦN máy làm cử chỉ — tay mở ra chìa về người nghe, khuỷu gập nhẹ, lòng tay ngang bụng, tay kia buông; chính diện hai tay mở đều. Cấm cẳng tay giơ ngang cằm với khuỷu dính ngực, cấm tay xa chống nạnh, cấm một tay đưa thẳng về phía máy (bị kéo dài).
@@ -95,11 +95,12 @@ Phim ma sống nhờ **mặt người sợ** và **bóng dáng trong đêm**. Va
 
 ## Luật đã chốt — không đổi
 - **Tay chắp** (vái, khấn, tu sĩ): dáng đã duyệt, không sửa. Khi chắp tay thì không cầm vật — bộ vẽ tự bỏ `vat`.
-- Nằm: không cầm vật, tay buông. Nhìn từ `lung` vẫn thấy nghiêng mặt (cố ý). `nam` + `thang` = nhìn từ trên xuống.
+- Nằm: không cầm vật, tay buông. Nằm không gù, không khom (máy tự bỏ), đầu sát gối có vệt lún dưới gáy, một gối co nhẹ — không nằm thẳng đơ như tấm ván; cần nằm thẳng (xác, quan tài) thì `namThang: true`, không gối thì `goi: false`. Nhìn từ `lung` vẫn thấy nghiêng mặt (cố ý). `nam` + `thang` = nhìn từ trên xuống.
 - Áo dài / áo the / cà sa dài phủ đùi khi ngồi / quỳ, ngắn lại khi chạy; xẻ tà lộ quần khi đi. Áo dài che bước chân.
 - `quyLay` nhìn từ sau = khối lưng tròn + mông (màu quần, nếu áo ngắn) + đế chân (đầu khuất). `quyThang` nhìn thẳng = người thấp thẳng lưng.
 
 ## Đã sửa (12/2026)
+- 6 sửa nhân vật (anh duyệt 2026-12-12): mép bóng nửa mặt cong mềm · ông Lực vai rộng, bụng, tóc húi muối tiêu (`kenh/nhan-vat.js`) · cổ ngắn dày, tay có bắp · nằm hết gù (lỗi cũ: điều kiện bỏ gù đọc `dang` đã đổi thành `dung`), gối co, đầu lún gối · vành tóc hói ra tóc bạc ôm sọ, hết "tai/sừng" xám · bàn tay to 22 %. Bảng so: `kenh/thu-dong-tac/nhap-nv-*.jpg`.
 - `quyMotGoi` + `thang`: gối giơ chĩa về máy (không còn chĩa ngang).
 - `ngoiThien` + `nghieng`: bàn chân giấu dưới cẳng, gọn hơn.
 - Áo dài lúc ngồi / quỳ: gấu bo tròn theo đùi (hết vạt vuông).
