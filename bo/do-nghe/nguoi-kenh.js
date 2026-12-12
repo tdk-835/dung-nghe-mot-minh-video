@@ -1049,11 +1049,14 @@ function dnHat(t, manh = 0.06) {
     //   namChi: một tay giơ lên chéo về phía đầu giường, khuỷu hơi gập, ngón trỏ chỉ; tay kia buông dọc người.
     namChi: (i, sx, K) => i === 1 ? [sx * (K.sw + 4), K.yVai - 62, 50] : buong(i, sx, K),
     namChiP: (i, sx, K) => i === 0 ? [sx * (K.sw + 4), K.yVai - 62, 50] : buong(i, sx, K),
+    //   namChiChan / namChiChanP: cùng dáng nhưng chéo về phía CHÂN giường (cửa sổ đặt phía chân) — dnNamChi(..., { huong: 'chan' }).
+    namChiChan: (i, sx, K) => i === 1 ? [sx * (K.sw + 4), K.yVai + 92, 46] : buong(i, sx, K),
+    namChiChanP: (i, sx, K) => i === 0 ? [sx * (K.sw + 4), K.yVai + 92, 46] : buong(i, sx, K),
   });
 
   // NẰM GIƠ TAY CHỈ (ông nằm liệt chỉ ra ngoài): Object.assign(oNam, dnNamChi(t, t0, { het })) — giơ tay run run (0,9 s), giữ, run nhẹ; het = giây hạ tay (1,0 s).
-  //   o.tayP: true → tay phải. Chỉ hướng về phía đầu giường (cửa sổ đặt phía đầu giường).
-  window.dnNamChi = function (t, t0, o = {}) { const u = t - t0, K = o.tayP ? 'namChiP' : 'namChi', het = o.het;
+  //   o.tayP: true → tay phải. Mặc định chỉ về phía đầu giường; o.huong: 'chan' → chỉ chéo về phía chân giường (cửa sổ đặt phía chân).
+  window.dnNamChi = function (t, t0, o = {}) { const u = t - t0, K = 'namChi' + (o.huong === 'chan' ? 'Chan' : '') + (o.tayP ? 'P' : ''), het = o.het;
     if (u <= 0) return { tayNam: 'buong' };
     const run = 0.06 * Math.sin(2 * Math.PI * u * 5.3) + 0.04 * Math.sin(2 * Math.PI * u * 3.1);   // tay người già yếu: run
     const vao = u < 0.9 ? e5(u / 0.9) : 1, ra = het != null && u > het ? e5((u - het) / 1.0) : 0, k = Math.max(0, Math.min(1, vao - ra + run * (vao - ra)));

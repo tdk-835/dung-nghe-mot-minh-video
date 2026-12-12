@@ -34,7 +34,7 @@ Cách gọi chi tiết: `do-nghe/NHAN-VAT.md` mục "Cử động". Soi lại t�
 | đóng cửa | `veDongCua(t, t0, x, SAN, s, o, { tay: 'phai' \| 'trai' })` — vẽ luôn khung, cánh cửa, người; CHỈ nghiêng |
 | ôm mặt khóc (đứng / mọi dáng ngồi), vai rung | `Object.assign(o, dnOmMat(t, t0, { het }))` — tay `cheMat`; dáng ngồi nhận tay bình thường |
 | phẩy tay, xua tay rồi quay đi | `const p = dnPhay(t, t0, { lan: 2 })` → `Object.assign(o, p)`; quay đi sau `t0 + p.xong` bằng `dnQuay` / `dnDi` |
-| người nằm giơ tay chỉ | `Object.assign(oNam, dnNamChi(t, t0, { het, tayP }))` — dùng khoá `tayNam` (người nằm bỏ qua `tay`); chỉ về phía đầu giường |
+| người nằm giơ tay chỉ | `Object.assign(oNam, dnNamChi(t, t0, { het, tayP, huong }))` — dùng khoá `tayNam` (người nằm bỏ qua `tay`); mặc định chỉ về phía đầu giường, `huong: 'chan'` chỉ chéo về phía chân giường (đặt theo chỗ cửa sổ) |
 | người dưới nước vùng vẫy, sặc, chìm dần | `veVungVay(t, t0, x, yMatNuoc, s, o, { chim: 0..1 })` — tự cắt phần dưới nước, vòng sóng, nước toé |
 | tay ma bám mạn đò / mép ván | `veTayBamMan(t, t0, x, yMepMan, s, { lat, day })` — `day` = khoảng mép → mặt nước (không vẽ dưới nước); da `#A9B3B7` |
 
