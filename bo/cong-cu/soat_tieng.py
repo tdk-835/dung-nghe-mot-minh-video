@@ -8,7 +8,10 @@ Soát:
   3. cảnh không có nền nơi chốn (chương đã dùng nền riêng) · giây đặt quá cuối cảnh
   4. cú hù: am 0,7–0,9, hai cú hù cách < 4 s; tiếng khác (trừ nền, chèo) kêu trong 0,9 s im trước cú hù
   5. tiếng đè lời (giây rơi trong câu đang đọc) mà am > 0,4 · số tiếng riêng / chương ngoài 3–8
-  6. chương đã có video (xem-chuong-NN.mp4) cũ hơn tieng.json → cần trộn lại tiếng"""
+  6. chương đã có video (xem-chuong-NN.mp4) cũ hơn tieng.json → cần trộn lại tiếng
+  7. khớp hình trên video thật (hinh.mp4) cho từng cú hù
+  8. KINH DỊ (luat/TIENG.md): kieu hù hợp lệ (dap/no/rit/im) · cả chương mọi hù cùng một kiểu → CẦN XEM · chương có hù mà chưa có hù giả (loai gia) → CẦN XEM
+     · dấu tiếng ma ("dau_ma": true) phải cùng loai/so/cach trong cả truyện, trừ mục "bien_dang": true (lần twist) · nghet: không có tệp, chỉ cần giay/dai"""
 import json, os, subprocess, sys
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -31,7 +34,10 @@ if __name__ == "__main__":
     chon = [int(x) for x in sys.argv[2:]]
     CH = sorted(int(d.split("-")[1]) for d in os.listdir(DA) if d.startswith("chuong-") and os.path.exists(os.path.join(DA, d, "giong", "moc.json")))
     loi, xem, dong, dong_hu = [], [], [], []
-    hop = set(LOAI) | set(LIEN) | {"hu"}
+    hop = set(LOAI) | set(LIEN) | {"hu", "nghet"}
+    dau = [x for x in T if x.get("dau_ma") and not x.get("bien_dang")]   # (8) dấu tiếng ma: mọi lần phải giống nhau
+    if len({(x.get("loai"), int(x.get("so", 1) or 1), round(float(x.get("cach", 0) or 0), 2)) for x in dau}) > 1:
+        xem.append("dấu tiếng ma lệch nhau: " + ", ".join(f"{x['ten']}({x.get('loai')} ×{x.get('so', 1)} cách {x.get('cach', 0)})" for x in dau) + " — mọi lần ma tới phải cùng một dấu, chỉ lần twist mới 'bien_dang'")
     for x in T:
         if (x.get("chuong") if x.get("chuong") is not None else 1) not in CH: loi.append(f"{x.get('ten')}: không có chương {x.get('chuong')}")
     for N in [c for c in CH if not chon or c in chon]:
@@ -48,6 +54,8 @@ if __name__ == "__main__":
             if x.get("loai") not in hop: loi.append(f"c{N} {t}: loai '{x.get('loai')}' chưa có trong tieng_dong.py"); continue
             c = int(x.get("canh", 0))
             if not 1 <= c <= n: loi.append(f"c{N} {t}: cảnh {c} không có (chương chỉ {n} cảnh) — xuat.js sẽ bỏ"); continue
+            if x.get("loai") == "nghet": continue   # bóp nghẹt: chỉ là cửa sổ thời gian, không có tệp
+            if x.get("hu") and x.get("kieu") and x["kieu"] not in ("dap", "no", "rit", "im"): loi.append(f"c{N} {t}: kieu hù '{x['kieu']}' chưa có (dap/no/rit/im)")
             L = kt[c - 1] - bd[c - 1]
             if not la_nen(x) and float(x.get("giay", 0)) > L: loi.append(f"c{N} {t}: giây {x['giay']} quá cuối cảnh {c} (dài {L:.2f})")
             f = os.path.join(DA, "tieng", t + ".mp3")
@@ -87,7 +95,11 @@ if __name__ == "__main__":
                 if diem < 0.015: xem.append(f"c{N} {x['ten']}: quanh {h:.2f} s hình không đổi gì (điểm {diem:.3f}) — cú hù không có hình đi kèm?")
                 elif abs(tg - h) > 0.1: loi.append(f"c{N} {x['ten']}: hù lệch hình {tg - h:+.2f} s (hình đổi mạnh ở {tg:.2f} s chương, tiếng ở {h:.2f} s) — dời giay thành {float(x['giay']) + tg - h:.2f}")
                 else: dong_hu.append(f"c{N} {x['ten']} khớp hình {tg - h:+.2f} s")
-        rieng = [x for x in X if not la_nen(x) and x.get("loai") != "cheo"]
+        HX = [x for x in X if x.get("hu")]
+        kieu = lambda x: x.get("kieu") or ["dap", "no", "rit"][sum(map(ord, x["ten"])) % 3]
+        if len(HX) >= 2 and len({kieu(x) for x in HX}) == 1: xem.append(f"c{N}: {len(HX)} cú hù cùng kiểu '{kieu(HX[0])}' — đổi kieu để người xem không quen")
+        if HX and not any(x.get("loai") == "gia" for x in X): xem.append(f"c{N}: có hù mà chưa có hù giả (loai gia) — thêm một giật nhỏ trước cú hù thật")
+        rieng = [x for x in X if not la_nen(x) and x.get("loai") not in ("cheo", "nghet")]
         if not 3 <= len(rieng) <= 8: xem.append(f"c{N}: {len(rieng)} tiếng riêng (luật 3–5, chương dài ≤ 8)")
         v = os.path.join(D, f"xem-chuong-{N:02d}.mp4")
         tron = os.path.exists(v) and os.path.getmtime(v) < os.path.getmtime(os.path.join(DA, "tieng.json"))

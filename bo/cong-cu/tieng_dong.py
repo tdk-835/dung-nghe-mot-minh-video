@@ -20,6 +20,7 @@ SR = 44100
 R = "(random(0)*2-1)"
 # tiếng lặp: (biểu thức theo X = giây kể từ lần gần nhất, bộ lọc, số lần mặc định, cách mặc định)
 LOAI = {
+    "gia":  (f"{R}*exp(-70*X)*(1-exp(-900*X))+0.35*{R}*gte(X,0.06)*exp(-25*(X-0.06))+0.4*sin(2*PI*90*X)*exp(-30*X)", "highpass=f=250,lowpass=f=5000", 1, 1),   # (K3) HÙ GIẢ: cành gãy / vật rơi khẽ thình lình — giật nhỏ trước cú hù thật
     "go":   (f"sin(2*PI*115*X)*exp(-32*X)+0.55*sin(2*PI*62*X)*exp(-20*X)+0.3*sin(2*PI*240*X)*exp(-55*X)+0.45*{R}*exp(-90*X)+0.3*{R}*exp(-700*X)", "lowpass=f=2400,highpass=f=45", 3, 0.7),             # gõ gỗ GHÉP LỚP: thân gỗ 115 Hz + trầm 62 Hz "thịch" + vỏ 240 Hz + tiếng khô "cộc" đầu
     "tim":  ("sin(2*PI*52*X)*exp(-16*X)+0.8*if(gte(X,0.28),sin(2*PI*48*(X-0.28))*exp(-18*(X-0.28)),0)", "lowpass=f=300", 4, 0.95),   # tim đập trầm
     "buoc": (f"0.7*{R}*exp(-45*X)+0.6*sin(2*PI*85*X)*exp(-28*X)", "lowpass=f=1400", 4, 0.55),         # bước chân / dép
@@ -49,7 +50,10 @@ LIEN = {
 
 def tao(x, out, FF):
     loai, dai = x.get("loai", ""), max(0.5, min(90.0, float(x.get("dai", 2))))
-    if loai == "hu":   # cú hù GHÉP LỚP: tiếng hù gốc + bass rơi 50→28 Hz (cảm giác "tụt tim") + đuôi vang tối tắt dần
+    if loai == "hu":   # (K3) NHIỀU KIỂU HÙ — người xem không quen: "kieu" trong tieng.json, bỏ trống thì máy chọn theo tên (mỗi hù một kiểu)
+        kieu = x.get("kieu") or ["dap", "no", "rit"][sum(map(ord, x["ten"])) % 3]
+        if kieu != "dap": return tao_hu(kieu, out, FF)
+        # kiểu "dap" — cú hù GHÉP LỚP: tiếng hù gốc + bass rơi 50→28 Hz (cảm giác "tụt tim") + đuôi vang tối tắt dần
         sub = f"aevalsrc=0.9*sin(2*PI*(50-22*min(t\\,1.2)/1.2)*t)*exp(-1.6*t)*(1-exp(-60*t)):s={SR}:d=2.5"
         subprocess.run([FF, "-nostdin", "-v", "error", "-y", "-i", os.path.join(GOC, "tai-nguyen", "hu.mp3"), "-f", "lavfi", "-i", sub, "-filter_complex",
                         "[0:a]aformat=channel_layouts=mono,asplit[g][v];[v]lowpass=f=1800,aecho=0.8:0.6:140|290|460:0.35|0.22|0.12[vv];[g][vv]amix=inputs=2:normalize=0[h];[1:a]lowpass=f=90[s];[h][s]amix=inputs=2:normalize=0,afade=t=out:st=2.5:d=0.45,loudnorm=I=-16:TP=-1.5[o]",
@@ -89,12 +93,34 @@ def tao(x, out, FF):
                     "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True)
 
 
+def tao_hu(kieu, out, FF):
+    """Kiểu hù (chỉ tiếng ồn có lọc + tiếng trầm rơi, không cao độ tổng hợp — luật 2026-12-12):
+    no  = nổ trầm: tiếng ồn nâu dội mạnh tắt dần + trầm rơi + đuôi vang tối (có tầng 80–300 Hz để loa điện thoại vẫn nghe)
+    rit = rít: tiếng ồn hồng dải cao rè (rung 31 Hz) vụt lên rồi tắt + cú trầm ngắn
+    im  = im bặt: không có tiếng — chỉ cổng im + bóp nghẹt của bước trộn (lặng thình lình cũng là hù)"""
+    if kieu == "im":
+        subprocess.run([FF, "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", f"anullsrc=r={SR}:cl=mono", "-t", "0.5", "-b:a", "160k", out], check=True); return
+    sub = f"aevalsrc=0.9*sin(2*PI*(55-25*min(t\\,1)/1)*t)*exp(-2.2*t)*(1-exp(-60*t)):s={SR}:d=3"
+    if kieu == "no":
+        g = ("[0:a]lowpass=f=320,highpass=f=40,volume='exp(-2.4*t)*(1-exp(-90*t))':eval=frame,asplit[a][b];[b]lowpass=f=900,aecho=0.8:0.7:120|260|430:0.4|0.25|0.14[e];"
+             "[a][e]amix=inputs=2:normalize=0[n];[1:a]lowpass=f=110[s];[n][s]amix=inputs=2:normalize=0,afade=t=out:st=2.4:d=0.55,loudnorm=I=-16:TP=-1.5[o]")
+        mau = "brown"
+    elif kieu == "rit":
+        g = ("[0:a]bandpass=f=2600:width_type=h:w=1800,tremolo=f=31:d=0.6,volume='(1-exp(-25*t))*exp(-2.3*t)':eval=frame,aecho=0.8:0.5:60|140:0.3|0.18[n];"
+             "[1:a]lowpass=f=110,volume='exp(-5*t)':eval=frame[s];[n][s]amix=inputs=2:normalize=0,afade=t=out:st=2.2:d=0.7,loudnorm=I=-16:TP=-1.5[o]")
+        mau = "pink"
+    else: sys.exit(f"Cú hù: kieu '{kieu}' chưa có. Dùng: dap, no, rit, im")
+    subprocess.run([FF, "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", f"anoisesrc=color={mau}:r={SR}:a=0.9:seed=5:d=3", "-f", "lavfi", "-i", sub,
+                    "-filter_complex", g, "-map", "[o]", "-t", "3", "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True)
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2 or not os.path.isdir(sys.argv[1]): sys.exit("dùng: python cong-cu/tieng_dong.py <thư mục dự án>")
     FF = duong.ffmpeg()
     DS = json.load(open(os.path.join(sys.argv[1], "tieng.json"), encoding="utf-8"))
     RA = os.path.join(sys.argv[1], "tieng"); os.makedirs(RA, exist_ok=True)
     for x in DS:
+        if x.get("loai") == "nghet": continue   # bóp nghẹt: cửa sổ thời gian cho bước trộn, không có tệp
         out = os.path.join(RA, x["ten"] + ".mp3")
         if os.path.exists(out): print(f"  có sẵn · {x['ten']}"); continue
         tao(x, out, FF)

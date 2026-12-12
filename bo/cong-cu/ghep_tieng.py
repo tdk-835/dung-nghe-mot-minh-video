@@ -5,7 +5,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 DA, N, DX = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tieng_dong import LOAI as _L, LIEN as _N
-LOAI = set(_L) | set(_N) | {'hu'}
+LOAI = set(_L) | set(_N) | {'hu', 'nghet'}
 moc = json.load(open(f'{DA}/chuong-{N:02d}/giong/moc.json', encoding='utf-8')); n = len(moc)
 d = float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{DA}/chuong-{N:02d}/giong/giong.mp3'],capture_output=True,text=True).stdout)
 bd = [0] + [max(0, m['bat_dau'] - (m.get('lang_truoc') or 0) - 0.1) for m in moc[1:]]; kt = bd[1:] + [d]

@@ -59,3 +59,13 @@ Mẫu: `{"ten":"c0b-guoc-4a","loai":"go","so":1,"chuong":0,"canh":4,"giay":0.3,"
 - **Nhạc theo cảnh** (`xuat.js`): nền dùng `ke`; từ 2 cảnh trước mỗi cú hù tới 4 s sau hù chuyển sang `cang` (hoà 2,5 s); 6 s trước hù nhạc dâng dần ×1,8 rồi cổng im cắt. Chỉnh tay trong `nhac.json`: `"doan":[{"chuong":N,"canh_tu":a,"canh_den":b,"bai":"ke"|"cang"|"im"}]` (`"im"` = tắt nhạc đoạn đó); `"theo_canh": false` = về một bài cả truyện.
 - **Khớp hình trên video thật** (`soat_tieng.py` mục 7): với mỗi cú hù, đọc `hinh.mp4` trong ±1 s, tìm khung đổi mạnh nhất. Lệch > 0,1 s = LỖI, và máy báo luôn số giây cần dời. Hình không đổi = CẦN XEM. `hinh.mp4` cũ hơn `canh.js` = CẦN XEM (dựng lại hình rồi soát).
 - **Kho tiếng thật**: `tai-nguyen/tieng-that/<loai>/` (2–4 tệp mỗi loại + `NGUON.txt`). Có tệp thì `tieng_dong.py` dùng tiếng thật, không tự tạo; tiếng lẻ lặp lấy mỗi lần một tệp. Danh sách cần và thứ tự ưu tiên ở `tai-nguyen/tieng-that/CAN.md`. Mỗi tệp anh nghe duyệt trước khi đẩy git. Đổi kho thì xoá `tieng/<ten>.mp3` của loại đó rồi chạy lại `tieng_dong.py`.
+
+## Kinh dị — tiếng phải làm SỢ, không chỉ sạch (anh duyệt 2026-12-12)
+1. **Chênh to–nhỏ:** 6 s trước mỗi cú hù nhạc lùi còn một nửa; cú hù to hơn bản trộn ×1,5 (`HU_TO` trong `xuat.js`), trần trộn 0,9. Đích LRA 8–12 (máy in số ở bước trộn).
+2. **Lớp gây bất an** (tự động trong `xuat.js`, chỉ tiếng ồn có lọc): ù trầm 28–170 Hz suốt đoạn căng (cùng đoạn nhạc `cang`, mức `DRONE` 0,25 ≈ −41 LUFS) + tiếng xì dâng dần 8 s trước mỗi hù (`RISER` 0,35, lên theo luỹ thừa 3), cổng im cắt 0,9 s trước hù.
+3. **Nhiều kiểu hù:** `"kieu"` trong mục hù: `dap` (đập, tiếng hù gốc ghép lớp) · `no` (nổ trầm) · `rit` (rít rè) · `im` (im bặt). Bỏ trống thì máy chọn theo tên. Hai hù trong một chương không cùng kiểu. **Hù giả** `loai "gia"` (cành gãy / vật rơi khẽ, `am` 0,3–0,4): mỗi chương có hù thì có ít nhất một hù giả trong khoảng hở lời 8–45 s trước hù thật. Hù giả không có cổng im.
+4. **Nền tắt sớm:** nền nơi chốn + tiếng đêm tắt dần từ 6 s, im hẳn 3 s trước cú hù ("cả xóm bỗng im"); trở lại 1 s sau hù trong 1,5 s.
+5. **Tai nhân vật — bóp nghẹt:** tự động 2,5 s sau mỗi hù (ù tai). Khai tay `{"loai":"nghet","chuong","canh","giay","dai","am":0}` cho lúc chìm nước / choáng / ngất. Trong cửa sổ đó mọi lớp trừ giọng kể lọc còn dưới 450 Hz. Mục `nghet` không có tệp.
+6. **Dấu tiếng ma:** tiếng báo ma tới (vd. gõ ba tiếng) đánh `"dau_ma": true`. Mọi lần phải cùng `loai`/`so`/`cach` trong cả truyện để người xem học được dấu. Chỉ lần twist / kết được đổi: `"bien_dang": true` (chậm lại, vang `dai`). `soat_tieng.py` báo khi lệch.
+
+Máy soát (`soat_tieng.py` mục 8) báo CẦN XEM: hai hù cùng kiểu · có hù mà chưa có hù giả · dấu tiếng ma lệch. LỖI: `kieu` hù không có.
