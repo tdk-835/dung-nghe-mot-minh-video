@@ -12,6 +12,8 @@ Dựng một dự án thử trong thư mục tạm, CÀI SẴN lỗi đã biết
   soat_hay       · 30 giây đầu không có cú hù · bảng hỏi anh chưa trả lời → chưa được đăng
   soat_dang      · tiêu đề > 100 ký tự · mốc đầu không phải 0:00 · mốc lệch chương thật · thiếu thumbnail · tạo video.srt
   animatic.js    · ra video dài bằng giọng
+  mức tập        · chưa khai twist → chặn · twist chưa có animatic DUYỆT → chặn · chưa xem 8 ô mẫu → chặn · mức nhẹ một người soát → qua
+  giu_chan       · tìm đúng cảnh người xem bỏ đi (CSV giả rơi ở cảnh 6)
 Qua hết → ghi cong-cu/.thu-soat-qua.txt; kiem_soat.py đòi tệp này mới hơn mọi máy soát (sửa máy soát nào thì chạy lại bộ này).
 Lỗi mới anh bắt được mà máy đo được → thêm một lỗi cài vào đây (cảnh mới trong CANH_THU hoặc đoạn mới trong video thử)."""
 import glob, json, os, re, shutil, subprocess, sys, tempfile
@@ -105,6 +107,20 @@ can('mốc chương lệch đầu chương thật', 'lệch' in sd, sd[:400]); c
 print('animatic.js'); r = chay('node', os.path.join(CC, 'animatic.js'), D); am = os.path.join(D, 'animatic-01.mp4')
 dl = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', am], capture_output=True, text=True).stdout or 0) if os.path.exists(am) else 0
 can('animatic ra video dài bằng giọng (lệch ≤ 0,5 s)', abs(dl - TONG) <= 0.5, r.stdout[-200:] + r.stderr[-200:])
+
+print('cổng mức tập / animatic / mắt anh')
+r = chay(sys.executable, os.path.join(CC, 'kiem_soat.py'), P, '01'); can('chưa khai chương twist trong soat.json → chặn', 'chưa khai chương twist' in r.stdout, r.stdout[-300:])
+json.dump({'muc': 'du', 'twist': ['01']}, open(os.path.join(P, 'soat.json'), 'w', encoding='utf-8'))
+r = chay(sys.executable, os.path.join(CC, 'kiem_soat.py'), P, '01'); can('chương twist chưa có animatic anh DUYỆT → chặn', 'animatic' in r.stdout, r.stdout[-300:])
+can('anh chưa xem tờ 8 ô mẫu → chặn', 'anh-mau' in r.stdout, r.stdout[-300:])
+json.dump({'muc': 'nhe'}, open(os.path.join(P, 'soat.json'), 'w', encoding='utf-8')); os.remove(os.path.join(sv, 'da-mo-2.txt'))
+ghi('da-mo.txt', 'opus', rui); r = dc(); can('mức nhẹ: một người soát, đủ ô rủi ro → qua', r.returncode == 0, r.stdout[-300:])
+print('giu_chan.py'); lt = os.path.join(GOC, 'luat'); os.makedirs(lt)
+with open(os.path.join(P, 'giu-chan.csv'), 'w', encoding='utf-8') as g:   # rơi mạnh giữa cảnh 6 (20–24 s)
+    g.write('Video position (%),Absolute audience retention (%)\n'); [g.write(f'{i},{100 - i * 0.3 - (25 if i >= 74 else 25 * (i - 68) / 6 if i > 68 else 0):.1f}\n') for i in range(101)]
+r = subprocess.run([sys.executable, os.path.join(CC, 'giu_chan.py'), P], capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, DN_LUAT=lt, PYTHONIOENCODING='utf-8'))
+gc = doc(os.path.join(P, 'giu-chan.txt')); dau = (gc.split('(người xem bỏ đi):\n') + [''])[1].split('\n')[0]
+can('giữ chân: cảnh người xem bỏ đi nhiều nhất = cảnh 6', 'cảnh 6 ' in dau, gc[:400] + r.stderr[-300:])
 
 n = sum(1 for _, ok in KQ if ok); print(f'\nBẮT {n}/{len(KQ)}' + (' — ĐỦ' if n == len(KQ) else ' — MÁY SOÁT ĐANG SÓT LỖI, sửa máy trước khi dùng'))
 if n == len(KQ): open(os.path.join(CC, '.thu-soat-qua.txt'), 'w', encoding='utf-8').write(f'BẮT {n}/{len(KQ)}\n')

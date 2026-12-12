@@ -27,6 +27,8 @@ for k in ('nvidia.cublas', 'nvidia.cudnn'):   # thư viện CUDA cài bằng pip
     except Exception: pass
 
 SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín']
+_NF = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'luat', 'NGUONG.json')
+NGHE_TREN = float(json.load(open(_NF, encoding='utf-8')).get('nghe_can_nghe', 1.01)) if os.path.exists(_NF) else 1.01
 def doc_so(n):
     """số nguyên → chữ (đủ dùng cho giờ, tuổi, năm)."""
     n = int(n)
@@ -73,7 +75,7 @@ for c in chuong:
         sm = difflib.SequenceMatcher(a=loi, b=ng, autojunk=False); giong = sm.ratio()
         lech = [(' '.join(loi[i1:i2]), ' '.join(ng[j1:j2])) for op, i1, i2, j1, j2 in sm.get_opcodes() if op != 'equal']
         if giong < 0.5: LOI.append(f'câu {i + 1} @{m["bat_dau"]:.1f}s: máy nghe ra khác hẳn lời ({giong:.0%}) — lời «{m.get("text", "")[:70]}» · nghe «{ra[:70]}»')
-        elif lech:
+        elif lech and giong < NGHE_TREN:   # NGHE_TREN: thong_ke_soat.py tự chỉnh khi đủ ≥ 30 câu có kết luận (luat/NGUONG.json); chưa đủ → 1.0 (mọi câu lệch)
             ds = [f'[{x or "∅"} → {y or "∅"}{" · SAI DẤU?" if x and y and bo_dau(x) == bo_dau(y) else ""}]' for x, y in lech]
             NGHE.append(f'câu {i + 1} @{m["bat_dau"]:.1f}s ({giong:.0%}): ' + ' '.join(ds))
     het &= not LOI

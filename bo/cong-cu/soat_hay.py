@@ -14,7 +14,9 @@ import glob, json, os, re, subprocess, sys
 import numpy as np
 sys.stdout.reconfigure(encoding='utf-8')
 CANH_DAI, TINH_DAI, LANG_DAI, HU_CACH, TU_PHUT = 12.0, 6.0, 2.5, 180.0, (120, 185)
-HOOK_LOI, HOOK_CAT, HOOK_HU = 3.0, 4, 30.0   # 30 giây đầu: lời vào trước 3 s · ≥ 4 lần cắt · cú hù trước giây 30
+HOOK_LOI, HOOK_CAT, HOOK_HU = 3.0, 4, 30.0
+_NF = os.path.join(os.environ.get('DN_LUAT') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'luat'), 'NGUONG.json')
+if os.path.exists(_NF): CANH_DAI = float(json.load(open(_NF, encoding='utf-8')).get('canh_dai', CANH_DAI))   # giu_chan.py tự chỉnh theo khán giả thật   # 30 giây đầu: lời vào trước 3 s · ≥ 4 lần cắt · cú hù trước giây 30
 
 def dai_tep(f):
     try: return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True, encoding='utf-8', errors='replace').stdout)

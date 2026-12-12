@@ -39,13 +39,27 @@ def ai_soat(f):
         if m: return m.group(1).lower()
     return ''
 
-def doi_chieu(sv):
+def muc_tap(P):
+    """soat.json của dự án → {'muc': 'du' | 'nhe', 'twist': [...], 'animatic': bool}. Thiếu tệp → mức đủ (luat/SOAT.md mục 12)."""
+    f = os.path.join(P, 'soat.json'); d = {'muc': 'du', 'twist': None, 'animatic': True}
+    if os.path.exists(f):
+        import json; d.update(json.load(open(f, encoding='utf-8')))
+    d['muc'] = 'nhe' if str(d.get('muc')).lower() in ('nhe', 'nhẹ') else 'du'
+    return d
+
+def doi_chieu(sv, muc='du'):
     """→ (khớp?, [dòng báo])"""
     ot = os.path.join(sv, 'o.tsv')
     if not os.path.exists(ot): return False, ['chưa có o.tsv — chạy soat_video.py bản mới']
     hang = [d.rstrip('\n').split('\t') for d in open(ot, encoding='utf-8') if d.strip() and not d.startswith('#')]
     o = [h[0] for h in hang]; o2 = [h[0] for h in hang if len(h) < 3 or h[2].strip() != '0']   # người soát 2: ô rủi ro (o.tsv cũ không có cột → mọi ô)
     bao = []; A, sa = doc(os.path.join(sv, 'da-mo.txt')); B, sb = doc(os.path.join(sv, 'da-mo-2.txt'))
+    if muc == 'nhe':   # tập thử (soat.json « muc »: « nhe »): một người soát, chỉ ô rủi ro
+        if A is None: return False, ['chưa có da-mo.txt (mức nhẹ: một người soát, đủ ô rủi ro)']
+        thieu = [k for k in o2 if k not in A]
+        bao = [f'da-mo.txt · {x}' for x in sa] + ([f'da-mo.txt thiếu {len(thieu)}/{len(o2)} ô rủi ro: {", ".join(thieu[:15])}'] if thieu else [])
+        bao += [f'CÒN LỖI {k}: {A[k][1]} — sửa cảnh, dựng lại, soát lại' for k in o if k in A and A[k][0] == 'loi']
+        return not bao, bao
     ma, mb = ai_soat(os.path.join(sv, 'da-mo.txt')), ai_soat(os.path.join(sv, 'da-mo-2.txt'))
     if A is not None and not ma: bao.append('da-mo.txt thiếu dòng đầu « # người soát: <mô hình> »')
     if B is not None and not mb: bao.append('da-mo-2.txt thiếu dòng đầu « # người soát: <mô hình> »')
@@ -70,7 +84,7 @@ if __name__ == '__main__':
     for c in chuong:
         sv = os.path.join(P, f'chuong-{c}', 'soat-video')
         if not os.path.isdir(sv): continue
-        ok, bao = doi_chieu(sv); het &= ok
+        ok, bao = doi_chieu(sv, muc_tap(P)['muc']); het &= ok
         if ok and os.path.exists(os.path.join(sv, 'bam-moi.json')): shutil.copyfile(os.path.join(sv, 'bam-moi.json'), os.path.join(sv, 'bam.json'))   # mốc « đã soát khớp » cho lần sau biết cảnh nào đổi
         n = sum(1 for d in open(os.path.join(sv, 'o.tsv'), encoding='utf-8') if d.strip() and not d.startswith('#')) if os.path.exists(os.path.join(sv, 'o.tsv')) else 0
         with open(os.path.join(sv, 'doi-chieu.txt'), 'w', encoding='utf-8') as g:

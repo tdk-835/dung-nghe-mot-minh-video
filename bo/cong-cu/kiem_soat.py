@@ -12,10 +12,12 @@
 #   6. TIEN-DO.md ghi SAU lần mở tờ cuối và có ngày hôm nay (YYYY-MM-DD) — dòng ghi của lần gửi này (luat/SOAT.md mục 9)
 # Bộ lỗi mẫu: cong-cu/.thu-soat-qua.txt (thu_soat.py bắt đủ) mới hơn mọi máy soát.
 # Gửi bản ghép (không chỉ định chương): bản ghép mới hơn mọi chương + <dự án>/soat-ky-thuat.txt mới hơn video.mp4 và QUA.
+# soat.json (dự án): muc « du » / « nhe » (tập thử: một người soát, chỉ ô rủi ro, không mắt anh 8 ô, animatic chỉ chương 00) · twist [chương] · animatic true/false.
+#   Mức đủ: chương 00 + twist phải có animatic-NN-anh.txt « DUYỆT »; có anh-mau.jpg thì anh-mau.txt (lời anh) mới hơn, không « lỗi ».
 # --dang (hook chan_gui thêm khi ĐĂNG / tải lên / gửi ra ngoài, không phải gửi anh xem): thêm soat-hay.txt + soat-dang.txt QUA mới hơn video.mp4,
 #   soat-hay-anh.md anh trả lời đủ + « Kết luận: ĐĂNG » (anh đã xem liền một mạch). Đăng một chương lẻ cũng bị chặn: chỉ đăng bản ghép.
 import datetime, glob, importlib.util, json, os, re, subprocess, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from doi_chieu import doi_chieu
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from doi_chieu import doi_chieu, muc_tap
 CO_NGHE = importlib.util.find_spec('faster_whisper') is not None
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
@@ -24,6 +26,9 @@ DANG = '--dang' in sys.argv; sys.argv = [x for x in sys.argv if not x.startswith
 P = sys.argv[1].rstrip('/\\'); BO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); CC = os.path.join(BO, 'cong-cu')
 chuong = [c[-2:] for c in sys.argv[2:]] or sorted(os.path.basename(d)[-2:] for d in glob.glob(os.path.join(P, 'chuong-[0-9][0-9]')))
 loi = []; mt = lambda f: os.path.getmtime(f) if os.path.exists(f) else 0
+MUC = muc_tap(P)   # soat.json: mức tập (đủ / nhẹ), chương twist, animatic bắt buộc (luat/SOAT.md mục 12)
+if MUC['animatic'] and MUC['muc'] == 'du' and not MUC.get('twist'): loi.append('soat.json chưa khai chương twist (vd { "twist": ["07"] }) — cổng cần biết chương nào bắt buộc animatic')
+CAN_ANIMATIC = {'00'} | (set(MUC.get('twist') or []) if MUC['muc'] == 'du' else set()) if MUC['animatic'] else set()
 def chay(*a): return subprocess.run(list(a), capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, PYTHONIOENCODING='utf-8'))
 def qua(f): return os.path.exists(f) and (open(f, encoding='utf-8').read().splitlines() + ['', ''])[1].startswith('QUA')
 def nguon_may(c):   # mọi thứ ảnh hưởng tới kết quả ba máy soát: đổi bất kỳ tệp nào → chạy lại
@@ -62,7 +67,15 @@ for c in chuong:
     for dm in (os.path.join(sv, 'da-mo.txt'), os.path.join(sv, 'da-mo-2.txt')):
         if os.path.exists(dm) and mt(dm) < max(mt(f) for f in cac): loi.append(f'chương {c}: {os.path.basename(dm)} cũ hơn các tờ soát — mở lại các tờ mới')
         da_mo_moi = max(da_mo_moi, mt(dm))
-    ok, bao = doi_chieu(sv)
+    ok, bao = doi_chieu(sv, MUC['muc'])
+    if c in CAN_ANIMATIC:   # tầng 0: chương 00 + chương twist phải có animatic anh DUYỆT trước khi dựng thật
+        am, ax = os.path.join(d, f'animatic-{c}.mp4'), os.path.join(d, f'animatic-{c}-anh.txt')
+        if not os.path.exists(am): loi.append(f'chương {c}: chưa có animatic-{c}.mp4 (bắt buộc cho chương 00 + twist) — node cong-cu/animatic.js, gửi anh duyệt')
+        elif mt(ax) < mt(am) or not re.search(r'^\s*DUYỆT\b', open(ax, encoding='utf-8').read(), re.M): loi.append(f'chương {c}: animatic-{c}-anh.txt chưa có dòng « DUYỆT » của anh (ghi nguyên lời anh) mới hơn animatic')
+    am_j, am_t = os.path.join(sv, 'anh-mau.jpg'), os.path.join(sv, 'anh-mau.txt')
+    if MUC['muc'] == 'du' and os.path.exists(am_j):   # mắt anh: 8 ô mẫu
+        if mt(am_t) < mt(am_j): loi.append(f'chương {c}: anh chưa xem tờ 8 ô mẫu soat-video/anh-mau.jpg — gửi anh, ghi nguyên lời anh vào anh-mau.txt (« ok » hoặc « lỗi: … »)')
+        elif re.search(r'lỗi', open(am_t, encoding='utf-8').read(), re.I): loi.append(f'chương {c}: anh bắt lỗi ở tờ 8 ô mẫu (anh-mau.txt) — sửa, dựng lại, soát lại; ghi vào loi-lot.txt tầng 4.2')
     if not ok: loi += [f'chương {c}: {x}' for x in bao[:12]] + ([f'chương {c}: … còn {len(bao) - 12} chỗ (python cong-cu/doi_chieu.py)'] if len(bao) > 12 else [])
     sn, snx, gm = os.path.join(d, 'soat-nghe.txt'), os.path.join(d, 'soat-nghe-da-nghe.txt'), os.path.join(d, 'giong', 'giong.mp3')
     if CO_NGHE:
@@ -77,7 +90,7 @@ for c in chuong:
                 if thieu: loi.append(f'chương {c}: soat-nghe-da-nghe.txt thiếu kết luận câu {", ".join(thieu)} (mỗi dòng « câu N máy nhầm » hoặc « câu N lỗi thật: … »)')
                 if that: loi.append(f'chương {c}: câu {", ".join(that)} đọc sai thật — đọc lại giọng rồi chạy lại soat_nghe.py')
 # bộ lỗi mẫu: máy soát phải còn bắt đủ lỗi cài sẵn sau lần sửa cuối
-may_soat_tep = [os.path.join(CC, f) for f in ('soat_loi.js', 'soat_lien.js', 'soat_video.py', 'soat_ky_thuat.py', 'doi_chieu.py', 'thu_soat.py', 'soat_hay.py', 'soat_dang.py', 'animatic.js', 'kiem_soat.py', 'chan_gui.py')]
+may_soat_tep = [os.path.join(CC, f) for f in ('soat_loi.js', 'soat_lien.js', 'soat_video.py', 'soat_ky_thuat.py', 'doi_chieu.py', 'thu_soat.py', 'soat_hay.py', 'soat_dang.py', 'animatic.js', 'kiem_soat.py', 'chan_gui.py', 'giu_chan.py', 'soat_nghe.py', 'thong_ke_soat.py')]
 if mt(os.path.join(CC, '.thu-soat-qua.txt')) < max(mt(f) for f in may_soat_tep): loi.append('máy soát đã sửa mà chưa chạy lại bộ lỗi mẫu: python cong-cu/thu_soat.py (phải BẮT ĐỦ)')
 if not CO_NGHE: print('CẢNH BÁO: chưa cài máy nghe giọng (soat_nghe.py) — lỗi đọc sai dấu chưa được máy soát')
 # 5. liền mạch cả truyện
