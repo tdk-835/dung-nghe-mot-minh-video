@@ -38,11 +38,11 @@ LIEN = {
     "gio": ("anoisesrc=color=pink:r=44100:a=0.6", "bandpass=f=520:width_type=h:w=420,tremolo=f=0.25:d=0.8"),                           # gió lùa
     "keo": ("aevalsrc=0.6*sin(2*PI*(95+35*sin(2*PI*0.6*t))*t)*(0.6+0.4*sin(2*PI*9*t)):s=44100", "highpass=f=70,lowpass=f=1400"),        # cửa gỗ kẽo kẹt
     "u":   ("aevalsrc=0.5*sin(2*PI*44*t)+0.5*sin(2*PI*46.5*t)+0.15*sin(2*PI*88*t):s=44100", "lowpass=f=240"),                          # ù trầm dồn căng
-    "dem":  ("0.22*sin(2*PI*4400*t)*gt(sin(2*PI*14*t)\\,0.25)*gt(sin(2*PI*0.9*t)\\,0.05)+0.15*sin(2*PI*3850*t)*gt(sin(2*PI*17*t+1)\\,0.3)*gt(sin(2*PI*0.63*t+2)\\,0.25)+0.012*(random(0)*2-1)", "highpass=f=200,lowpass=f=6500,aecho=0.8:0.6:90:0.25"),   # côn trùng đêm (dế, châu chấu) ngoài đồng
+    "dem":  ("anoisesrc=color=brown:r=44100:a=0.6", "highpass=f=90,lowpass=f=900,tremolo=f=0.11:d=0.6,tremolo=f=0.37:d=0.25"),   # đêm ngoài trời: gió đêm khẽ, trầm (KHÔNG dế — anh bỏ 2026-12-12, nghe tít tít váng đầu)
     "tre":  ("anoisesrc=color=pink:r=44100:a=0.6", "bandpass=f=750:width_type=h:w=650,tremolo=f=0.17:d=0.85,tremolo=f=0.53:d=0.3"),   # gió lùa bụi tre (lá xào xạc, dâng hạ chậm)
-    "quan": ("0.08*sin(2*PI*4400*t)*gt(sin(2*PI*14*t)\\,0.3)*gt(sin(2*PI*0.7*t)\\,0.2)+0.025*(random(0)*2-1)", "lowpass=f=3500,highpass=f=90,aecho=0.8:0.7:35|60:0.25|0.15"),   # quán đêm: phòng gỗ lặng + dế xa ngoài hiên
+    "quan": ("anoisesrc=color=brown:r=44100:a=0.6", "highpass=f=60,lowpass=f=420,tremolo=f=0.1:d=0.3"),   # trong nhà/quán: phòng lặng (KHÔNG dế)
     "cho":  ("anoisesrc=color=pink:r=44100:a=0.6", "bandpass=f=900:width_type=h:w=1400,tremolo=f=4.3:d=0.45,tremolo=f=6.7:d=0.35,tremolo=f=0.31:d=0.5,lowpass=f=3200"),   # chợ ban ngày: lao xao người nói xa (không rõ chữ)
-    "lang": ("0.14*sin(2*PI*(3100+700*sin(2*PI*11*t))*t)*gt(sin(2*PI*0.37*t)\\,0.88)+0.1*sin(2*PI*(2350+500*sin(2*PI*7*t))*t)*gt(sin(2*PI*0.53*t+1.3)\\,0.9)+0.012*(random(0)*2-1)", "highpass=f=150,lowpass=f=6000,aecho=0.8:0.6:120:0.2"),   # làng ban ngày: chim hót thưa, gió nhẹ
+    "lang": ("anoisesrc=color=pink:r=44100:a=0.6", "highpass=f=120,lowpass=f=1600,tremolo=f=0.13:d=0.6,tremolo=f=0.41:d=0.25"),   # làng ban ngày: gió nhẹ thoáng (KHÔNG chim — anh bỏ 2026-12-12)
     "song": ("anoisesrc=color=brown:r=44100:a=0.55", "highpass=f=70,lowpass=f=700,tremolo=f=0.35:d=0.7,tremolo=f=1.3:d=0.35"),   # sông đêm: nước vỗ mạn đò lăn tăn (nền rất nhỏ)
 }
 

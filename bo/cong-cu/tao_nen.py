@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tạo bộ NỀN NƠI CHỐN dùng chung (lưu trên git): tai-nguyen/nen/<loai>.mp3 — 60 giây, lặp liền không chỗ nối.
-  python cong-cu/tao_nen.py            (tạo nền còn thiếu)   ·   python cong-cu/tao_nen.py --lai   (tạo lại hết)
+  python cong-cu/tao_nen.py            (tạo nền còn thiếu)   ·   python cong-cu/tao_nen.py --lai [loai ...]   (tạo lại hết / chỉ mấy nền ghi tên)
 Nguồn: bảng LIEN trong tieng_dong.py. tieng_dong.py lấy nền từ các tệp này (nghe giống nhau ở mọi truyện).
 Muốn đổi tiếng một nền: sửa LIEN, chạy --lai, nghe, rồi đẩy git (luat/TIENG.md mục "Trộn B")."""
 import os, subprocess, sys
@@ -15,7 +15,8 @@ if __name__ == "__main__":
     FF = duong.ffmpeg(); RA = os.path.join(GOC, "tai-nguyen", "nen"); os.makedirs(RA, exist_ok=True)
     for loai in NEN:
         out = os.path.join(RA, loai + ".mp3")
-        if os.path.exists(out) and "--lai" not in sys.argv: print(f"  có sẵn · {loai}"); continue
+        lai = "--lai" in sys.argv and (not [a for a in sys.argv[1:] if a != "--lai"] or loai in sys.argv)   # --lai = tạo lại hết · --lai dem quan = chỉ mấy nền đó
+        if os.path.exists(out) and not lai: print(f"  có sẵn · {loai}"); continue
         nguon, loc = LIEN[loai]
         if not nguon.startswith(("anoisesrc", "aevalsrc")): nguon = f"aevalsrc={nguon}:s={SR}"
         g = (f"[0:a]{loc},asplit=3[a][b][c];[a]atrim={DAI}:{DAI + NOI},asetpts=N/SR/TB,afade=t=out:d={NOI}[x];"
