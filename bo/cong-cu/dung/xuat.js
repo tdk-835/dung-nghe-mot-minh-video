@@ -111,7 +111,7 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   // ===== TRỘN B (anh duyệt 2026-12-12, luat/TIENG.md mục "Trộn"): 4 bus — giọng · nhạc · NỀN NƠI CHỐN · tiếng động — + cú hù không nén
   const hu = tieng.filter(x => x.hu).map(luc), D = tong.toFixed(2), FO = Math.max(0, tong - 3).toFixed(2), f2 = (v) => v.toFixed(2);
   // (2) IM THẬT trước cú hù: mọi lớp trừ giọng tắt dần 0,25 s → im 0,9 s → HÙ → im tiếp 1 s rồi trở lại dần 1,5 s
-  const HU_TO = 1.5, DRONE = 0.25, RISER = 0.35;   // (K1) hù +3,5 dB so với trước (trần trộn 0,9 thay 0,6) · mức lớp ù / xì dâng — đo ở luat/TIENG.md
+  const HU_TO = 1.5, DRONE = 0.6, RISER = 0.9;   // (K1) hù +3,5 dB so với trước (trần trộn 0,9 thay 0,6) · ù / xì dâng: chốt sau trộn thử chương 00 (xì nổi +2,3 dB trên dải giọng 1,2–7 kHz lúc dâng) — luat/TIENG.md
   const IM = 0.9, cong = hu.length ? hu.map(h => `if(lt(t,${f2(h)}),clip((${f2(h - IM)}-t)/0.25,0,1),clip((t-${f2(h + 1)})/1.5,0,1))`).join('*') : '1';
   // (K4) NỀN TẮT SỚM (luat/TIENG.md "Kinh dị"): gió/nước tắt dần từ 6 s, im hẳn 3 s trước cú hù — "cả xóm bỗng im" — trở lại 1 s sau hù trong 1,5 s
   const congNen = hu.length ? hu.map(h => `if(lt(t,${f2(h)}),clip((${f2(h - 3)}-t)/3,0,1),clip((t-${f2(h + 1)})/1.5,0,1))`).join('*') : '1';
@@ -166,7 +166,8 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   ff([...vao, '-filter_complex', `${loc};${tron}amix=inputs=${vaoTron}:normalize=0:duration=first,alimiter=limit=0.9:attack=4:release=60:level=false[a]`, '-map', '[a]', '-t', D, '-ar', '48000', tw]);
   const r = (spawnSync(FF, ['-hide_banner', '-i', tw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr || '');
   let L = {}; try { L = JSON.parse(r.slice(r.lastIndexOf('{'), r.lastIndexOf('}') + 1)); } catch (e) { }
-  if (L.input_lra) console.log(`  (8) độ chênh to–nhỏ LRA ${L.input_lra} LU (đích 8–12) · trước chuẩn hoá ${L.input_i} LUFS`);
+  if (L.input_lra) { const rg = (spawnSync(FF, ['-hide_banner', '-i', giong, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' }).stderr || '').match(/LRA:\s+(-?[\d.]+)/g), lg = rg ? parseFloat(rg[rg.length - 1].split(/\s+/)[1]) : NaN;   // LRA của riêng giọng kể = sàn: lớp nền không đẩy được chênh to–nhỏ vượt giọng (đo 2026-12-12)
+    console.log(`  (8) độ chênh to–nhỏ LRA ${L.input_lra} LU · riêng giọng ${isNaN(lg) ? '?' : lg.toFixed(1)} LU (đích: trộn ≥ giọng; nhỏ hơn giọng là nền đang nén mất chênh) · trước chuẩn hoá ${L.input_i} LUFS`); }
   const ln = L.input_i ? `volume=${(-14 - parseFloat(L.input_i)).toFixed(2)}dB,alimiter=limit=0.84:attack=3:release=50:level=false` : 'loudnorm=I=-14:TP=-1.5';
   ff(['-i', hinh, '-i', tw, '-af', ln, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', D, '-movflags', '+faststart', CHI ? path.join(CH[0], `xem-chuong-${CHI}.mp4`) : path.join(DIR, 'video.mp4')]);
   for (const f of [ds, dg, hinh, giong, tw]) fs.rmSync(f, { force: true });
