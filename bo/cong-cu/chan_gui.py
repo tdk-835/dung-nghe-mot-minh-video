@@ -35,6 +35,7 @@ for f in tep:
     p = os.path.normpath(f if os.path.isabs(f) else os.path.join(cwd, f)).replace('\\', '/')
     m = re.search(r'^(.*/ket-qua/[^/]+)(/.*)?$', p)
     if not m or 'Đừng Nghe Một Mình' not in p: continue
+    if os.path.basename(p).lower().startswith('animatic'): continue   # bản thô (animatic.js) — gửi anh duyệt nhịp TRƯỚC khi vẽ kỹ, không qua cổng
     da, du = m.group(1), m.group(2) or ''
     c = re.match(r'/chuong-(\d\d)/', du)
     s = can.setdefault(da, set())
@@ -44,7 +45,8 @@ loi = []
 for da, s in can.items():
     chuong = [] if None in s else sorted(s)
     try:
-        r = subprocess.run([sys.executable, os.path.join(BO, 'cong-cu', 'kiem_soat.py'), da, *chuong],
+        dang = [] if cong == 'SendUserFile' else ['--dang']   # đăng / tải lên / gửi ra ngoài → thêm cổng đăng (soát hay của anh + soát khâu đăng)
+        r = subprocess.run([sys.executable, os.path.join(BO, 'cong-cu', 'kiem_soat.py'), da, *chuong, *dang],
                            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600,
                            env=dict(os.environ, PYTHONIOENCODING='utf-8'))
     except Exception as e:

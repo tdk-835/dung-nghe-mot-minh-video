@@ -12,12 +12,15 @@
 #   6. TIEN-DO.md ghi SAU lần mở tờ cuối và có ngày hôm nay (YYYY-MM-DD) — dòng ghi của lần gửi này (luat/SOAT.md mục 9)
 # Bộ lỗi mẫu: cong-cu/.thu-soat-qua.txt (thu_soat.py bắt đủ) mới hơn mọi máy soát.
 # Gửi bản ghép (không chỉ định chương): bản ghép mới hơn mọi chương + <dự án>/soat-ky-thuat.txt mới hơn video.mp4 và QUA.
-import datetime, glob, importlib.util, json, os, subprocess, sys
+# --dang (hook chan_gui thêm khi ĐĂNG / tải lên / gửi ra ngoài, không phải gửi anh xem): thêm soat-hay.txt + soat-dang.txt QUA mới hơn video.mp4,
+#   soat-hay-anh.md anh trả lời đủ + « Kết luận: ĐĂNG » (anh đã xem liền một mạch). Đăng một chương lẻ cũng bị chặn: chỉ đăng bản ghép.
+import datetime, glob, importlib.util, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from doi_chieu import doi_chieu
 CO_NGHE = importlib.util.find_spec('faster_whisper') is not None
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
 if len(sys.argv) < 2: sys.exit('python cong-cu/kiem_soat.py <dự án> [chương ...]')
+DANG = '--dang' in sys.argv; sys.argv = [x for x in sys.argv if not x.startswith('--')]
 P = sys.argv[1].rstrip('/\\'); BO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); CC = os.path.join(BO, 'cong-cu')
 chuong = [c[-2:] for c in sys.argv[2:]] or sorted(os.path.basename(d)[-2:] for d in glob.glob(os.path.join(P, 'chuong-[0-9][0-9]')))
 loi = []; mt = lambda f: os.path.getmtime(f) if os.path.exists(f) else 0
@@ -68,8 +71,13 @@ for c in chuong:
             l2 = (open(sn, encoding='utf-8').read().splitlines() + ['', ''])[1]
             if 'MÁY BẮT' in l2: loi.append(f'chương {c}: soat-nghe.txt còn LỖI — đọc lại câu đó')
             if 'CẦN NGHE' in l2 and mt(snx) < mt(sn): loi.append(f'chương {c}: soat-nghe.txt có câu CẦN NGHE — nghe từng câu, ghi kết luận vào soat-nghe-da-nghe.txt')
+            elif 'CẦN NGHE' in l2:   # từng câu phải có kết luận « câu N máy nhầm » / « câu N lỗi thật: … » (thong_ke_soat.py đếm báo nhầm từ đây)
+                co = set(re.findall(r'^CẦN NGHE\s+câu (\d+)', open(sn, encoding='utf-8').read(), re.M)); kl = dict(re.findall(r'câu\s*(\d+)\D*?(máy nhầm|lỗi thật)', open(snx, encoding='utf-8').read(), re.I))
+                thieu = sorted(co - set(kl), key=int); that = sorted((k for k, v in kl.items() if 'lỗi' in v.lower() and k in co), key=int)
+                if thieu: loi.append(f'chương {c}: soat-nghe-da-nghe.txt thiếu kết luận câu {", ".join(thieu)} (mỗi dòng « câu N máy nhầm » hoặc « câu N lỗi thật: … »)')
+                if that: loi.append(f'chương {c}: câu {", ".join(that)} đọc sai thật — đọc lại giọng rồi chạy lại soat_nghe.py')
 # bộ lỗi mẫu: máy soát phải còn bắt đủ lỗi cài sẵn sau lần sửa cuối
-may_soat_tep = [os.path.join(CC, f) for f in ('soat_loi.js', 'soat_lien.js', 'soat_video.py', 'soat_ky_thuat.py', 'doi_chieu.py', 'thu_soat.py')]
+may_soat_tep = [os.path.join(CC, f) for f in ('soat_loi.js', 'soat_lien.js', 'soat_video.py', 'soat_ky_thuat.py', 'doi_chieu.py', 'thu_soat.py', 'soat_hay.py', 'soat_dang.py', 'animatic.js', 'kiem_soat.py', 'chan_gui.py')]
 if mt(os.path.join(CC, '.thu-soat-qua.txt')) < max(mt(f) for f in may_soat_tep): loi.append('máy soát đã sửa mà chưa chạy lại bộ lỗi mẫu: python cong-cu/thu_soat.py (phải BẮT ĐỦ)')
 if not CO_NGHE: print('CẢNH BÁO: chưa cài máy nghe giọng (soat_nghe.py) — lỗi đọc sai dấu chưa được máy soát')
 # 5. liền mạch cả truyện
@@ -95,6 +103,20 @@ if len(sys.argv) == 2:  # chỉ kiểm bản ghép khi gửi bản dài (không 
     if os.path.exists(gv):
         if mt(gk) < mt(gv): loi.append('bản ghép: chưa chạy soat_ky_thuat.py sau lần ghép cuối')
         elif not qua(gk): loi.append('bản ghép: soat-ky-thuat.txt còn lỗi kỹ thuật')
+if DANG:   # cổng đăng (luat/SOAT.md tầng 7 + 8)
+    from soat_hay import bang_hoi_xong
+    gv = os.path.join(P, 'video.mp4')
+    if len(sys.argv) > 2: loi.append('đăng / tải lên: chỉ đăng bản ghép video.mp4 sau khi qua cổng cả truyện — không đăng chương lẻ')
+    if not os.path.exists(gv): loi.append('đăng: chưa có video.mp4 (bản ghép)')
+    else:
+        sh, sd = os.path.join(P, 'soat-hay.txt'), os.path.join(P, 'soat-dang.txt')
+        if mt(sh) < mt(gv): loi.append('đăng: chưa chạy soat_hay.py sau lần ghép cuối')
+        nguon_dang = [gv, os.path.join(P, 'dang-youtube.md')] + glob.glob(os.path.join(P, 'thumb-[0-9]*.jpg'))
+        if mt(sd) < max(mt(f) for f in nguon_dang): loi.append('đăng: chưa chạy soat_dang.py sau lần sửa video / dang-youtube.md / thumbnail cuối')
+        elif not qua(sd): loi.append('đăng: soat-dang.txt còn LỖI (mốc chương, tiêu đề, thumbnail…)')
+        ok, ly = bang_hoi_xong(os.path.join(P, 'soat-hay-anh.md'))
+        if not ok: loi.append(f'đăng: {ly} — anh xem liền một mạch bản điện thoại rồi trả lời (luat/SOAT.md tầng 7)')
+        elif mt(os.path.join(P, 'soat-hay-anh.md')) < mt(gv): loi.append('đăng: soat-hay-anh.md cũ hơn video.mp4 — anh xem lại bản mới')
 if loi:
     print('CHƯA ĐƯỢC GỬI (luat/SOAT.md):'); [print(' -', x) for x in loi]; sys.exit(1)
 print(f'Qua cổng soát: {len(chuong)} chương — nhớ báo anh bằng con số (mẫu mục 9 luat/SOAT.md).')

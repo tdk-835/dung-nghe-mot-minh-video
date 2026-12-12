@@ -6,8 +6,12 @@ Dựng một dự án thử trong thư mục tạm, CÀI SẴN lỗi đã biết
   soat_loi.js    · đầu bị cắt CHỈ ở lúc 20 % · người lòi khung CHỈ ở lúc 60–70 % (hai lỗi này chỉ máy đo dày mới thấy) · hai người cùng tầm cao lệch
   soat_ky_thuat  · khung đen 2 s giữa chương · đứng hình 10 s · chớp sáng > 3 lần / giây · im hẳn 3 s · độ to sai · phụ đề khác loi.md
   soat_video     · một mảng nhảy chỗ (0:02) · một khung chớp rồi mất (0:06) → có trong tờ khac- · có tờ cử động dong-
-  doi_chieu      · hai người soát kết luận lệch một ô → chưa khớp · khớp → qua
-  kiem_soat      · chưa soát mắt → không cho gửi
+  doi_chieu      · hai người soát kết luận lệch một ô → chưa khớp · cùng mô hình → chưa khớp · khớp → qua
+  rủi ro         · soát lần sau cảnh không đổi → người 2 mở ít ô hơn, vẫn đủ dong- / khac- · thiếu một ô rủi ro → chưa khớp
+  kiem_soat      · chưa soát mắt → không cho gửi · --dang chương lẻ → chặn
+  soat_hay       · 30 giây đầu không có cú hù · bảng hỏi anh chưa trả lời → chưa được đăng
+  soat_dang      · tiêu đề > 100 ký tự · mốc đầu không phải 0:00 · mốc lệch chương thật · thiếu thumbnail · tạo video.srt
+  animatic.js    · ra video dài bằng giọng
 Qua hết → ghi cong-cu/.thu-soat-qua.txt; kiem_soat.py đòi tệp này mới hơn mọi máy soát (sửa máy soát nào thì chạy lại bộ này).
 Lỗi mới anh bắt được mà máy đo được → thêm một lỗi cài vào đây (cảnh mới trong CANH_THU hoặc đoạn mới trong video thử)."""
 import glob, json, os, re, shutil, subprocess, sys, tempfile
@@ -77,10 +81,30 @@ la = [float(m.group(1)) * 60 + float(m.group(2)) for m in re.finditer(r'(\d+):(\
 can('mảng nhảy chỗ ở 0:02 vào tờ khac-', any(abs(x - 2.0) < 0.15 for x in la), f'chỗ lạ: {la}'); can('khung chớp rồi mất ở 0:06 vào tờ khac-', any(abs(x - 6.0) < 0.15 for x in la), f'chỗ lạ: {la}')
 can('có tờ cử động dong-', glob.glob(os.path.join(D, 'soat-video', 'dong-*.jpg')), r.stdout[-300:])
 print('doi_chieu.py'); sv = os.path.join(D, 'soat-video'); o = [d.split('\t')[0] for d in ot.splitlines() if d and not d.startswith('#')]
-open(os.path.join(sv, 'da-mo.txt'), 'w', encoding='utf-8').write(''.join(f'{x} ok\n' for x in o)); open(os.path.join(sv, 'da-mo-2.txt'), 'w', encoding='utf-8').write(''.join(f'{x} ok\n' if i else f'{x} lỗi: thử\n' for i, x in enumerate(o)))
-r1 = chay(sys.executable, os.path.join(CC, 'doi_chieu.py'), P, '01'); shutil.copy(os.path.join(sv, 'da-mo.txt'), os.path.join(sv, 'da-mo-2.txt')); r2 = chay(sys.executable, os.path.join(CC, 'doi_chieu.py'), P, '01')
-can('hai người lệch một ô → chưa khớp', r1.returncode == 1 and 'LỆCH' in r1.stdout, r1.stdout[-300:]); can('hai người khớp → qua', r2.returncode == 0, r2.stdout[-300:])
+ghi = lambda ten, ai, ds, lech=False: open(os.path.join(sv, ten), 'w', encoding='utf-8').write(f'# người soát: {ai}\n' + ''.join(f'{x} ok\n' if (i or not lech) else f'{x} lỗi: thử\n' for i, x in enumerate(ds)))
+dc = lambda: chay(sys.executable, os.path.join(CC, 'doi_chieu.py'), P, '01')
+ghi('da-mo.txt', 'opus', o); ghi('da-mo-2.txt', 'sonnet', o, True); r1 = dc(); ghi('da-mo-2.txt', 'opus', o); r3 = dc(); ghi('da-mo-2.txt', 'sonnet', o); r2 = dc()
+can('hai người lệch một ô → chưa khớp', r1.returncode == 1 and 'LỆCH' in r1.stdout, r1.stdout[-300:]); can('hai người cùng mô hình → chưa khớp', r3.returncode == 1 and 'cùng mô hình' in r3.stdout, r3.stdout[-300:])
+can('hai người khớp → qua, ghi mốc bam.json', r2.returncode == 0 and os.path.exists(os.path.join(sv, 'bam.json')), r2.stdout[-300:])
+print('rủi ro (soát lần sau)'); r = chay(sys.executable, os.path.join(CC, 'soat_video.py'), P, '01'); ot2 = doc(os.path.join(sv, 'o.tsv'))
+hang = [d.split('\t') for d in ot2.splitlines() if d and not d.startswith('#')]; rui = [h[0] for h in hang if h[2] == '1']
+can('cảnh không đổi → người 2 chỉ phải mở ô rủi ro (ít hơn mọi ô), vẫn có mọi ô dong- / khac-', 0 < len(rui) < len(hang) and all(h[2] == '1' for h in hang if h[0].split('-')[0] in ('dong', 'khac')), f'{len(rui)}/{len(hang)}')
+ghi('da-mo.txt', 'opus', [h[0] for h in hang]); ghi('da-mo-2.txt', 'sonnet', rui); r4 = dc(); ghi('da-mo-2.txt', 'sonnet', rui[1:]); r5 = dc()
+can('người 2 đủ ô rủi ro → qua', r4.returncode == 0, r4.stdout[-300:]); can('người 2 thiếu một ô rủi ro → chưa khớp', r5.returncode == 1 and 'rủi ro' in r5.stdout, r5.stdout[-300:])
 print('kiem_soat.py'); r = chay(sys.executable, os.path.join(CC, 'kiem_soat.py'), P, '01'); can('dự án còn lỗi → không cho gửi', r.returncode == 1 and 'CHƯA ĐƯỢC GỬI' in r.stdout, r.stdout[-300:])
+r = chay(sys.executable, os.path.join(CC, 'kiem_soat.py'), P, '01', '--dang'); can('đăng chương lẻ → chặn', r.returncode == 1 and 'không đăng chương lẻ' in r.stdout, r.stdout[-300:])
+print('soat_hay.py'); r = chay(sys.executable, os.path.join(CC, 'soat_hay.py'), P); sh = doc(os.path.join(P, 'soat-hay.txt'))
+can('30 giây đầu không có cú hù → CẦN XEM', 'chưa có cú hù' in sh, sh[:300])
+sys.path.insert(0, CC); from soat_hay import bang_hoi_xong
+can('bảng hỏi anh chưa trả lời → chưa được đăng', not bang_hoi_xong(os.path.join(P, 'soat-hay-anh.md'))[0])
+print('soat_dang.py'); shutil.copy(os.path.join(D, 'xem-chuong-01.mp4'), os.path.join(P, 'video.mp4'))
+open(os.path.join(P, 'dang-youtube.md'), 'w', encoding='utf-8').write('# ' + 'DÀI QUÁ ' * 15 + '| Kênh\n\n## Mô tả\nMô tả thử.\n\n0:05 Mở đầu\n0:12 Chương 1\n0:20 Chương 2\n\n## Tag\nthử\n')
+r = chay(sys.executable, os.path.join(CC, 'soat_dang.py'), P); sd = doc(os.path.join(P, 'soat-dang.txt'))
+can('tiêu đề > 100 ký tự', 'tiêu đề' in sd and '> 100' in sd, sd[:400]); can('mốc chương đầu không phải 0:00', 'phải là 0:00' in sd, sd[:400]); can('thiếu thumbnail', 'thumb-1.jpg' in sd, sd[:400])
+can('mốc chương lệch đầu chương thật', 'lệch' in sd, sd[:400]); can('tạo video.srt từ lời', 'Câu thử số 1.' in doc(os.path.join(P, 'video.srt')), sd[:300])
+print('animatic.js'); r = chay('node', os.path.join(CC, 'animatic.js'), D); am = os.path.join(D, 'animatic-01.mp4')
+dl = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', am], capture_output=True, text=True).stdout or 0) if os.path.exists(am) else 0
+can('animatic ra video dài bằng giọng (lệch ≤ 0,5 s)', abs(dl - TONG) <= 0.5, r.stdout[-200:] + r.stderr[-200:])
 
 n = sum(1 for _, ok in KQ if ok); print(f'\nBẮT {n}/{len(KQ)}' + (' — ĐỦ' if n == len(KQ) else ' — MÁY SOÁT ĐANG SÓT LỖI, sửa máy trước khi dùng'))
 if n == len(KQ): open(os.path.join(CC, '.thu-soat-qua.txt'), 'w', encoding='utf-8').write(f'BẮT {n}/{len(KQ)}\n')

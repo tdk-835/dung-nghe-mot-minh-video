@@ -9,13 +9,15 @@
   · dong-XX.jpg tờ CỬ ĐỘNG: mỗi cử động (dnTay / dnDi / dnDoiDang / dnChuoi / dnQuay / dnGiatMinh / dnNgaLui / dnNhat / dnLay / dnVai, lấy từ
                 <chương>/dong.json do soat_lien.js ghi) rút 8 khung liền đều từ đầu tới cuối cử động, 2 hàng × 4 ô, 2 cử động / tờ —
                 bắt tay rời / chân trượt / đồ nhảy tay / dáng gãy giữa lúc đang cử động
-Mỗi ô có số #NN in góc trái; soat-video/o.tsv liệt kê MỌI ô (mã « to-01#03 » + nhãn).
-Mở HẾT mọi tờ, ghi kết luận TỪNG Ô vào soat-video/da-mo.txt (người soát 1) và da-mo-2.txt (người soát 2, soát độc lập), mỗi dòng:
+Mỗi ô có số #NN in góc trái; soat-video/o.tsv liệt kê MỌI ô (mã « to-01#03 » + nhãn + cột rủi ro 1/0: ô người soát 2 phải mở).
+  · anh-mau.jpg 8 ô rủi ro rải đều cho anh liếc nhanh (không bắt buộc).
+Người soát 1 mở HẾT mọi tờ, ghi kết luận TỪNG Ô vào soat-video/da-mo.txt; người soát 2 (mô hình KHÁC, soát độc lập) ghi MỌI Ô RỦI RO vào da-mo-2.txt.
+Dòng đầu mỗi tệp: « # người soát: <mô hình> » (vd opus / sonnet). Mỗi dòng sau:
   to-01#03 ok            (ok = qua đủ 6 điều luat/SOAT.md 4.2)
   to-01#04 lỗi: tay trái rời vai
   khac-01#02 cố ý: điện thoại rung        (chỉ ô tờ khac-)
 rồi chạy doi_chieu.py. kiem_soat.py đòi đủ mọi ô ở cả hai tệp, hai người khớp nhau, không còn ô lỗi."""
-import json, os, subprocess, sys, glob
+import json, os, subprocess, sys, glob, re, hashlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 sys.stdout.reconfigure(encoding='utf-8')
@@ -84,11 +86,13 @@ def to(ds, cot, hang, ra, ten, ghi):
     for k in range(0, len(ds), n):
         nh = ds[k:k + n]; hg = (len(nh) + cot - 1) // cot; T = Image.new('RGB', (cot * FW, hg * FH), (0, 0, 0)); so += 1
         for i, (im, chu, mau) in enumerate(nh):
-            nhan(im, f'#{i + 1:02d} {chu}', mau); T.paste(im, ((i % cot) * FW, (i // cot) * FH)); ghi.append((f'{ten}-{so:02d}#{i + 1:02d}', chu))
+            g16 = np.asarray(im.convert('L').resize((16, 9), Image.BILINEAR), np.int16); bam = ''.join('1' if v > g16.mean() else '0' for v in g16.ravel())   # dấu ảnh (trước khi in nhãn) — biết ô nào ĐỔI so với lần soát khớp trước
+            nhan(im, f'#{i + 1:02d} {chu}', mau); T.paste(im, ((i % cot) * FW, (i // cot) * FH)); ghi.append((f'{ten}-{so:02d}#{i + 1:02d}', chu, bam, im.resize((320, 180))))
         T.save(os.path.join(ra, f'{ten}-{so:02d}.jpg'), quality=88)
     return so
 
 tong = {'to': 0, 'noi': 0, 'khac': 0, 'dong': 0, 'o': 0}
+TIENG = json.load(open(os.path.join(P, 'tieng.json'), encoding='utf-8')) if os.path.exists(os.path.join(P, 'tieng.json')) else []
 for c in chuong:
     d = os.path.join(P, f'chuong-{c}'); v = os.path.join(d, f'xem-chuong-{c}.mp4'); mf = os.path.join(d, 'giong', 'moc.json')
     if not (os.path.exists(v) and os.path.exists(mf)): print(f'bỏ qua chương {c}: thiếu video hoặc moc.json'); continue
@@ -129,8 +133,27 @@ for c in chuong:
         cu = f
     ghi = []; xep = lambda l: [o[l][k] for k in sorted(o[l])]
     n_to = to(xep('to'), 4, 3, ra, 'to', ghi); n_noi = to(xep('noi'), 4, 3, ra, 'noi', ghi); n_khac = to(xep('khac'), 3, 4, ra, 'khac', ghi); n_dong = to(xep('dong'), 4, 4, ra, 'dong', ghi)
+    # RỦI RO (luat/SOAT.md 4.2): người soát 2 chỉ phải mở ô rủi ro = tờ dong- / khac- · chương 00 (hook) · cảnh có cú hù · cảnh ĐỔI so với lần soát KHỚP trước
+    # (bam.json do doi_chieu.py ghi khi KHỚP) · cộng 1/4 ô còn lại lấy mẫu cố định. Người soát 1 vẫn mở MỌI ô.
+    bj = os.path.join(ra, 'bam.json'); cu = json.load(open(bj, encoding='utf-8')) if os.path.exists(bj) else {}
+    hu = {x['canh'] for x in TIENG if x.get('chuong') == int(c) and x.get('hu')}
+    canh_cua = lambda chu: [int(k) for k in re.findall(r'(?:^| |→)c(\d+)', chu)]
+    doi = {i for _, chu, bam, _ in ghi for i in canh_cua(chu) if chu not in cu or sum(x != y for x, y in zip(cu[chu], bam)) > 8}
+    def rui(ma, chu):
+        if ma.split('-')[0] in ('dong', 'khac') or c == '00': return 1
+        ks = canh_cua(chu)
+        if any(k in hu or k in doi for k in ks): return 1
+        return 1 if int(hashlib.md5(f'{c}{chu}'.encode()).hexdigest(), 16) % 4 == 0 else 0
+    R = [rui(a, b) for a, b, _, _ in ghi]
+    json.dump({b: h for _, b, h, _ in ghi}, open(os.path.join(ra, 'bam-moi.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     with open(os.path.join(ra, 'o.tsv'), 'w', encoding='utf-8') as g:
-        g.write(f'# {c} · {len(ghi)} ô · dong.json: {len(dong)} cử động\n'); [g.write(f'{a}\t{b}\n') for a, b in ghi]
+        g.write(f'# {c} · {len(ghi)} ô · dong.json: {len(dong)} cử động · rủi ro {sum(R)} ô (người soát 2) · cảnh đổi so với lần khớp trước: {len(doi)}{"" if cu else " (lần đầu: mọi cảnh)"}\n')
+        [g.write(f'{a}\t{b}\t{r}\n') for (a, b, _, _), r in zip(ghi, R)]
+    mau = [x for x, r in zip(ghi, R) if r]; mau = [mau[int(k)] for k in np.linspace(0, len(mau) - 1, min(8, len(mau)))] if mau else []
+    if mau:   # 8 ô rủi ro rải đều — anh liếc nhanh (không bắt buộc), thấy gì thì báo
+        A = Image.new('RGB', (4 * 320, ((len(mau) + 3) // 4) * 180))
+        for k, (_, _, _, im) in enumerate(mau): A.paste(im, ((k % 4) * 320, (k // 4) * 180))
+        A.save(os.path.join(ra, 'anh-mau.jpg'), quality=85)
     so_o = len(ghi)
     for k, n in (('to', n_to), ('noi', n_noi), ('khac', n_khac), ('dong', n_dong)): tong[k] += n
     tong['o'] += so_o
