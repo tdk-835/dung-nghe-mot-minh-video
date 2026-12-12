@@ -97,6 +97,7 @@ def loi_md(f):
     for d in open(f, encoding="utf-8"):
         d = d.strip()
         if not d or d.startswith("#"): continue
+        if not re.sub(r"\[[^\]]*\]", "", d).strip(): continue   # dòng chỉ có thẻ ([lặng 5]) không phải câu — doc_giong không đọc nó
         ra.append(d)
     return ra
 

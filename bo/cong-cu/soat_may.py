@@ -15,7 +15,7 @@ def chay(chuong):
     if not os.path.exists(canh): print('không thấy', canh); return 2
     src = open(canh, encoding='utf8').read()
     src = re.sub(r'//[^\n]*', '', src); src = re.sub(r'/\*.*?\*/', '', src, flags=re.S)   # bỏ chú thích
-    n = sum(1 for d in open(loi, encoding='utf8') if d.strip() and not d.startswith('#')) if os.path.exists(loi) else 0
+    n = sum(1 for d in open(loi, encoding='utf8') if re.sub(r'\[[^\]]*\]', '', d).strip() and not d.startswith('#'))   # dòng chỉ có thẻ ([lặng 5]) không phải câu if os.path.exists(loi) else 0
     dem = lambda w: len(re.findall(r'\b' + w + r'\s*\(', src))
     zoom, giat = dem('mayZoom') + dem('mayNghi'), dem('mayGiat') + dem('mayDoa')
     cat = dem('mayKhung') + dem('mayThoai') + dem('mayDoa') + dem('mayNghi') + dem('mayShot') + dem('mayQuaVai') + len(re.findall(r'\bloiCuoi\s*\(', src))
@@ -53,6 +53,13 @@ def chay(chuong):
                 if any(abs(tb - tb2) < 15 and sum(abs(x - y) for x, y in zip(v, v2)) / len(v) < 0.53 for v2, tb2 in g['v']): g['canh'].add(c); g['v'].append((v, tb)); break
             else: nhom.append({'v': [(v, tb)], 'canh': {c}, 't': tt})
         lap = [g for g in nhom if len(g['canh']) > 2]
+        # người đã mở bằng mắt thấy khác bố cục: <chương>/soat-may-da-xem.txt, mỗi dòng « cảnh 1,6,9: <vì sao khác> », mới hơn video
+        dx = os.path.join(chuong, 'soat-may-da-xem.txt')
+        if lap and os.path.exists(dx) and os.path.getmtime(dx) > os.path.getmtime(vid):
+            da = [set(map(int, re.findall(r'\d+', m.group(1)))) for m in re.finditer(r'^\s*cảnh\s*([\d,\s]+):\s*\S', open(dx, encoding='utf-8').read(), re.M)]
+            bo = [g for g in lap if any(g['canh'] <= s for s in da)]
+            for g in bo: print(f'    cảnh {sorted(g["canh"])} — người đã xem: khác bố cục (soat-may-da-xem.txt)')
+            lap = [g for g in lap if g not in bo]
         print(f'  nghi khung lặp (> 2 cảnh cùng bố cục — mở lại bằng mắt): {len(lap)} nhóm')
         for g in lap:
             print(f'    cảnh {sorted(g["canh"])} — cùng bố cục (giây ~{g["t"]:.0f})'); loi_ra.append(f'khung lặp ở cảnh {sorted(g["canh"])}')

@@ -76,4 +76,4 @@ Chọn kiểu chuyển theo NGHĨA của chỗ nối, không hoà đều tất c
 - Hai dòng liền nhau cùng khung (vd người kể "cậu hỏi khẽ" rồi thoại "Cô đi đâu?") → vẽ y hệt, giữ mức zoom, để không thành cú cắt nhảy.
 - Thứ tự vẽ = xa trước, gần sau: nền → sương → vật xa → người → vật gần máy (mạn đò, khung cửa) che chân / hông → tiền cảnh qua vai / vật che rình.
 - Soi: `node cong-cu/soi_canh.js <chương>` (mỗi cảnh 4 thời điểm — cảnh nhiều shot phải soi đủ mỗi shot) · `GIU=1` giữ ảnh to trong `<chương>/_soi/`.
-- Soát máy: `python cong-cu/soat_may.py <chương>` → báo % cảnh zoom, số cú giật, số cảnh có cắt khung / nhiều shot, khung lặp > 2 lần. Vượt ngưỡng thì sửa trước khi dựng.
+- Soát máy: `python cong-cu/soat_may.py <chương>` → báo % cảnh zoom, số cú giật, số cảnh có cắt khung / nhiều shot, khung lặp > 2 lần. Vượt ngưỡng thì sửa trước khi dựng. Khung lặp máy đo bằng ảnh xám 48×27 nên hay gộp nhầm cảnh đêm cùng trăng: mở bằng mắt, cảnh nào thật khác bố cục thì ghi `<chương>/soat-may-da-xem.txt` (mỗi dòng `cảnh 1,6,9: <vì sao khác>`, phải mới hơn video); cảnh trùng thật thì sửa.
