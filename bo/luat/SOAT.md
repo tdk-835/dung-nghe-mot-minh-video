@@ -153,11 +153,12 @@ Máy chỉ biết **đúng**; **hay** là anh. Trước khi đăng:
 | `python cong-cu/doi_chieu.py <dự án> [0N]` | 4.2 | `soat-video/doi-chieu.txt` (KHỚP / CHƯA KHỚP) |
 | `node cong-cu/soat_lien.js <dự án>` | 4.5, 4.6 | `soat-lien.txt` (+ bảng từng vai theo cảnh) |
 | `python cong-cu/soat_ky_thuat.py <dự án> [0N] [--ghep]` | 4.4, 4.7, 5 | `soat-ky-thuat.txt` |
-| `python cong-cu/thu_soat.py` | bộ lỗi mẫu | dựng dự án thử cài sẵn 43 lỗi đã biết (cả rủi ro, mức tập, animatic bắt buộc, 8 ô mẫu, cổng đăng, soát hay, soát đăng 3 nền tảng, gói đăng, giữ chân), đòi máy bắt đủ → `cong-cu/.thu-soat-qua.txt`. **Sửa máy soát nào thì chạy lại** (cổng đòi). Lỗi mới anh bắt mà máy đo được → thêm một lỗi cài vào bộ này |
+| `python cong-cu/thu_soat.py` | bộ lỗi mẫu | dựng dự án thử cài sẵn 45 lỗi đã biết (cả rủi ro, mức tập, animatic bắt buộc, 8 ô mẫu, cổng đăng, soát hay, soát đăng 3 nền tảng, gói đăng, giữ chân), đòi máy bắt đủ → `cong-cu/.thu-soat-qua.txt`. **Sửa máy soát nào thì chạy lại** (cổng đòi). Lỗi mới anh bắt mà máy đo được → thêm một lỗi cài vào bộ này |
 | `node cong-cu/animatic.js <chương>` | 0 | `animatic-0N.mp4` + `animatic-0N.txt` (bản thô gửi anh duyệt nhịp) |
 | `python cong-cu/soat_hay.py <dự án>` | 7.1 | `soat-hay.txt` + bảng hỏi `soat-hay-anh.md` |
 | `python cong-cu/soat_dang.py <dự án>` | 7.3 | `soat-dang.txt`, `soat-thumb-nho.jpg`, `video.srt` |
 | `python cong-cu/thong_ke_soat.py <dự án>` | 11 | `thong-ke-soat.md` + dòng mới `luat/SO-LIEU-SOAT.tsv` + tự chỉnh ngưỡng máy nghe |
+| `python cong-cu/dang_api.py <dự án> [--thu]` | DANG-API.md | đăng tự động 3 nền tảng, tất cả riêng tư; tự chạy cổng đăng trước |
 | `python cong-cu/goi_dang.py <dự án> [--chi-chia]` | DANG.md | gói `dang/` YouTube · Facebook · TikTok (phần dọc + bìa) + `LICH-DANG.md` |
 | `python cong-cu/giu_chan.py <dự án>` | 13 | `giu-chan.txt` + số liệu giữ chân / cú hù + tự chỉnh ngưỡng cảnh dài |
 | `python cong-cu/kiem_soat.py <dự án> [0N]` | cổng | thoát mã 1 = không gửi |

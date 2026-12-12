@@ -4,7 +4,7 @@
 Làm <dự án>/dang/:
   youtube/   thumb-*.jpg · video.srt · youtube.md (chép dang-youtube.md)
   facebook/  thumbnail chính · video.vi_VN.srt · facebook.md (chép dang-facebook.md)
-  tiktok/    phan-NN.mp4 (dọc 1080×1920, 1–3 phút, kết ở chỗ treo) · bia-NN.jpg · tiktok.md (chép dang-tiktok.md) · cac-phan.txt (giờ cắt)
+  tiktok/    phan-NN.mp4 (dọc 1080×1920, 1–3 phút, kết ở chỗ treo) · bia-NN.jpg · tiktok.md (chép dang-tiktok.md) · cac-phan.txt (giờ cắt) · cac-phan.json (giờ khung bìa cho dang_api.py)
   LICH-DANG.md  lịch đăng cụ thể từ ngày mai (luat/DANG.md mục 5)
 Cắt phần TikTok: mốc treo = 1 s sau mỗi cú hù ("hu": true trong tieng.json) + cuối mỗi chương + cuối mỗi câu lời (dự phòng);
   từ đầu video, mỗi phần lấy mốc treo XA NHẤT trong 60–180 s (ưu tiên cú hù > cuối chương > cuối câu).
@@ -77,7 +77,7 @@ def lam(P):
     dy = open(os.path.join(P, 'dang-youtube.md'), encoding='utf-8').read() if os.path.exists(os.path.join(P, 'dang-youtube.md')) else ''
     m = re.search(r'^#\s+(.+)$', dy, re.M); ten = (m.group(1).split('|')[-1].strip() if m and '|' in m.group(1) else os.path.basename(P)).upper()
     tf = os.path.join(tt, '_ten.txt'); open(tf, 'w', encoding='utf-8').write(ten)
-    enc = ma_hoa(); bao = []
+    enc = ma_hoa(); bao = []; bia_js = []
     for i, (a, b) in enumerate(phan[:toi_da] if toi_da else phan):
         pf = os.path.join(tt, f'_phan-{i + 1}.txt'); open(pf, 'w', encoding='utf-8').write(f'PHẦN {i + 1}')
         ra = os.path.join(tt, f'phan-{i + 1:02d}.mp4')
@@ -85,9 +85,10 @@ def lam(P):
         hu = [t for t, u in moc_treo(P, dv) if u == 3 and a <= t - 1.0 <= b]
         tb = (hu[0] - 1.2) if hu else a + (b - a) * 0.4   # bìa: khung ngay trước cú hù đầu của phần (đáng sợ nhất), không có thì 40 %
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{tb:.2f}', '-i', vid, '-frames:v', '1', '-filter_complex', loc_doc(tf, pf), os.path.join(tt, f'bia-{i + 1:02d}.jpg')], check=True)
-        os.remove(pf); bao.append(f'phần {i + 1}: {mm(a)}–{mm(b)} ({b - a:.0f}s)'); print('  xong', os.path.basename(ra))
+        os.remove(pf); bia_js.append({'phan': i + 1, 'tu': round(a, 2), 'den': round(b, 2), 'bia_ms': int(max(0, tb - a) * 1000)}); bao.append(f'phần {i + 1}: {mm(a)}–{mm(b)} ({b - a:.0f}s)'); print('  xong', os.path.basename(ra))
     os.remove(tf)
     open(os.path.join(tt, 'cac-phan.txt'), 'w', encoding='utf-8').write('\n'.join(bao) + '\n')
+    json.dump(bia_js, open(os.path.join(tt, 'cac-phan.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)   # bia_ms: TikTok lấy khung này làm bìa (dang_api.py)
     # lịch đăng (luat/DANG.md mục 5)
     n0 = datetime.date.today() + datetime.timedelta(days=1); L = ['# Lịch đăng · ' + ten, '', '| Ngày | Giờ | Nền tảng | Đăng |', '|---|---|---|---|']
     L += [f'| {n0:%d/%m} | 20:00 | YouTube | video.mp4 · youtube.md · thumbnail + 3 tiêu đề vào Thử nghiệm và so sánh · video.srt |', f'| {n0:%d/%m} | 21:00 | TikTok | phan-01.mp4 · bìa bia-01.jpg · caption Phần 1 · bật nhãn AI |',

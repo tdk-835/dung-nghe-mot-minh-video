@@ -1,6 +1,6 @@
 # QUY TRÌNH ĐĂNG — YouTube · Facebook · TikTok (anh chốt 2026-12-12)
 Đọc cùng: `luat/TIEU-DE-THUMB.md` (khuôn tiêu đề + thumbnail) · `luat/DANG-YOUTUBE.md` (mẫu tệp YouTube) · `luat/SOAT.md` tầng 7 (cổng đăng).
-**Ai bấm đăng:** Claude soạn đủ gói trong `<dự án>/dang/`, **anh bấm đăng**. Claude chỉ tự đăng khi anh bảo rõ từng lần, và hook vẫn chặn khi chưa qua cổng.
+**Ai đăng:** máy tự đăng trọn bộ qua API (`cong-cu/dang_api.py`, `luat/DANG-API.md`) — YouTube **riêng tư**, Facebook **chưa đăng** / Reels **nháp**, TikTok **chỉ mình tôi**; **anh tự bấm công khai**. Chỉ đăng khi anh bảo đăng tập đó; chưa qua cổng thì máy không đăng.
 
 ## 0 · Thứ tự
 1. Qua cổng đăng (SOAT.md tầng 7): `soat_hay` + anh xem liền mạch (`soat-hay-anh.md` → `Kết luận: ĐĂNG`).
@@ -8,6 +8,7 @@
 3. Viết `dang-youtube.md`, `dang-facebook.md`, `dang-tiktok.md` (mục 2–4).
 4. `python cong-cu/goi_dang.py <dự án>` → gói `dang/` (cắt phần TikTok dọc, bìa, phụ đề, chép thumbnail).
 5. `python cong-cu/soat_dang.py <dự án>` phải QUA → gửi anh gói + lịch đăng (mục 5).
+5b. Anh bảo đăng → `python cong-cu/dang_api.py <dự án> --thu` (in thử) → `python cong-cu/dang_api.py <dự án>` (đăng riêng tư cả 3) → báo anh link Studio / Business Suite; anh tự công khai theo lịch.
 6. Sau đăng: mục 6.
 
 ## 1 · Chọn lời — tiêu đề + thumbnail + móc (làm một lần, dùng cho cả 3 nền tảng)
@@ -62,7 +63,7 @@ Số mục `## Phần N` phải bằng số phần máy cắt (`dang/tiktok/phan
 | N (20:00) | YouTube bản đủ · TikTok phần 1 (21:00) |
 | N+1 | Facebook video đủ (20:00) · TikTok phần 2 |
 | N+2 … | TikTok mỗi ngày 1 phần (20:00–21:00) · Reels Facebook cách ngày |
-Bình luận ghim mọi nền tảng ngay khi đăng; trả lời bình luận trong 1 giờ đầu. Máy in lịch cụ thể vào `dang/LICH-DANG.md`.
+Anh chuyển công khai đúng giờ trong lịch (YouTube có thể « Lên lịch » ngay trong Studio). Bình luận ghim mọi nền tảng ngay khi công khai; trả lời bình luận trong 1 giờ đầu. Máy in lịch cụ thể vào `dang/LICH-DANG.md`.
 
 ## 6 · Sau đăng
 - 7 ngày: tải CSV giữ chân YouTube → `giu_chan.py` (SOAT.md mục 13).

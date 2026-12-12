@@ -90,7 +90,7 @@ for c in chuong:
                 if thieu: loi.append(f'chương {c}: soat-nghe-da-nghe.txt thiếu kết luận câu {", ".join(thieu)} (mỗi dòng « câu N máy nhầm » hoặc « câu N lỗi thật: … »)')
                 if that: loi.append(f'chương {c}: câu {", ".join(that)} đọc sai thật — đọc lại giọng rồi chạy lại soat_nghe.py')
 # bộ lỗi mẫu: máy soát phải còn bắt đủ lỗi cài sẵn sau lần sửa cuối
-may_soat_tep = [os.path.join(CC, f) for f in ('soat_loi.js', 'soat_lien.js', 'soat_video.py', 'soat_ky_thuat.py', 'doi_chieu.py', 'thu_soat.py', 'soat_hay.py', 'soat_dang.py', 'animatic.js', 'kiem_soat.py', 'chan_gui.py', 'giu_chan.py', 'soat_nghe.py', 'thong_ke_soat.py', 'goi_dang.py')]
+may_soat_tep = [os.path.join(CC, f) for f in ('soat_loi.js', 'soat_lien.js', 'soat_video.py', 'soat_ky_thuat.py', 'doi_chieu.py', 'thu_soat.py', 'soat_hay.py', 'soat_dang.py', 'animatic.js', 'kiem_soat.py', 'chan_gui.py', 'giu_chan.py', 'soat_nghe.py', 'thong_ke_soat.py', 'goi_dang.py', 'dang_api.py')]
 if mt(os.path.join(CC, '.thu-soat-qua.txt')) < max(mt(f) for f in may_soat_tep): loi.append('máy soát đã sửa mà chưa chạy lại bộ lỗi mẫu: python cong-cu/thu_soat.py (phải BẮT ĐỦ)')
 if not CO_NGHE: print('CẢNH BÁO: chưa cài máy nghe giọng (soat_nghe.py) — lỗi đọc sai dấu chưa được máy soát')
 # 5. liền mạch cả truyện
