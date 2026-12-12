@@ -51,7 +51,7 @@ def tao(x, out, FF):
     loai, dai = x.get("loai", ""), max(0.5, min(90.0, float(x.get("dai", 2))))
     if loai == "hu":   # cú hù GHÉP LỚP: tiếng hù gốc + bass rơi 50→28 Hz (cảm giác "tụt tim") + đuôi vang tối tắt dần
         sub = f"aevalsrc=0.9*sin(2*PI*(50-22*min(t\\,1.2)/1.2)*t)*exp(-1.6*t)*(1-exp(-60*t)):s={SR}:d=2.5"
-        subprocess.run([FF, "-v", "error", "-y", "-i", os.path.join(GOC, "tai-nguyen", "hu.mp3"), "-f", "lavfi", "-i", sub, "-filter_complex",
+        subprocess.run([FF, "-nostdin", "-v", "error", "-y", "-i", os.path.join(GOC, "tai-nguyen", "hu.mp3"), "-f", "lavfi", "-i", sub, "-filter_complex",
                         "[0:a]aformat=channel_layouts=mono,asplit[g][v];[v]lowpass=f=1800,aecho=0.8:0.6:140|290|460:0.35|0.22|0.12[vv];[g][vv]amix=inputs=2:normalize=0[h];[1:a]lowpass=f=90[s];[h][s]amix=inputs=2:normalize=0,afade=t=out:st=2.5:d=0.45,loudnorm=I=-16:TP=-1.5[o]",
                         "-map", "[o]", "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
     ra = min(0.6, dai / 3); mo = f"afade=t=in:d=0.02,afade=t=out:st={dai - ra:.2f}:d={ra:.2f}"
@@ -66,15 +66,16 @@ def tao(x, out, FF):
                 vao += ["-i", os.path.join(kho, tep[(h + i) % len(tep)])]
                 g += f"[{i}:a]aformat=channel_layouts=mono,aresample={SR},adelay={int(i * cach * 1000)}:all=1[t{i}];"
             g += "".join(f"[t{i}]" for i in range(so)) + f"amix=inputs={so}:normalize=0,apad,atrim=0:{dai:.2f},{mo},loudnorm=I=-18:TP=-2[o]"
-            subprocess.run([FF, "-v", "error", "-y", *vao, "-filter_complex", g, "-map", "[o]", "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
+            subprocess.run([FF, "-nostdin", "-v", "error", "-y", *vao, "-filter_complex", g, "-map", "[o]", "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
         mo2 = f"afade=t=in:d={min(0.6, dai / 3):.2f},afade=t=out:st={dai - ra:.2f}:d={ra:.2f}"   # tiếng liền / nền: lặp tệp thật
-        subprocess.run([FF, "-v", "error", "-y", "-stream_loop", "-1", "-ss", str(h % 20), "-i", os.path.join(kho, tep[h % len(tep)]), "-t", f"{dai:.2f}",
-                        "-af", f"aformat=channel_layouts=mono,{mo2},loudnorm=I=-18:TP=-2", "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
+        vao = h % 20   # lặp bằng aloop (stream_loop với mp3 làm sai độ dài tệp ra)
+        subprocess.run([FF, "-nostdin", "-v", "error", "-y", "-i", os.path.join(kho, tep[h % len(tep)]),
+                        "-af", f"aformat=channel_layouts=mono,aresample={SR},aloop=loop=-1:size=2000000000,atrim={vao}:{vao + dai:.2f},asetpts=N/SR/TB,{mo2},loudnorm=I=-18:TP=-2", "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
     nen = os.path.join(GOC, "tai-nguyen", "nen", loai + ".mp3")   # NỀN NƠI CHỐN: lấy tệp chung trên git (tao_nen.py), lặp liền, mỗi tiếng bắt đầu một chỗ khác
     if os.path.exists(nen):
         vao = sum(map(ord, x["ten"])) % 50
         mo = f"afade=t=in:d={min(0.6, dai / 3):.2f},afade=t=out:st={dai - ra:.2f}:d={ra:.2f}"
-        subprocess.run([FF, "-v", "error", "-y", "-stream_loop", "-1", "-ss", str(vao), "-i", nen, "-t", f"{dai:.2f}", "-af", mo,
+        subprocess.run([FF, "-nostdin", "-v", "error", "-y", "-stream_loop", "-1", "-ss", str(vao), "-i", nen, "-t", f"{dai:.2f}", "-af", mo,
                         "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
     if loai in LOAI:
         bt, loc, so0, cach0 = LOAI[loai]; so, cach = int(x.get("so", so0)), float(x.get("cach", cach0))
@@ -84,7 +85,7 @@ def tao(x, out, FF):
         if not nguon.startswith(("anoisesrc", "aevalsrc")): nguon = f"aevalsrc={nguon}:s={SR}"
     else:
         sys.exit(f"Tiếng '{x['ten']}': loai '{loai}' chưa có. Dùng: hu, {', '.join(list(LOAI) + list(LIEN))}")
-    subprocess.run([FF, "-v", "error", "-y", "-f", "lavfi", "-i", nguon, "-t", f"{dai:.2f}", "-af", f"{loc},{mo},loudnorm=I=-18:TP=-2",
+    subprocess.run([FF, "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", nguon, "-t", f"{dai:.2f}", "-af", f"{loc},{mo},loudnorm=I=-18:TP=-2",
                     "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True)
 
 
