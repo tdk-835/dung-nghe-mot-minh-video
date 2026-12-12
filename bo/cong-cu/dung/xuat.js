@@ -131,6 +131,11 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   // (K2) LỚP GÂY BẤT AN (chỉ tiếng ồn có lọc, không cao độ): ù trầm suốt đoạn căng (cùng đoạn nhạc `cang`) + tiếng xì dâng 8 s trước mỗi hù, cổng im cắt
   const droneVol = `${bat(doan.cang, 3)}*${cong}`;
   const riserVol = hu.length ? '(' + hu.map(h => `if(between(t,${f2(h - 8)},${f2(h - IM)}),pow((t-${f2(h - 8)})/${(8 - IM).toFixed(2)},3),0)`).join('+') + `)*${cong}` : '0';
+  // (K6) GIỌNG THÌ THẦM ĐOẠN DỒN (anh chốt 2026-12-12 "Hạ 3 dB"): chỉ trong máy trộn, không đụng giong.mp3 — giọng kể hạ dần 3 dB (trong 2 s) suốt đoạn dồn
+  //      = từ đầu cảnh cách cảnh hù 2 cảnh (cùng chỗ nhạc chuyển `cang`; ít nhất DON s trước hù), giữ thấp tới 0,5 s sau hù rồi trả lại trong 2 s → cú hù bật lên
+  const GIONG_HA = 0.708, DON = 10, haG = (1 - GIONG_HA).toFixed(3);
+  const giongVol = tieng.filter(x => x.hu).map(x => { const h = luc(x), c = soCh(x), a = Math.min(h - DON, tuyet(c, (x.canh | 0) - 3));
+    return `if(lt(t,${f2(h)}),1-${haG}*clip((t-${f2(a)})/2,0,1),1-${haG}*clip((${f2(h + 2.5)}-t)/2,0,1))`; }).reduce((p, q) => p ? `min(${p},${q})` : q, '') || '1';
   // (K5) BÓP NGHẸT (tai nhân vật): tiếng loai "nghet" (giay, dai — chìm nước, choáng) + tự động 2,5 s sau mỗi hù (ù tai) → mọi lớp trừ giọng kể lọc còn trầm
   const nghet = tieng.filter(x => x.loai === 'nghet').map(x => [luc(x), luc(x) + (+x.dai || 2)]).concat(hu.map(h => [h + 0.15, h + 2.6]));
   const nhacKe = path.join(GOC, 'nhac', 'ke.mp3'), nhacCang = path.join(GOC, 'nhac', 'cang.mp3');
@@ -141,7 +146,7 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   const vao = ['-i', giong, '-stream_loop', '-1', '-i', nhacKe, '-stream_loop', '-1', '-i', nen, '-stream_loop', '-1', '-i', nhacCang,
     '-f', 'lavfi', '-i', `anoisesrc=color=brown:r=48000:a=0.5:seed=11:d=${D}`, '-f', 'lavfi', '-i', `anoisesrc=color=pink:r=48000:a=0.5:seed=12:d=${D}`];   // vào 4 = ù · 5 = xì dâng
   // (5) chia dải: nhạc khoét 3 kHz (vùng giọng) −4 dB, cắt dưới 40 Hz · nền + tiếng đêm cắt dưới 80 Hz · tiếng động cắt dưới 60 Hz (trừ tim/u/dap/hu giữ bass)
-  let loc = `[0:a]asplit=4[v][k1][k2][k3];[1:a]atrim=0:${D},volume='(1-(${selCang}))':eval=frame[mk];[3:a]atrim=0:${D},volume=0.6,volume='${selCang}':eval=frame[mc];[mk][mc]amix=inputs=2:normalize=0,afade=t=in:d=2,afade=t=out:st=${FO}:d=3,highpass=f=40,equalizer=f=3000:t=q:w=1.2:g=-4,volume=0.07,volume='${nhacVol}*${dang}*(1-(${selIm}))':eval=frame[m0];[m0][k1]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=600[m];[2:a]atrim=0:${D},highpass=f=80,volume=0.04,volume='${demVol}':eval=frame[n]`, tron = '[v][m][n]', k = 6;   // vào 3 = cang
+  let loc = `[0:a]asplit=4[v0][k1][k2][k3];[v0]volume='${giongVol}':eval=frame[v];[1:a]atrim=0:${D},volume='(1-(${selCang}))':eval=frame[mk];[3:a]atrim=0:${D},volume=0.6,volume='${selCang}':eval=frame[mc];[mk][mc]amix=inputs=2:normalize=0,afade=t=in:d=2,afade=t=out:st=${FO}:d=3,highpass=f=40,equalizer=f=3000:t=q:w=1.2:g=-4,volume=0.07,volume='${nhacVol}*${dang}*(1-(${selIm}))':eval=frame[m0];[m0][k1]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=600[m];[2:a]atrim=0:${D},highpass=f=80,volume=0.04,volume='${demVol}':eval=frame[n]`, tron = '[v][m][n]', k = 6;   // vào 3 = cang
   loc += `;[4:a]atrim=0:${D},lowpass=f=170,highpass=f=28,tremolo=f=0.13:d=0.5,volume=${DRONE},volume='${droneVol}':eval=frame[dr1];[5:a]atrim=0:${D},highpass=f=1200,lowpass=f=7000,volume=${RISER},volume='${riserVol}':eval=frame[dr2];[dr1][dr2]amix=inputs=2:normalize=0,aformat=channel_layouts=stereo[dr]`;
   const VANG = { song: 'aecho=0.8:0.5:70:0.12', nha: 'aecho=0.8:0.6:30|55:0.22|0.14', dai: 'aecho=0.8:0.75:110|230|370:0.32|0.22|0.14' };   // (6) tiếng vang theo không gian
   const thuong = [], hu_ = [], nen_ = [];
