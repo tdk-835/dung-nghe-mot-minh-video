@@ -109,6 +109,13 @@ function dnKet(t, u) {
 function dnMieng(t) {   // độ mở miệng 0..1 theo giọng đọc ở thời điểm hiện tại (bộ dựng nạp DN_AM, DN_TG)
   const A = window.DN_AM, tg = window.DN_TG; if (!A || tg == null) return 0; const f = Math.floor(tg * 30); return ((A[f - 2] || 0) + 2 * (A[f - 1] || 0) + 3 * (A[f] || 0) + 2 * (A[f + 1] || 0) + (A[f + 2] || 0)) / 9;   // làm mượt 5 khung: miệng mở khép êm theo độ to giọng (không bật tắt)
 }
+function dnMiengNhanh(t) {   // như dnMieng nhưng chỉ mượt 3 khung — dùng để KHÉP miệng nhanh ở chỗ ngắt giữa các chữ (người thật khép môi rất nhanh)
+  const A = window.DN_AM, tg = window.DN_TG; if (!A || tg == null) return 0; const f = Math.floor(tg * 30); return ((A[f - 1] || 0) + 2 * (A[f] || 0) + (A[f + 1] || 0)) / 4;
+}
+function dnNhan(t) {   // 0..1: giọng vừa to lên (chữ được nhấn) — để đầu gật / hất đúng chữ nhấn, không gật đều như máy
+  const A = window.DN_AM, tg = window.DN_TG; if (!A || tg == null) return 0; const f = Math.floor(tg * 30), v = (k) => A[k] || 0;
+  return Math.max(0, Math.min(1, 2.2 * ((v(f) + v(f - 1)) / 2 - (v(f - 4) + v(f - 5) + v(f - 6)) / 3)));
+}
 
 // ---- CỬ ĐỘNG TRONG CẢNH (dùng trong canh.js) ----
 // Đi vào / đi ra / đi ngang: const d = dnDi(t, x0, x1, t0, t1, { s }); nguoi(t, d.x, y, s, vai(MA, { dang: d.dang, phase: d.phase, diK: d.diK, flip: d.flip, goc: d.goc }))

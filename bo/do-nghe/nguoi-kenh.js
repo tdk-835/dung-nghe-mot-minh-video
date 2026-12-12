@@ -137,6 +137,20 @@ const NV2_NET = [[0, 0, 0, 0, 0, 0], [1.5, 1, 0.4, -0.3, 0.8, 1], [-1, -1, -0.3,
 // thở + đung đưa nhẹ (đứng / ngồi) · chớp mắt 3–5,5 giây một lần · nhép miệng khi câu THOẠI của đúng vai đang phát (bộ dựng nạp DN_THOAI)
 function _khopVaiNV2(o, ai) { const nu = o.gioi === 'nu', lon = o.tuoi === 'gia' || o.tuoi === 'trung';
   return ai === 'ông' ? !nu && lon : ai === 'bà' ? nu && lon : ai === 'nữ' ? nu && !lon && o.tuoi !== 'be' : ai === 'nam' ? !nu && !lon && o.tuoi !== 'be' : ai === 'trẻ con' ? o.tuoi === 'be' : false; }
+// HÌNH MIỆNG THEO CHỮ (anh duyệt 2026-12-12): câu thoại chia đều theo tiếng; mỗi tiếng lấy nguyên âm chính → [độ rộng, độ cao]
+//   tròn (o ô ơ u ư) · rộng (a ă â, oa ua) · bè (i y e ê) · khép (đầu tiếng m / b / p, 1/5 đầu tiếng). Chuyển êm giữa hai tiếng.
+const _HINH_M = { tron: [0.46, 1.05], rong: [0.68, 1.05], be: [0.74, 0.5], khep: [0.7, 0] };
+function _hinhTieng(w) { const v = (w.replace(/^[^aeiouy]+/, '').match(/^[aeiouy]+/) || [''])[0];
+  if (/^(oa|oe|ua|uâ|ue)/.test(v)) return 'rong'; if (/[ou]/.test(v)) return 'tron'; if (/a/.test(v)) return 'rong'; return 'be'; }
+function _hinhMieng(th) {
+  if (!th || !th.text || !(th.dai > 0) || th.tu == null) return null;
+  const tg = th._tg || (th._tg = th.text.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter(Boolean));
+  const n = tg.length; if (!n) return null;
+  const p = Math.max(0, Math.min(0.9999, th.tu / th.dai)) * n, k = Math.floor(p), f = p - k, w = tg[k];
+  const hinh = (i) => _HINH_M[_hinhTieng(tg[Math.max(0, i)])];
+  if (/^[mbp]/.test(w) && !/^ph/.test(w) && f < 0.2) return _HINH_M.khep;
+  const a = hinh(k), b = k > 0 ? hinh(k - 1) : a, e = Math.min(1, f / 0.25), ee = e * e * (3 - 2 * e);
+  return [b[0] + (a[0] - b[0]) * ee, b[1] + (a[1] - b[1]) * ee]; }
 function _songNV2(t, x, o) {
   if (o.song === false || window.DN_SONG === false) return o;
   const r = Object.assign({}, o), dg = o.dang || 'dung', hat = (((x || 0) * 0.0137 + String(o.aoMau || '').length * 0.71 + String(o.tuoi || '').length * 1.3) % 1 + 1) % 1, w = 2 * Math.PI * t;
@@ -144,7 +158,7 @@ function _songNV2(t, x, o) {
   const chu = 3 + hat * 2.5; if ((t + hat * 7) % chu < 0.13 && dg !== 'nam' && [undefined, 'binh', 'so', 'buon', 'nghi', 'gian'].includes(o.mat)) r.mat = 'nham';
   const nh = (u) => { const k = Math.floor(u), f = u - k, g = (n) => { const v = Math.sin(n * 127.1 + hat * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }; return g(k) + (g(k + 1) - g(k)) * f * f * (3 - 2 * f); };   // nhiễu chậm, êm (không lặp đều như sin)
   const th = window.DN_THOAI, dangNoi = th && th.dang && _khopVaiNV2(o, th.ai);
-  if (o.noi === undefined && dangNoi && typeof dnMieng === 'function') { r.noi = dnMieng(t) * 0.85; if (th.tu != null) r._noiCu = [th.tu, th.con ?? 9, th.so || 0]; }
+  if (o.noi === undefined && dangNoi && typeof dnMieng === 'function') { const nh2 = typeof dnMiengNhanh === 'function' ? dnMiengNhanh(t) * 1.1 : 9; r.noi = Math.min(dnMieng(t), nh2) * 0.85; r._dangNoi = true; r._hinh = _hinhMieng(th); if (r._hinh && r._hinh[1] === 0) r.noi = 0; if (th.tu != null) r._noiCu = [th.tu, th.con ?? 9, th.so || 0]; }   // mở theo giọng, KHÉP nhanh ở chỗ ngắt; hình theo chữ
   if (o.cuChi != null) r._noiCu = o.cuChi;
   if (r._noiCu) window.DN_NOI_VI = { x: x || 0, t, tu: r._noiCu[0], con: r._noiCu[1] ?? 9 };   // chỗ người đang nói (người nghe nhìn sang)   // canh.js giao tay: o.cuChi = [giây từ lúc bắt đầu nói, giây còn lại, số câu] để có cử chỉ khi nói mà không cần DN_THOAI
   const yen = ['dung', 'ngoiGhe', 'ngoiBet', 'ngoiXom'].includes(dg);
@@ -152,8 +166,9 @@ function _songNV2(t, x, o) {
     if (dg === 'dung') r._trongTam = Math.max(-1, Math.min(1, 1.6 * nh(t / 7 + 5))); }   // đứng lâu: dồn trọng tâm sang 1 chân, chân kia chùng gối (thấy ở chân, không nghiêng cả người)   // đứng lâu: dồn trọng tâm sang chân này / chân kia, chậm
   const ma = o.daMau || o.ma;   // ma không gật gù
   if (yen && !ma && r._noiCu) { const c = r._noiCu, v = (u) => Math.max(0, Math.min(1, u)), e = (u) => u * u * (3 - 2 * u), g = e(v(c[0] / 0.4)) * e(v((c[1] ?? 9) / 0.4));   // ĐANG NÓI: gật nhẹ theo nhịp câu + nghiêng đầu chậm
-    r.cuiDau = (o.cuiDau || 0) + g * (0.06 * Math.max(0, Math.sin(2 * Math.PI * c[0] / 0.9)) + 0.03 * nh(t / 1.6)); r.nghieng = (o.nghieng || 0) + g * 0.06 * nh(t / 2.3 + 2);
-    r._mayNhuong = g * Math.max(0, 1.9 * nh(t / 0.8 + hat * 3) - 0.3); }   // nói: lông mày nhướn lên theo ý câu
+    const nhan = r._dangNoi && typeof dnNhan === 'function' ? dnNhan(t) : null, hoi = r._dangNoi && /\?\s*$/.test(th.text || '') ? e(v(1 - (c[1] ?? 9) / 1.2)) : 0;   // có giọng: gật đúng chữ nhấn · câu hỏi: cuối câu nghiêng đầu, mày nhướn
+    r.cuiDau = (o.cuiDau || 0) + g * ((nhan != null ? 0.075 * nhan : 0.06 * Math.max(0, Math.sin(2 * Math.PI * c[0] / 0.9))) + 0.03 * nh(t / 1.6) - 0.05 * hoi); r.nghieng = (o.nghieng || 0) + g * (0.06 * nh(t / 2.3 + 2) + 0.07 * hoi);
+    r._mayNhuong = g * Math.max(hoi, 1.9 * nh(t / 0.8 + hat * 3) - 0.3); }   // nói: lông mày nhướn lên theo ý câu
   else if (yen && !ma && th && th.dang && !dangNoi) { const u = (t + hat * 5) % 3.2, gat = u < 0.6 ? Math.sin(Math.PI * u / 0.6) : 0;   // NGƯỜI NGHE: gật nhẹ chậm (~3 giây một lần), nghiêng đầu chú ý
     r.cuiDau = (o.cuiDau || 0) + 0.045 * gat; r.nghieng = (o.nghieng || 0) + 0.035 * nh(t / 3 + 4); }
   { const v = window.DN_NOI_VI; if (yen && !ma && !r._noiCu && v && Math.abs(v.t - t) < 0.25 && Math.abs(v.x - (x || 0)) > 40 && o.nhin == null) {   // NGƯỜI NGHE NHÌN SANG NGƯỜI NÓI: mắt liếc + đầu hơi nghiêng về phía đó, vào/ra êm
@@ -596,13 +611,13 @@ function _matNV2(t, o, m) {
   if (!ngh) { _net(1.25); const nx = dx * 1.35 + 0.5; ctx.beginPath(); const nut = F.muiKieu === 'nut'; ctx.moveTo(nx + (nut ? 1.8 : 1), nut ? mui * 0.5 : 0.5); ctx.quadraticCurveTo(nx + 2.8, mui * 0.75, nx + 2.4, mui); ctx.stroke(); ctx.beginPath(); ctx.moveTo(nx - 3.2 * mT2, mui + 0.6); ctx.quadraticCurveTo(nx, mui + 2.4, nx + 3 * mT2, mui + 0.6); ctx.stroke(); }
   if (trung || gia) { _net(gia ? 1.1 : 0.8, 'rgba(50,30,30,0.5)'); if (!ngh) { ctx.beginPath(); ctx.moveTo(dx - 6, 10); ctx.quadraticCurveTo(dx - 9, 15, dx - 7.5, 19); ctx.moveTo(dx + 8, 10); ctx.quadraticCurveTo(dx + 11, 15, dx + 9.5, 19); ctx.stroke(); }
     if (gia) { ctx.beginPath(); ctx.moveTo(dx - 9, -15); ctx.quadraticCurveTo(dx, -17, dx + 9, -15); ctx.moveTo(dx - 6, -18.5); ctx.quadraticCurveTo(dx, -20, dx + 6, -18.5); ctx.stroke(); } }
-  const noi = Math.max(o.noi || 0, bc === 'kinhHai' ? 0.9 : bc === 'so' ? 0.3 : 0), my = be ? 15 : 16.5, mx = ngh ? 17 : dx * 1.2, mw = (ngh ? 3 : nu ? 5.6 : be ? 4.5 : 6.5) + (ngh ? 0 : V[5] * 0.6 + (F.mieng || 0)), my2 = my + Math.max(0, (F.mui || 0) * 0.35);
+  const dongNoi = (o.noi || 0) > 0.06 || o._dangNoi, noi = o._dangNoi ? (o.noi || 0) : Math.max(o.noi || 0, bc === 'kinhHai' ? 0.9 : bc === 'so' ? 0.16 : 0) /* 2026-12-12: đang nói thì miệng theo giọng (khép được giữa chữ); IM mà sợ chỉ hé nhỏ, ĐỨNG YÊN */, my = be ? 15 : 16.5, mx = ngh ? 17 : dx * 1.2, mw = (ngh ? 3 : nu ? 5.6 : be ? 4.5 : 6.5) + (ngh ? 0 : V[5] * 0.6 + (F.mieng || 0)), my2 = my + Math.max(0, (F.mui || 0) * 0.35);
   const veMieng = () => {
   if (noi > 0.06) {   // miệng mở (anh chê há to đen ngòm, 2026-12-11): nói = hé vừa phải, môi trên phẳng, môi dưới cong; chỉ kinh hãi mới há rộng hơn
     const kh = bc === 'kinhHai', mo = new Path2D(); let h, w;
     if (kh) { h = 0.6 + 3.2 * Math.min(1, noi); w = mw * 0.46; mo.ellipse(mx + 0.6, my + h * 0.55, w, h, 0.18, 0, 7); }   // kinh hãi: miệng há méo lệch (không tròn đều)
-    else { const tt = (typeof t === 'number' ? t : 0) * 5.2, k = Math.floor(tt), f = tt - k, hs = (n) => { const v = Math.sin(n * 91.7 + mw * 13.1) * 43758.5453; return v - Math.floor(v); }, ss = f * f * (3 - 2 * f), rong = hs(k) + (hs(k + 1) - hs(k)) * ss;   // MIỆNG NÓI: mỗi tiếng một hình (a rộng · o tròn · e dẹt · m gần khép), chuyển êm giữa các tiếng
-      const mo0 = Math.min(1, noi) * (0.55 + 0.45 * (hs(k + 7) + (hs(k + 8) - hs(k + 7)) * ss)); w = mw * (0.42 + 0.4 * rong) * (ngh ? 0.8 : 1); h = 0.5 + 4.2 * mo0 * (1.15 - 0.4 * rong);   // to hơn để thấy ở cỡ video
+    else { const tt = dongNoi ? (typeof t === 'number' ? t : 0) * 5.2 : 0, k = Math.floor(tt), f = tt - k, hs = (n) => { const v = Math.sin(n * 91.7 + mw * 13.1) * 43758.5453; return v - Math.floor(v); }, ss = f * f * (3 - 2 * f), rong = hs(k) + (hs(k + 1) - hs(k)) * ss;   // MIỆNG NÓI: mỗi tiếng một hình (a rộng · o tròn · e dẹt · m gần khép), chuyển êm giữa các tiếng
+      const mo0 = Math.min(1, noi) * (0.55 + 0.45 * (hs(k + 7) + (hs(k + 8) - hs(k + 7)) * ss)); const hm = o._hinh; w = mw * (hm ? hm[0] : 0.42 + 0.4 * rong) * (ngh ? 0.8 : 1); h = 0.5 + 4.2 * mo0 * (hm ? hm[1] : 1.15 - 0.4 * rong);   // có chữ thoại: hình theo nguyên âm (tròn / rộng / bè); không có: xê dịch như cũ   // to hơn để thấy ở cỡ video
       mo.moveTo(mx - w, my); mo.quadraticCurveTo(mx, my - h * 0.28, mx + w, my); mo.quadraticCurveTo(mx + w * 0.55, my + h * 1.5, mx, my + h * 1.55); mo.quadraticCurveTo(mx - w * 0.55, my + h * 1.5, mx - w, my); mo.closePath(); }   // môi trên phẳng, môi dưới tròn — không há đen ngòm   // miệng tròn nhỏ (chữ o): không cong kiểu cười, không đen ngòm, không răng
     ctx.fillStyle = '#5a2c2c'; ctx.fill(mo); _net(1.1); ctx.stroke(mo);
     if (h > 1.6) { ctx.save(); ctx.clip(mo); ctx.fillStyle = 'rgba(160,84,84,0.75)'; ctx.beginPath(); ctx.ellipse(mx, my + h * (kh ? 1.3 : 1.45), w * 0.7, h * 0.45, 0, 0, 7); ctx.fill(); ctx.restore(); } }

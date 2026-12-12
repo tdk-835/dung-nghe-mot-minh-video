@@ -67,7 +67,7 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
       const mx = Math.max(0.05, ...am); await pg.evaluate((a) => { window.DN_AM = a; }, am.map(v => Math.min(1, Math.max(0, (v / mx - 0.1) / 0.55)) ** 0.75)); }
     const so = await pg.evaluate(() => (window.CANH || []).length); if (so !== M.moc.length) console.log(`⚠ canh.js có ${so} cảnh, giọng có ${M.moc.length} câu — cảnh thiếu sẽ đen`);
     const khung = (i, t, u) => { const m = M.moc[i], p = t >= m.bat_dau - M.bd[i] - 0.1 ? { text: m.text, ai: m.ai === 'người kể' ? '' : (m.ten || m.ai), thoai: m.ai !== 'người kể' } : null;
-      const th = m.ai !== 'người kể' && t >= m.bat_dau - M.bd[i] && t <= m.ket_thuc - M.bd[i] ? { ai: m.ai, dang: true, tu: t - (m.bat_dau - M.bd[i]), con: m.ket_thuc - M.bd[i] - t, so: i } : null;   // câu thoại đang phát → nhân vật đúng vai nhép miệng
+      const th = m.ai !== 'người kể' && t >= m.bat_dau - M.bd[i] && t <= m.ket_thuc - M.bd[i] ? { ai: m.ai, dang: true, tu: t - (m.bat_dau - M.bd[i]), con: m.ket_thuc - M.bd[i] - t, so: i, text: m.text, dai: m.ket_thuc - m.bat_dau } : null;   // câu thoại đang phát → nhân vật đúng vai nhép miệng
       return pg.evaluate(([i, t, u, p, mm, tg, th]) => { window.DN_TG = tg; window.DN_THOAI = th; const c = (window.CANH || [])[i]; if (c) c._m = mm; return window.veKhung(i, t, u, p); }, [i, t, u, p, { loiTu: m.bat_dau - M.bd[i], dai: M.kt[i] - M.bd[i], lang: m.lang_truoc || 0 }, M.bd[i] + t, th]); };
     if (CHE === '--xem') {
       const tam = path.join(DIR, '_xem'); fs.rmSync(tam, { recursive: true, force: true }); fs.mkdirSync(tam);

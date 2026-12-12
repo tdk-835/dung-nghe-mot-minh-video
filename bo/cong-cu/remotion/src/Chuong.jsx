@@ -44,7 +44,7 @@ const ve = (d, f, fps = 30) => {
   const s = f / fps; let i = 0; while (i + 1 < d.moc.length && s >= d.kt[i]) i++;
   const m = d.moc[i], t = s - d.bd[i], u = Math.min(1, t / Math.max(0.1, d.kt[i] - d.bd[i])), ke = m.ai === 'người kể';
   const p = t >= m.bat_dau - d.bd[i] - 0.1 ? { text: m.text, ai: ke ? '' : (m.ten || m.ai), thoai: !ke } : null;
-  const th = !ke && t >= m.bat_dau - d.bd[i] && t <= m.ket_thuc - d.bd[i] ? { ai: m.ai, dang: true } : null;
+  const th = !ke && t >= m.bat_dau - d.bd[i] && t <= m.ket_thuc - d.bd[i] ? { ai: m.ai, dang: true, tu: t - (m.bat_dau - d.bd[i]), con: m.ket_thuc - d.bd[i] - t, so: i, text: m.text, dai: m.ket_thuc - m.bat_dau } : null;   // text + dai: hình miệng theo chữ (nguoi-kenh.js _hinhMieng)
   window.DN_TG = d.bd[i] + t; window.DN_THOAI = th;
   const c = (window.CANH || [])[i]; if (c) c._m = { loiTu: m.bat_dau - d.bd[i], dai: d.kt[i] - d.bd[i], lang: m.lang_truoc || 0 };
   // CHUYỂN CẢNH theo nghĩa của cảnh (luat/MAY-QUAY.md mục "Chuyển cảnh", anh duyệt quy trình 2026-12-12). Kiểu:

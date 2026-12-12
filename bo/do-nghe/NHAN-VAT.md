@@ -121,6 +121,7 @@ Sửa `nguoi-kenh.js` xong: chép bản cũ ra trước, sửa, `node --check`, 
 **Tự có, không phải gọi** (mọi nhân vật trừ khi `song: false`):
 - Thở + đung đưa nhẹ khi đứng / ngồi · chớp mắt 3–5,5 giây một lần.
 - **Nhép miệng theo giọng**: khi câu `[thoại: …]` đang phát, nhân vật khớp vai người nói (ông → nam già / trung niên · bà → nữ già / trung niên · nữ → nữ trẻ · nam → nam trẻ · trẻ con → bé) tự mấp máy theo độ to giọng. Muốn một người im thì truyền `noi: 0`; muốn mấp máy theo lời kể thì `noi: dnMieng(t)`.
+  Anh duyệt 2026-12-12: **hình miệng theo chữ** của câu thoại (tròn: o ô ơ u ư · rộng: a ă â · bè: i y e ê · khép ở đầu tiếng m / b / p), **khép nhanh** ở chỗ ngắt giữa chữ (`dnMiengNhanh`), **gật đúng chữ được nói to** (`dnNhan`), câu hỏi thì cuối câu nghiêng đầu + nhướn mày. Người **sợ mà im** chỉ hé miệng nhỏ, đứng yên — không mấp máy (để người xem không tưởng họ đang nói). Mọi hình vẫn theo luật miệng chữ « o » nâu đỏ, không răng (HINH.md).
 - Ma đứng im: truyền `song: false` (bộ cảnh `maTham` đã làm sẵn) — không thở, không chớp, rợn hơn.
 
 **Gọi trong cảnh** (hàm ở `kenh.js`; trong `C({ ng: [...] })` thì x / y / s / o đều được là hàm `(t, u) => …`):
