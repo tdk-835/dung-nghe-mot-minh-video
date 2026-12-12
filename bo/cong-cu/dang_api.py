@@ -132,12 +132,20 @@ def yt_dang(P, C, D, thu):
         else: print(f'  YouTube danh sách phát LỖI {m}: {str(b)[:200]}')
 
 # ------------------------------------------------------------------ Facebook
+def fb_ma_trang(C):
+    """page_token trong cau-hinh.json có thể là mã Trang hoặc mã người dùng dài hạn — mã người dùng thì đổi sang mã Trang (không in ra)."""
+    f = C['facebook']; tk = f['page_token']
+    m, b, _ = goi('GET', f'https://graph.facebook.com/{FB_V}/{f["page_id"]}?fields=access_token&access_token={urllib.parse.quote(tk)}')
+    return b['access_token'] if m == 200 and isinstance(b, dict) and b.get('access_token') else tk
 def fb_cai(C):
     f = C['facebook']
     if not (f.get('page_id') and f.get('page_token')): sys.exit(f'điền page_id + page_token (mã Trang dài hạn) vào {CH} (luat/DANG-API.md mục 2) — Claude không nhập khoá thay anh')
     m, b, _ = goi('GET', f'https://graph.facebook.com/{FB_V}/{f["page_id"]}?fields=name&access_token={urllib.parse.quote(f["page_token"])}')
     if m != 200: loi_ra('Facebook kiểm mã Trang', m, b)
-    print(f'Facebook: mã quyền dùng được cho Trang « {b.get("name")} »')
+    pt = fb_ma_trang(C); m2, d, _ = goi('GET', f'https://graph.facebook.com/{FB_V}/debug_token?input_token={urllib.parse.quote(pt)}&access_token={urllib.parse.quote(pt)}')
+    d = (d.get('data') or {}) if isinstance(d, dict) else {}
+    het = 'không hết hạn' if not d.get('expires_at') else time.strftime('hết hạn %d/%m/%Y', time.localtime(d['expires_at']))
+    print(f'Facebook: dùng được cho Trang « {b.get("name")} » · mã khi đăng: {d.get("type", "?")} ({het}) · quyền: {", ".join(d.get("scopes", []))}')
 def fb_dang(P, C, D, thu, reels):
     f = C['facebook']; df = open(os.path.join(P, 'dang-facebook.md'), encoding='utf-8').read()
     tieu = re.search(r'^#\s+(.+)$', df, re.M).group(1).strip(); mo = muc(df, 'Mô tả'); th = chon_thumb(P); srt = os.path.join(P, 'video.srt'); vid = os.path.join(P, 'video.mp4')
@@ -146,7 +154,7 @@ def fb_dang(P, C, D, thu, reels):
     if clip: print(f'Facebook Reels · NHÁP · {len(clip)} phần dọc')
     if thu: return
     if not (f.get('page_id') and f.get('page_token')): sys.exit('Facebook chưa có mã Trang — xem luat/DANG-API.md mục 2')
-    tk = f['page_token']; kq = D.setdefault('facebook', {}); G = f'https://graph-video.facebook.com/{FB_V}/{f["page_id"]}/videos'
+    tk = fb_ma_trang(C); kq = D.setdefault('facebook', {}); G = f'https://graph-video.facebook.com/{FB_V}/{f["page_id"]}/videos'
     if not kq.get('id'):
         sz = os.path.getsize(vid); m, b, _ = goi('POST', G, form={'upload_phase': 'start', 'file_size': sz, 'access_token': tk})
         if m != 200: loi_ra('Facebook mở phiên tải lên', m, b)
