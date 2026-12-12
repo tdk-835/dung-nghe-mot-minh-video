@@ -33,15 +33,17 @@ python cong-cu/dang_api.py <dự án> --youtube      # chỉ 1 nền tảng (--f
 ### 2 · Facebook (~15 phút)
 1. developers.facebook.com → Tạo ứng dụng (loại Doanh nghiệp).
 2. Graph API Explorer → chọn ứng dụng → xin quyền `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `publish_video` → lấy mã người dùng → đổi sang mã dài hạn → `GET /me/accounts` lấy **mã Trang dài hạn** (không hết hạn).
-3. Điền `page_id` và `page_token` vào `%USERPROFILE%\.dn-dang\cau-hinh.json` (anh tự dán, em không dán khoá).
+3. Điền `page_id` (số của **Trang**, không phải số của app) và `page_token` (mã Trang, hoặc mã người dùng dài hạn — máy tự đổi sang mã Trang khi đăng) vào `%USERPROFILE%\.dn-dang\cau-hinh.json` (anh tự dán, em không dán khoá).
 4. `python cong-cu/dang_api.py cai facebook` → máy báo tên Trang là được.
-### 3 · TikTok (~20 phút + chờ duyệt ứng dụng)
-1. developers.tiktok.com → Tạo ứng dụng → thêm sản phẩm **Login Kit** + **Content Posting API** (bật Direct Post) · phạm vi `user.info.basic`, `video.publish`.
-2. Khai **Redirect URI** dạng https (trang bất kỳ của anh; chỉ cần chép lại địa chỉ sau khi cho phép).
-3. Điền `client_key`, `client_secret`, `redirect_uri` vào `cau-hinh.json`.
-4. `python cong-cu/dang_api.py cai tiktok` → cho phép → dán địa chỉ trình duyệt chuyển tới.
-- Ứng dụng chưa qua duyệt của TikTok: **chỉ đăng được « Chỉ mình tôi »** — đúng ý anh. Có giới hạn số bài / ngày → máy dừng, mai chạy lại.
+### 3 · TikTok (~20 phút, dùng **Sandbox** — không cần TikTok duyệt)
+1. developers.tiktok.com → tạo app → tab **Sandbox** (không dùng Production: Production bắt duyệt mới chạy).
+2. Sandbox: thêm **Login Kit** + **Content Posting API** (bật **Direct Post**) · scope `user.info.basic`, `video.publish` · Redirect URI (Web) `https://example.com/tiktok` · điền mô tả, icon, 3 URL (Sandbox nhận URL mẫu) → **Apply changes**.
+3. **Target Users** → Add account → đăng nhập tài khoản TikTok của kênh (chỉ tài khoản trong danh sách này cấp quyền được).
+4. Anh chép Client key / Client secret **của Sandbox** + redirect_uri vào `cau-hinh.json` (Claude không chép khoá).
+5. Chạy `python cong-cu/dang_api.py cai tiktok` **trong tab Terminal** (lệnh chờ anh dán địa chỉ) → cho phép → trang example.com hiện ra → chép cả địa chỉ → dán vào Terminal.
+- Máy chỉ đăng **SELF_ONLY** (chỉ mình tôi). Có giới hạn số bài / ngày → máy dừng, mai chạy lại.
 - TikTok không nhận ảnh bìa riêng qua API: máy chọn đúng khung trùng `bia-NN.jpg`; anh sửa bìa trong TikTok sau nếu muốn.
+- Mã quyền TikTok tự làm mới (refresh token ~1 năm); hết hạn thì chạy lại bước 5.
 
 ## Luật
 - Chỉ đăng khi anh bảo đăng tập đó (mỗi tập một lần hỏi). Cổng chưa qua → không đăng.
