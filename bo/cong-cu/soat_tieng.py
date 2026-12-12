@@ -1,0 +1,83 @@
+# -*- coding: utf-8 -*-
+"""MÁY SOÁT TIẾNG — chạy sau tieng_nuoc.js + tieng_dong.py, trước khi trộn (luat/TIENG.md, quy trình bước 6).
+  python cong-cu/soat_tieng.py <dự án> [chương ...]
+Ghi <dự án>/soat-tieng.txt. LỖI = phải sửa trước khi trộn · CẦN XEM = mở ra xem bằng mắt / nghe.
+Soát:
+  1. mục trỏ chương/cảnh không có (xuat.js sẽ "⚠ bỏ tiếng") · thiếu trường · loai chưa có · thiếu tệp tieng/<ten>.mp3
+  2. tệp cũ: độ dài tệp khác `dai` (cảnh đổi mà chưa xoá tệp → tieng_dong.py bỏ qua tên trùng)
+  3. cảnh không có nền nơi chốn (chương đã dùng nền riêng) · giây đặt quá cuối cảnh
+  4. cú hù: am 0,7–0,9, hai cú hù cách < 4 s; tiếng khác (trừ nền, chèo) kêu trong 0,9 s im trước cú hù
+  5. tiếng đè lời (giây rơi trong câu đang đọc) mà am > 0,4 · số tiếng riêng / chương ngoài 3–8
+  6. chương đã có video (xem-chuong-NN.mp4) cũ hơn tieng.json → cần trộn lại tiếng"""
+import json, os, subprocess, sys
+sys.stdout.reconfigure(encoding="utf-8")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import duong
+from tieng_dong import LOAI, LIEN
+
+IM = 0.9
+
+
+def dai_tep(FP, f):
+    try: return float(subprocess.run([FP, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout)
+    except ValueError: return None
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2 or not os.path.isdir(sys.argv[1]): sys.exit("dùng: python cong-cu/soat_tieng.py <dự án> [chương ...]")
+    DA = sys.argv[1]; FF = duong.ffmpeg(); FP = os.path.join(os.path.dirname(FF), "ffprobe" + (".exe" if FF.endswith(".exe") else ""))
+    if not os.path.exists(FP): FP = "ffprobe"
+    T = json.load(open(os.path.join(DA, "tieng.json"), encoding="utf-8"))
+    chon = [int(x) for x in sys.argv[2:]]
+    CH = sorted(int(d.split("-")[1]) for d in os.listdir(DA) if d.startswith("chuong-") and os.path.exists(os.path.join(DA, d, "giong", "moc.json")))
+    loi, xem, dong = [], [], []
+    hop = set(LOAI) | set(LIEN) | {"hu"}
+    for x in T:
+        if (x.get("chuong") if x.get("chuong") is not None else 1) not in CH: loi.append(f"{x.get('ten')}: không có chương {x.get('chuong')}")
+    for N in [c for c in CH if not chon or c in chon]:
+        D = os.path.join(DA, f"chuong-{N:02d}"); moc = json.load(open(os.path.join(D, "giong", "moc.json"), encoding="utf-8")); n = len(moc)
+        d = dai_tep(FP, os.path.join(D, "giong", "giong.mp3")) or 0
+        bd = [0] + [max(0, m["bat_dau"] - (m.get("lang_truoc") or 0) - 0.1) for m in moc[1:]]; kt = bd[1:] + [d]
+        X = [x for x in T if x.get("chuong") == N]; la_nen = lambda x: x.get("nen") or x.get("loai") == "song"
+        luc = lambda x: bd[int(x["canh"]) - 1] + float(x.get("giay", 0))
+        l0, x0 = len(loi), len(xem)
+        for x in X:
+            t = x.get("ten", "?")
+            for k in ("ten", "loai", "canh", "dai", "am"):
+                if k not in x: loi.append(f"c{N} {t}: thiếu trường {k}")
+            if x.get("loai") not in hop: loi.append(f"c{N} {t}: loai '{x.get('loai')}' chưa có trong tieng_dong.py"); continue
+            c = int(x.get("canh", 0))
+            if not 1 <= c <= n: loi.append(f"c{N} {t}: cảnh {c} không có (chương chỉ {n} cảnh) — xuat.js sẽ bỏ"); continue
+            L = kt[c - 1] - bd[c - 1]
+            if not la_nen(x) and float(x.get("giay", 0)) > L: loi.append(f"c{N} {t}: giây {x['giay']} quá cuối cảnh {c} (dài {L:.2f})")
+            f = os.path.join(DA, "tieng", t + ".mp3")
+            if not os.path.exists(f): loi.append(f"c{N} {t}: thiếu tệp tieng/{t}.mp3 — chạy tieng_dong.py"); continue
+            dt = dai_tep(FP, f); dm = max(0.5, min(90.0, float(x["dai"])))
+            if x.get("loai") != "hu" and dt and abs(dt - dm) > 0.15: loi.append(f"c{N} {t}: tệp dài {dt:.2f} s ≠ dai {dm:.2f} — tệp cũ, xoá rồi chạy lại tieng_dong.py")
+            m = moc[c - 1]; g = luc(x)
+            if not la_nen(x) and not x.get("hu") and x.get("loai") != "cheo" and m["bat_dau"] <= g <= m["ket_thuc"] and float(x["am"]) > 0.4:
+                xem.append(f"c{N} {t}: kêu giữa câu cảnh {c} mà am {x['am']} > 0,4 — dời vào khoảng hở hoặc hạ am")
+        if any(la_nen(x) for x in X):
+            co = {int(x["canh"]) for x in X if la_nen(x)}
+            trong = [c for c in range(1, n + 1) if c not in co]
+            if trong: loi.append(f"c{N}: cảnh không có nền nơi chốn {trong} — khai dem/tre/quan/cho/lang hoặc song")
+        hu = sorted(luc(x) for x in X if x.get("hu"))
+        for x in X:
+            if x.get("hu") and not 0.7 <= float(x["am"]) <= 0.9: loi.append(f"c{N} {x['ten']}: cú hù am {x['am']} (luật 0,7–0,9)")
+        for a, b in zip(hu, hu[1:]):
+            if b - a < 4: xem.append(f"c{N}: hai cú hù cách {b - a:.1f} s (< 4 s, nhạc chưa kịp về)")
+        for x in X:
+            if la_nen(x) or x.get("hu") or x.get("loai") == "cheo": continue
+            a = luc(x); so, cach = int(x.get("so", 1) or 1), float(x.get("cach", 0) or 0); cuoi = a + (so - 1) * cach + 0.3
+            for h in hu:
+                if a < h and cuoi > h - IM: xem.append(f"c{N} {x['ten']}: kêu tới {cuoi - (h - IM):.2f} s trong khoảng im trước cú hù (bị cổng im tắt)")
+        rieng = [x for x in X if not la_nen(x) and x.get("loai") != "cheo"]
+        if not 3 <= len(rieng) <= 8: xem.append(f"c{N}: {len(rieng)} tiếng riêng (luật 3–5, chương dài ≤ 8)")
+        v = os.path.join(D, f"xem-chuong-{N:02d}.mp4")
+        tron = os.path.exists(v) and os.path.getmtime(v) < os.path.getmtime(os.path.join(DA, "tieng.json"))
+        dong.append(f"chương {N}: {n} cảnh · {len(rieng)} riêng · {sum(1 for x in X if la_nen(x))} nền · {len(hu)} hù · lỗi {len(loi) - l0} · cần xem {len(xem) - x0}" + (" · CẦN TRỘN LẠI TIẾNG" if tron else ""))
+    ra = ["SOÁT TIẾNG — " + ("ĐẠT" if not loi else f"CHƯA ĐẠT ({len(loi)} lỗi)"), *dong, "", "LỖI:", *(loi or ["(không)"]), "", "CẦN XEM:", *(xem or ["(không)"])]
+    open(os.path.join(DA, "soat-tieng.txt"), "w", encoding="utf-8").write("\n".join(ra) + "\n")
+    print("\n".join(ra[: 1 + len(dong)]))
+    print(f"→ soat-tieng.txt · {len(loi)} lỗi · {len(xem)} cần xem")
+    sys.exit(1 if loi else 0)
