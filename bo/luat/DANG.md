@@ -12,17 +12,7 @@
 6. Sau đăng: mục 6.
 
 ## 1 · Chọn lời — tiêu đề + thumbnail + móc (làm một lần, dùng cho cả 3 nền tảng)
-**Tiêu đề:** viết **6 bản** (2 bản mỗi khuôn A / B / C trong TIEU-DE-THUMB.md), chấm mỗi bản 6 điểm, mỗi điểm 1:
-| # | Điểm |
-|---|---|
-| 1 | IN HOA, ≤ 70 ký tự, đuôi `\| Tên series` |
-| 2 | Móc (điều lạ / điều cấm) nằm trong 45 ký tự đầu (điện thoại chỉ hiện chừng ấy) |
-| 3 | Chủ đề rộng, chữ ai cũng biết (đò đêm, đám ma, ma da…) |
-| 4 | Không lộ twist, không hứa sai (« có thật 100 % », « SỐC », « ! ») |
-| 5 | Khớp đúng thứ người xem thấy ở giây 0–5 của video |
-| 6 | Khác hẳn tiêu đề 3 video gần nhất của kênh |
-In bảng 6 bản + điểm, đề xuất **3 bản cao nhất** cho « Thử nghiệm và so sánh »; **anh chọn**. Ghi vào `<dự án>/chon-loi.md`.
-**Thumbnail:** 2–3 bản theo TIEU-DE-THUMB.md (`xuat.js --thumb`), chấm: đọc được ở 168 px (`soat-thumb-nho.jpg`) · chữ ≤ 5 từ, **bổ sung** tiêu đề chứ không lặp lại · khoanh đỏ đúng chi tiết có thật trong video · chủ thể sáng gấp đôi nền. Anh chọn bản chính.
+**Poster = tiêu đề + thumbnail chấm CHUNG** (`TIEU-DE-THUMB.md` mục 3): từ 2 poster đã duyệt ở khâu viết, làm 5–6 poster (khuôn A/B/C/D, `xuat.js --thumb`), chấm mỗi poster 6 điểm, ghi câu hỏi ảnh + chữ gợi ra. Đề xuất **3 poster** cho « Thử nghiệm và so sánh » (khác khuôn, 1 bản tiêu đề viết thường, tối đa 1 bản khoanh đỏ); **anh chọn** bản chính. Ghi vào `<dự án>/chon-loi.md` (`Tiêu đề:` · `Thumbnail: thumb-N.jpg` · 3 cặp thử).
 **Câu móc chung (1 câu ≤ 90 ký tự)** — câu dùng mở đầu mô tả YouTube, dòng đầu Facebook, caption teaser TikTok, tiêu đề Short phần 1. Ghi vào `chon-loi.md`.
 
 ## 2 · YouTube — video ngang đủ truyện

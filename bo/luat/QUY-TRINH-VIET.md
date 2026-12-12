@@ -55,7 +55,7 @@ Lý do: "người có tội làm việc tốt trước 50 %", "nghi phạm giả
 
 ## 2 · TIÊU ĐỀ + HOOK
 
-**2a. Tiêu đề** (làm sau lõi, trước dàn ý): một **mệnh lệnh cấm** — `ĐỪNG + việc quen + bối cảnh kiêng`. Không lộ twist. Theo `TIEU-DE-THUMB.md` về chữ hoa, độ dài.
+**2a. Poster = tiêu đề + ý thumbnail** (làm sau lõi, trước dàn ý; `TIEU-DE-THUMB.md` mục 0): 2 poster — tiêu đề chính là **mệnh lệnh cấm** `ĐỪNG + việc quen + bối cảnh kiêng`, kèm 1 câu tả khung thumbnail + chi tiết sai sai, và **câu hỏi** ảnh + chữ gợi ra. Không lộ twist. Cảnh 0–5 giây dựng để khớp poster anh chọn.
 
 **2b. Chọn kiểu mở và nguồn cảnh hook ở bước dàn ý, viết lời hook sau cùng** (khi chương chứa cảnh ấy đã xong).
 **Kiểu mở — ba kiểu** (anh chốt 2026-12-12: "một vật, một tiếng, một lời thoại của ma khi xuất hiện"). Mỗi tập chọn một; **hai tập liền nhau không dùng cùng kiểu**:

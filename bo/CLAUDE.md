@@ -97,7 +97,7 @@ Từ đó mọi khâu (chủ đề, tiêu đề, thumbnail, giọng kể trong l
 Hỏi muốn dài bao nhiêu (mặc định kênh: 25-35 phút, 8-9 chương; thử lần đầu 1-3 phút). Chạy `python cong-cu\uoc.py <phút>` → in nguyên kết quả cho người dùng (số chương, credit giọng, tiếng động, thời gian máy, số lượt Claude, gói Pro nên chia mấy buổi). Chờ đồng ý.
 
 ## 3 · Tiêu đề + thumbnail — làm TRƯỚC khi viết (vì YouTube: người ta bấm vì tiêu đề + ảnh, chuyện phải giữ đúng lời hứa đó)
-1. 3 tiêu đề theo `luat/TIEU-DE-THUMB.md` — **IN HOA TOÀN BỘ, đuôi `| Tên series`, không ghi số tập**, công thức [thứ ai cũng biết] + [điều không ngờ], < 70 ký tự (có `luat/RIENG-*.md` thì theo khuôn kênh đó trước) — mỗi cái 1 khuôn, 1 dòng vì sao. Chờ chọn.
+1. Tiêu đề + thumbnail làm thành **poster** theo `luat/TIEU-DE-THUMB.md` (ảnh + chữ ghép lại bật ra một câu hỏi): 2 poster ở khâu viết, 3 poster ở khâu đăng — khác khuôn A/B/C/D, đuôi `| Tên series`, không số tập, < 70 ký tự, 1 bản thử viết thường (có `luat/RIENG-*.md` thì theo khuôn kênh đó trước). Mỗi poster ghi câu hỏi nó gợi ra. Chờ chọn.
 2. Viết `<dự án>/thumb.js` (`window.THUMB = [A, B]`, xem `do-nghe/API.md`) → `node cong-cu/dung/xuat.js --thumb <dự án>` → nhìn `thumb-dien-thoai.jpg` 1 lần, sửa nếu mặt / vật / chữ không đọc được → báo đường dẫn `thumb-1.jpg`, `thumb-2.jpg`, nói A đánh vào gì, B đánh vào gì. Chờ duyệt.
 
 ## 4 · Dàn ý chương
