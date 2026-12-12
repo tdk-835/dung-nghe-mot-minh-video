@@ -79,7 +79,7 @@ Hook **không chứa đáp án**: không lộ ai có tội, không lộ mặt ma
 
 ## 3 · DÀN Ý — khung nhịp
 
-**3a. Khung theo % (đo theo độ dài thật, ≈ 140 chữ / phút):**
+**3a. Khung theo % (đo theo độ dài thật, ≈ 125 chữ / phút, đã tính chất "rợn" + lặng):**
 | Đoạn | Việc phải xong |
 |---|---|
 | 0–4 % | Hook 4 nhịp + câu nối gài lỗi |

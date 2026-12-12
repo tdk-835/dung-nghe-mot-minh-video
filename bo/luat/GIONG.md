@@ -54,7 +54,7 @@ Giọng thật mỗi người một cao độ gốc → KHÔNG ép về số Hz 
 Câu có tiếng thật chen lời (vd "Cộc. Rồi im. Rồi cộc." = tiếng guốc thật + giọng chỉ đọc "Một chiếc.") → ghép sẵn thành `giong/cau-NN.thay.wav` (48 kHz); máy dùng nguyên, không nắn cao độ. Viết chú thích `#` trong `loi.md`.
 
 ## 6 · Mix (khi dựng video)
-Tổng -14 LUFS · giọng kể mono giữa · nền thấp hơn giọng 28–30 dB, không im tuyệt đối · nhạc nổi 10–20 s ở 4–5 điểm cao trào, hạ gần im ở cảnh lật kết · tiếng ma / cú hù lệch tai · tiếng động đúng chất liệu, không câm giả, không đè lời kể (xem `luat/TIENG.md`).
+Tổng -14 LUFS · giọng kể mono giữa · nền THỞ THEO CẢNH: thường thấp hơn giọng 24–26 dB (anh chốt 2026-12-12, thay mức cố định 28–30 dB hơi hiền), đoạn dồn trước hù nền dâng dần, im hẳn 1–2 giây trước cú hù rồi mới nổ; lời vẫn rõ trên loa điện thoại, không im tuyệt đối ngoài cổng im trước hù · nhạc nổi 10–20 s ở 4–5 điểm cao trào, hạ gần im ở cảnh lật kết · tiếng ma / cú hù lệch tai · tiếng động đúng chất liệu, không câm giả, không đè lời kể (xem `luat/TIENG.md`).
 - `xuat.js --ghep` nén theo giọng: có lời thì tiếng động thường lùi mạnh, nhạc lùi nhẹ; cú hù không bị nén. Đo thử trên "Chèo đò đêm": giọng to hơn nền trung bình 31 dB (cũ 22).
 - Tiếng mỗi chương đệm / cắt cho bằng đúng `hinh.mp4` (cũ: tiếng đi trước hình dồn dần tới 78 ms ở chương 8).
 - `tieng.json`: số `"chuong"` là **số thư mục** (`chuong-03` → 3). Bản cũ lấy chương 1 = thư mục đầu tiên, nên dự án có `chuong-00` thì mọi tiếng động lệch lùi một chương — đã sửa.

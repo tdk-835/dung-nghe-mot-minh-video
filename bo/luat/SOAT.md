@@ -186,3 +186,10 @@ Khoảng 7 ngày sau khi đăng: tải CSV giữ chân từ YouTube Studio (Số
 - giây 30 còn bao nhiêu % · 10 cảnh người xem bỏ đi nhiều nhất (sau giây 30) · **độ sợ thật**: mỗi cú hù làm người xem ở lại hay bỏ đi (rơi 20 s trước so với 20 s sau);
 - ghi số liệu kênh `luat/SO-LIEU-GIU-CHAN.tsv` + `luat/SO-LIEU-HU.tsv`; đủ ≥ 2 tập thì tự tính ngưỡng cảnh dài (8–16 s) ghi `luat/NGUONG.json` → `soat_hay.py` dùng ngưỡng khán giả thật thay ngưỡng đoán.
 Đọc `giu-chan.txt` cùng anh: cảnh bỏ đi nhiều → bài học cho tập sau (ghi vào `luat/HINH.md` / `QUY-TRINH-VIET.md` nếu là lỗi lặp); cú hù « ĐUỔI ĐI » → xem lại kiểu hù đó.
+
+**Vòng học khép kín (anh chốt 2026-12-12 — số thật quyết luật, không đoán):** mỗi tập đã đăng đi đủ 5 bước, thiếu bước nào ghi rõ trong `TIEN-DO.md` của dự án:
+1. **Lấy số 3 mốc**: 48 giờ (hook có giữ không — giây 30 còn bao nhiêu %), 7 ngày (CSV giữ chân đầy đủ như trên), 28 ngày (tổng lượt xem, % xem hết, người theo dõi mới). Lưu CSV từng mốc `giu-chan-48h.csv` / `giu-chan.csv` / `giu-chan-28ngay.csv` trong dự án.
+2. **Đối chiếu**: `giu_chan.py` ghép đường giữ chân với mốc chương + từng cú hù (`tieng.json` `"hu": true`) + cảnh dài — ghi rõ cú hù nào giữ người, cú nào đuổi đi, chương nào rơi dốc nhất, hook kiểu nào (vật / tiếng / lời ma) giữ tốt nhất.
+3. **Ghi tệp học của kênh** `luat/HOC-GIU-CHAN.md` (tạo nếu chưa có): mỗi tập một mục — ngày đăng, kiểu hook/twist/kết, giây 30 còn %, 3 cảnh rơi dốc nhất + vì sao nghi, từng cú hù giữ/đuổi, bài học 1–3 dòng. Số liệu thô vẫn ở `SO-LIEU-GIU-CHAN.tsv` + `SO-LIEU-HU.tsv` do máy ghi.
+4. **Chỉnh luật theo số**: lỗi lặp ≥ 2 tập → sửa thẳng luật liên quan (`QUY-TRINH-VIET.md` nhịp/hook, `TIENG.md` kiểu hù, `HINH.md` cảnh) kèm số đo làm bằng chứng; ngưỡng cảnh dài máy tự tính vào `NGUONG.json` khi đủ ≥ 2 tập. Sửa luật xong báo anh thay đổi + số liệu dẫn tới thay đổi, anh duyệt mới đẩy git.
+5. **Áp tập sau**: khâu lõi truyện + dàn ý mở `HOC-GIU-CHAN.md` đọc bài học tập trước trước khi chốt hook/twist; báo anh đã áp bài học nào.

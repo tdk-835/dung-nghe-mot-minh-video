@@ -26,7 +26,7 @@ Chuyện dài (≥ 8 phút) nên chọn loại có **người gây ra** (bùa ng
 
 ## Chuyện dài (> 2 phút) — chia chương 3-5 phút
 > **Cốt truyện, hook, twist (ba tầng lật), dàn ý, nhịp, kết: theo `luat/QUY-TRINH-VIET.md` (anh chốt 2026-12-12)** — tờ duy nhất; tệp này chỉ giữ chọn chủ đề, khuôn ≤ 2 phút, giọng kể, câu chữ, sàn.
-Giọng kể chậm có lặng ≈ **140 chữ / phút** → chương 4 phút ≈ 560 chữ ≈ 30-40 câu (câu 12-20 chữ; 1 câu = 1 cảnh — cảnh dùng lại `bo-canh.js` nên không phải vẽ mới từng câu).
+Giọng kể chất "rợn" (dài thêm 8–12 %) + ngắt nghỉ/lặng ≈ **125 chữ / phút** (đo thật 2026-12-12: 3.691 chữ = 29,5 phút; hệ số cũ 140 làm ước 25 phút ra 29 phút) → chương 4 phút ≈ 500 chữ ≈ 30-40 câu (câu 12-20 chữ; 1 câu = 1 cảnh — cảnh dùng lại `bo-canh.js` nên không phải vẽ mới từng câu).
 
 **Giọng kể như người thật ngồi kể (giọng miền Bắc, ngôi thứ ba):**
 - Gọi nhân vật bằng tên hoặc "ông ấy, bà ấy, cô ấy, cậu ta, hắn"; từ đệm "nhé, đấy, cơ, mà, thế". **Không hỏi người xem** ("các bạn biết không?", "theo bạn…", "lạ không?") và **không nhử** ("lát nữa mới biết", "chưa phải lạ nhất đâu", "muốn biết thì xem"). Kể mạch lạc theo thời gian, như người kể say chuyện chứ không câu khách. Người kể không xưng "tôi" (trừ trong thoại hoặc khúc nhân vật tự kể).

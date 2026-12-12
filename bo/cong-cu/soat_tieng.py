@@ -6,7 +6,7 @@ Soát:
   1. mục trỏ chương/cảnh không có (xuat.js sẽ "⚠ bỏ tiếng") · thiếu trường · loai chưa có · thiếu tệp tieng/<ten>.mp3
   2. tệp cũ: độ dài tệp khác `dai` (cảnh đổi mà chưa xoá tệp → tieng_dong.py bỏ qua tên trùng)
   3. cảnh không có nền nơi chốn (chương đã dùng nền riêng) · giây đặt quá cuối cảnh
-  4. cú hù: am 0,7–0,9, hai cú hù cách < 4 s; tiếng khác (trừ nền, chèo) kêu trong 0,9 s im trước cú hù
+  4. cú hù: am 0,7–0,9, hai cú hù cách < 4 s; tiếng khác (trừ nền, chèo) kêu trong 1,2 s im trước cú hù
   5. tiếng đè lời (giây rơi trong câu đang đọc) mà am > 0,4 · số tiếng riêng / chương ngoài 3–8
   6. chương đã có video (xem-chuong-NN.mp4) cũ hơn tieng.json → cần trộn lại tiếng
   7. khớp hình trên video thật (hinh.mp4) cho từng cú hù
@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duong
 from tieng_dong import LOAI, LIEN
 
-IM = 0.9
+IM = 1.2   # cong im truoc hu (luat/TIENG.md, anh chot 2026-12-12)
 
 
 def dai_tep(FP, f):

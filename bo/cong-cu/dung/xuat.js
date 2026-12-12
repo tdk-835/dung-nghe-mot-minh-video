@@ -110,11 +110,11 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   const luc = (x) => { const c = soCh(x), M = MC[c], k = (x.canh | 0) - 1; return lech[c] + M.bd[k] + (+x.giay || 0); };
   // ===== TRỘN B (anh duyệt 2026-12-12, luat/TIENG.md mục "Trộn"): 4 bus — giọng · nhạc · NỀN NƠI CHỐN · tiếng động — + cú hù không nén
   const hu = tieng.filter(x => x.hu).map(luc), D = tong.toFixed(2), FO = Math.max(0, tong - 3).toFixed(2), f2 = (v) => v.toFixed(2);
-  // (2) IM THẬT trước cú hù: mọi lớp trừ giọng tắt dần 0,25 s → im 0,9 s → HÙ → im tiếp 1 s rồi trở lại dần 1,5 s
+  // (2) IM THẬT trước cú hù: mọi lớp trừ giọng tắt dần 0,25 s → im 1,2 s → HÙ → im tiếp 1 s rồi trở lại dần 1,5 s
   const HU_TO = 1.5, DRONE = 0.6, RISER = 0.9;   // (K1) hù +3,5 dB so với trước (trần trộn 0,9 thay 0,6) · ù / xì dâng: chốt sau trộn thử chương 00 (xì nổi +2,3 dB trên dải giọng 1,2–7 kHz lúc dâng) — luat/TIENG.md
-  const IM = 0.9, cong = hu.length ? hu.map(h => `if(lt(t,${f2(h)}),clip((${f2(h - IM)}-t)/0.25,0,1),clip((t-${f2(h + 1)})/1.5,0,1))`).join('*') : '1';
+  const IM = 1.2, cong = hu.length ? hu.map(h => `if(lt(t,${f2(h)}),clip((${f2(h - IM)}-t)/0.25,0,1),clip((t-${f2(h + 1)})/1.5,0,1))`).join('*') : '1';
   // (K4) NỀN TẮT SỚM (luat/TIENG.md "Kinh dị"): gió/nước tắt dần từ 6 s, im hẳn 3 s trước cú hù — "cả xóm bỗng im" — trở lại 1 s sau hù trong 1,5 s
-  const congNen = hu.length ? hu.map(h => `if(lt(t,${f2(h)}),clip((${f2(h - 3)}-t)/3,0,1),clip((t-${f2(h + 1)})/1.5,0,1))`).join('*') : '1';
+  const congNen = hu.length ? hu.map(h => `(if(lt(t,${f2(h)}),clip((${f2(h - 3)}-t)/3,0,1),clip((t-${f2(h + 1)})/1.5,0,1))*(1+0.4*clip((t-${f2(h - 9)})/6,0,1)*clip((${f2(h - 3)}-t)/3,0,1)))`).join('*') : '1';   // nen tho: dang x1,4 trong 9-3 s truoc hu roi tat som (luat/TIENG.md)
   const nhacVol = hu.length ? `${cong}*` + hu.map(h => `if(between(t,${f2(h)},${f2(h + 4)}),0.4,1)`).join('*') : '1';
   // (4) NHẠC THEO CẢNH (luat/TIENG.md): nền `ke`; từ 2 cảnh trước mỗi cú hù tới 4 s sau hù chuyển `cang` (hoà 2,5 s); 6 s trước hù nhạc dâng dần (×1,8) rồi cổng im cắt.
   //   nhac.json: {"theo_canh": false} = một bài cả truyện như cũ · "doan": [{"chuong":N,"canh_tu":a,"canh_den":b,"bai":"ke"|"cang"|"im"}] = chỉnh tay (đè lên tự động)
@@ -146,7 +146,7 @@ const ghi = (b64, f) => fs.writeFileSync(f, Buffer.from(b64.split(',')[1], 'base
   const vao = ['-i', giong, '-stream_loop', '-1', '-i', nhacKe, '-stream_loop', '-1', '-i', nen, '-stream_loop', '-1', '-i', nhacCang,
     '-f', 'lavfi', '-i', `anoisesrc=color=brown:r=48000:a=0.5:seed=11:d=${D}`, '-f', 'lavfi', '-i', `anoisesrc=color=pink:r=48000:a=0.5:seed=12:d=${D}`];   // vào 4 = ù · 5 = xì dâng
   // (5) chia dải: nhạc khoét 3 kHz (vùng giọng) −4 dB, cắt dưới 40 Hz · nền + tiếng đêm cắt dưới 80 Hz · tiếng động cắt dưới 60 Hz (trừ tim/u/dap/hu giữ bass)
-  let loc = `[0:a]asplit=4[v0][k1][k2][k3];[v0]volume='${giongVol}':eval=frame[v];[1:a]atrim=0:${D},volume='(1-(${selCang}))':eval=frame[mk];[3:a]atrim=0:${D},volume=0.6,volume='${selCang}':eval=frame[mc];[mk][mc]amix=inputs=2:normalize=0,afade=t=in:d=2,afade=t=out:st=${FO}:d=3,highpass=f=40,equalizer=f=3000:t=q:w=1.2:g=-4,volume=0.07,volume='${nhacVol}*${dang}*(1-(${selIm}))':eval=frame[m0];[m0][k1]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=600[m];[2:a]atrim=0:${D},highpass=f=80,volume=0.04,volume='${demVol}':eval=frame[n]`, tron = '[v][m][n]', k = 6;   // vào 3 = cang
+  let loc = `[0:a]asplit=4[v0][k1][k2][k3];[v0]volume='${giongVol}':eval=frame[v];[1:a]atrim=0:${D},volume='(1-(${selCang}))':eval=frame[mk];[3:a]atrim=0:${D},volume=0.6,volume='${selCang}':eval=frame[mc];[mk][mc]amix=inputs=2:normalize=0,afade=t=in:d=2,afade=t=out:st=${FO}:d=3,highpass=f=40,equalizer=f=3000:t=q:w=1.2:g=-4,volume=0.09,volume='${nhacVol}*${dang}*(1-(${selIm}))':eval=frame[m0];[m0][k1]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=600[m];[2:a]atrim=0:${D},highpass=f=80,volume=0.055,volume='${demVol}':eval=frame[n]`, tron = '[v][m][n]', k = 6;   // vào 3 = cang
   loc += `;[4:a]atrim=0:${D},lowpass=f=170,highpass=f=28,tremolo=f=0.13:d=0.5,volume=${DRONE},volume='${droneVol}':eval=frame[dr1];[5:a]atrim=0:${D},highpass=f=1200,lowpass=f=7000,volume=${RISER},volume='${riserVol}':eval=frame[dr2];[dr1][dr2]amix=inputs=2:normalize=0,aformat=channel_layouts=stereo[dr]`;
   const VANG = { song: 'aecho=0.8:0.5:70:0.12', nha: 'aecho=0.8:0.6:30|55:0.22|0.14', dai: 'aecho=0.8:0.75:110|230|370:0.32|0.22|0.14' };   // (6) tiếng vang theo không gian
   const thuong = [], hu_ = [], nen_ = [];

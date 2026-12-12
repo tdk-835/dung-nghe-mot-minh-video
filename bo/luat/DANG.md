@@ -71,7 +71,9 @@ Số mục `## Phần N` phải bằng số phần máy cắt. Phần sau: móc 
 | N+1 … | YouTube Shorts mỗi ngày 1 phần lúc 12:00 |
 Anh chuyển công khai đúng giờ trong lịch (YouTube có thể « Lên lịch » ngay trong Studio). Bình luận ghim mọi nền tảng ngay khi công khai; trả lời bình luận trong 1 giờ đầu. Máy in lịch cụ thể vào `dang/LICH-DANG.md`.
 
-## 6 · Sau đăng
-- 7 ngày: tải CSV giữ chân YouTube → `giu_chan.py` (SOAT.md mục 13).
+## 6 · Sau đăng — vòng học khép kín (SOAT.md mục 13)
+- 48 giờ: CSV giữ chân mốc sớm (hook giữ được bao nhiêu % ở giây 30) → `giu-chan-48h.csv`.
+- 7 ngày: tải CSV giữ chân YouTube → `giu_chan.py` (SOAT.md mục 13) → đối chiếu từng cú hù + mốc chương, ghi `luat/HOC-GIU-CHAN.md`, lỗi lặp ≥ 2 tập thì sửa luật kèm số đo, báo anh duyệt.
+- 28 ngày: tổng lượt xem, % xem hết, người theo dõi mới; cập nhật mục của tập trong `HOC-GIU-CHAN.md`.
 - Ghi vào `<dự án>/so-lieu-dang.md` mỗi nền tảng: lượt xem 7 ngày, % xem hết (TikTok: « xem hết video »), bình luận, lượt theo dõi mới; TikTok ghi từng phần — **phần nào rơi người nhiều nhất** → bài học cắt / móc cho tập sau.
 - Tiêu đề / thumbnail thắng ở « Thử nghiệm và so sánh » → ghi vào `chon-loi.md` dòng `THẮNG:` (học cho khuôn tiêu đề kênh).
