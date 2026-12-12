@@ -116,6 +116,7 @@ Phim ma sống nhờ **mặt người sợ** và **bóng dáng trong đêm**. Va
 Sửa `nguoi-kenh.js` xong: chép bản cũ ra trước, sửa, `node --check`, soi đúng các ô bị ảnh hưởng **ở cả 4 góc** (+ `flip`), rồi vẽ lại bảng của mọi vai dùng phần vừa sửa. Báo thật: ô nào đã nhìn lại, ô nào chưa.
 
 ## Cử động (nhân vật KHÔNG đứng như hình dán)
+- Động tác có sẵn (gật, lắc, ho, chống nạnh, bóp chân, lau sàn, đút cháo, đóng cửa, ôm mặt khóc, phẩy tay, nằm chỉ, vùng vẫy dưới nước, tay ma bám mạn — anh duyệt 2026-12-12): gọi theo bảng `luat/DONG-TAC.md`. Người nằm giơ tay dùng `tayNam`, không phải `tay`.
 **Tự có, không phải gọi** (mọi nhân vật trừ khi `song: false`):
 - Thở + đung đưa nhẹ khi đứng / ngồi · chớp mắt 3–5,5 giây một lần.
 - **Nhép miệng theo giọng**: khi câu `[thoại: …]` đang phát, nhân vật khớp vai người nói (ông → nam già / trung niên · bà → nữ già / trung niên · nữ → nữ trẻ · nam → nam trẻ · trẻ con → bé) tự mấp máy theo độ to giọng. Muốn một người im thì truyền `noi: 0`; muốn mấp máy theo lời kể thì `noi: dnMieng(t)`.

@@ -24,6 +24,19 @@ Cách gọi chi tiết: `do-nghe/NHAN-VAT.md` mục "Cử động". Soi lại t�
 | giơ tay chỉ, cầm đồ, che mặt, che miệng, nâng chén, đưa đồ | `dnTay(t, t0, 'buong', '<tay>')` — đổi tay mượt 0,6 giây |
 | quay đầu, quay người | `goc: dnQuay(t, t0, '<góc cũ>', '<góc mới>')` |
 | chèo đò | `tay: 'cheo'` (chỉ góc `nghieng` ± `flip` và `lung`; dáng chèo đã chốt) |
+| chống nạnh | `Object.assign(o, dnTay(t, t0, 'buong', 'chongNanh'))` — thẳng, 3/4, sau lưng; KHÔNG nghiêng |
+| gật đầu, gật gù | `Object.assign(o, dnGat(t, t0, { lan: 2 }))` — mọi góc |
+| lắc đầu | `Object.assign(o, dnLac(t, t0, { lan: 3 }))` — thẳng, 3/4; biên độ ≤ 0,3 (quá thì mặt trượt khỏi đầu) |
+| ho, ho sù sụ | `Object.assign(o, dnHo(t, t0, { lan: 4, gia }))` — tay PHẢI bịt miệng (`cheMieng`); người nằm `{ nam: true }` |
+| bóp chân người nằm | `Object.assign(o, { dang: 'ngoiGhe' }, dnBop(t, t0, { het }))`, ghế ở chân giường — CHỈ nghiêng |
+| lau sàn, lau vũng nước | `Object.assign(o, { vatTrai: VAT.gie }, dnLau(t, t0, { het }))` — quỳ ngồi lên gót, chà giẻ; CHỈ nghiêng |
+| đút cháo, bón cháo | người đút `Object.assign(o, { dang: 'ngoiGhe', vat: VAT.batChao, vatTrai: VAT.thia }, dnDut(t, t0, { lan: 2 }))`; người nằm `dnDutNhan(t, t0, { lan: 2 })` — CHỈ nghiêng |
+| đóng cửa | `veDongCua(t, t0, x, SAN, s, o, { tay: 'phai' \| 'trai' })` — vẽ luôn khung, cánh cửa, người; CHỈ nghiêng |
+| ôm mặt khóc (đứng / mọi dáng ngồi), vai rung | `Object.assign(o, dnOmMat(t, t0, { het }))` — tay `cheMat`; dáng ngồi nhận tay bình thường |
+| phẩy tay, xua tay rồi quay đi | `const p = dnPhay(t, t0, { lan: 2 })` → `Object.assign(o, p)`; quay đi sau `t0 + p.xong` bằng `dnQuay` / `dnDi` |
+| người nằm giơ tay chỉ | `Object.assign(oNam, dnNamChi(t, t0, { het, tayP }))` — dùng khoá `tayNam` (người nằm bỏ qua `tay`); chỉ về phía đầu giường |
+| người dưới nước vùng vẫy, sặc, chìm dần | `veVungVay(t, t0, x, yMatNuoc, s, o, { chim: 0..1 })` — tự cắt phần dưới nước, vòng sóng, nước toé |
+| tay ma bám mạn đò / mép ván | `veTayBamMan(t, t0, x, yMepMan, s, { lat, day })` — `day` = khoảng mép → mặt nước (không vẽ dưới nước); da `#A9B3B7` |
 
 ## Lời kể có hành động KHÔNG có trong bảng
 1. Viết lại câu / cảnh để dùng động tác có sẵn (ưu tiên — không làm chậm video), **hoặc**

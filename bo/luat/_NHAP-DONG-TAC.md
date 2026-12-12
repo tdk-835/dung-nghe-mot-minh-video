@@ -1,7 +1,6 @@
-# NHÁP 8 ĐỘNG TÁC MỚI — ĐÃ DUYỆT 2026-12-12, CHỜ GỘP (2026-12-12)
+# 13 ĐỘNG TÁC MỚI — ĐÃ DUYỆT VÀ ĐÃ GỘP 2026-12-12 (tờ chi tiết; bảng tra chính ở DONG-TAC.md)
 
-**Chưa dùng được trong chương.** Code ở `do-nghe/_nhap-dong-tac.js`. Tệp này chưa nạp trong `khung.html`, chưa chép vào bộ chung, và chưa thêm vào bảng ở `DONG-TAC.md`.
-Anh duyệt xong thì gộp theo mục "Gộp" ở cuối. Sau đó mới thêm dòng vào bảng tra `DONG-TAC.md`, `NHAN-VAT.md`, rồi git.
+**Đã gộp vào bộ chung** (`nguoi-kenh.js` + `kenh.js`), dùng được trong mọi chương. Đợt 2 (ôm mặt, phẩy tay, nằm chỉ, vùng vẫy, tay ma bám mạn) nằm ở cuối `nguoi-kenh.js`. Hai tệp `_nhap-dong-tac*.js` chỉ còn để đối chiếu, KHÔNG nạp thêm.
 
 Mọi hàm đều theo kiểu `dnVai` / `dnLay`: trả về các khoá để `Object.assign(o, …)`. Chuyển động dùng đường êm bậc 5, có pha vào và pha ra. Không đổi dáng nào đã chốt.
 
@@ -12,8 +11,8 @@ Mọi hàm đều theo kiểu `dnVai` / `dnLay`: trả về các khoá để `Ob
 | lắc đầu | `Object.assign(o, dnLac(t, t0, { lan: 3 }))` — biên độ 0,24, không quá 0,3, nếu không mặt trượt khỏi đầu (anh bắt) | thẳng, 3/4 (± lật) | nghiêng, sau lưng: bộ vẽ không quay đầu riêng |
 | ho, ho sù sụ | `Object.assign(o, dnHo(t, t0, { lan: 4 }))`: tay PHẢI bịt miệng (dáng `cheMieng` đã chốt), người gập theo cơn. Cụ già thêm `gia: true`. Người nằm thêm `nam: true` (không có tay, chỉ đầu giật) | đứng / ngồi: 3/4 (± lật), nghiêng | — |
 | bóp chân người nằm | `Object.assign(o, { dang: 'ngoiGhe' }, dnBop(t, t0, { het }))`; ghế ở chân giường (`xGiuong + 250*k + 72`) | chỉ nghiêng (± lật) | 3/4: tay khuất; người thấp (BA_GIA): tay không tới mép giường |
-| lau sàn, lau nhà, lau vũng nước | `Object.assign(o, { vatTrai: VAT_NHAP.gie }, dnLau(t, t0, { het }))`: đứng → quỳ hạ từng gối → ngồi lên gót → cúi người, tay phải chà giẻ trên sàn, tay trái đặt đùi; `het` = giây đứng dậy | chỉ nghiêng (± lật), mọi vai kể cả BA_GIA | 3/4: đầu nghiêng lệch, mặt nhìn máy (bản ngồi xổm cũ anh đã bỏ) |
-| đút cháo, bón cháo | người đút: `Object.assign(o, { dang: 'ngoiGhe', vat: VAT_NHAP.batChao, vatTrai: VAT_NHAP.thia }, dnDut(t, t0, { lan: 2 }))`, ngồi ghế ở đầu giường. Người nằm: `Object.assign(oNam, dnDutNhan(t, t0, { lan: 2 }))` để hé miệng | chỉ nghiêng | 3/4: thìa đưa về phía máy, không tới miệng |
+| lau sàn, lau nhà, lau vũng nước | `Object.assign(o, { vatTrai: VAT.gie }, dnLau(t, t0, { het }))`: đứng → quỳ hạ từng gối → ngồi lên gót → cúi người, tay phải chà giẻ trên sàn, tay trái đặt đùi; `het` = giây đứng dậy | chỉ nghiêng (± lật), mọi vai kể cả BA_GIA | 3/4: đầu nghiêng lệch, mặt nhìn máy (bản ngồi xổm cũ anh đã bỏ) |
+| đút cháo, bón cháo | người đút: `Object.assign(o, { dang: 'ngoiGhe', vat: VAT.batChao, vatTrai: VAT.thia }, dnDut(t, t0, { lan: 2 }))`, ngồi ghế ở đầu giường. Người nằm: `Object.assign(oNam, dnDutNhan(t, t0, { lan: 2 }))` để hé miệng | chỉ nghiêng | 3/4: thìa đưa về phía máy, không tới miệng |
 | đóng cửa | `veDongCua(t, t0, x, SAN, s, o, { tay: 'phai' \| 'trai' })`: vẽ luôn khung tối, cánh cửa và người. Cửa tự đặt theo bàn tay. | nghiêng (± lật), mọi vai kể cả BA_GIA | 3/4: cánh bị thân che |
 
 ## Ví dụ
@@ -21,7 +20,7 @@ Mọi hàm đều theo kiểu `dnVai` / `dnLay`: trả về các khoá để `Ob
 // Ch4 c19 — chị đút cháo cho ông nằm
 nguoi(t, xG, SAN - 81*k, k, Object.assign({ dang: 'nam', goc: '3q' }, dnDutNhan(t, 1.0)));
 gheGo(xG - 250*k - 62, SAN, k, 'nghieng'); nguoi(t, xG - 250*k - 62, SAN, k, vai('TRUNG_NIEN_NU',
-  Object.assign({ goc: 'nghieng', dang: 'ngoiGhe', vat: VAT_NHAP.batChao, vatTrai: VAT_NHAP.thia }, dnDut(t, 1.0))));
+  Object.assign({ goc: 'nghieng', dang: 'ngoiGhe', vat: VAT.batChao, vatTrai: VAT.thia }, dnDut(t, 1.0))));
 // Ch6 c30 — đóng cửa
 veDongCua(t, 0.5, 300, SAN, 0.95, vai('THANH_NIEN_NAM', { goc: 'nghieng' }), { tay: 'phai' });
 ```

@@ -1,4 +1,4 @@
-// ===== NHÁP ĐỢT 2 — ĐÃ DUYỆT 2026-12-12, CHỜ GỘP: ôm mặt ngồi, phẩy tay, nằm chỉ, vùng vẫy dưới nước, tay ma bám mạn =====
+// ===== NHÁP ĐỢT 2 — ĐÃ GỘP VÀO BỘ CHUNG 2026-12-12 — chỉ để đối chiếu, KHÔNG nạp: ôm mặt ngồi, phẩy tay, nằm chỉ, vùng vẫy dưới nước, tay ma bám mạn =====
 // Tệp nháp: KHÔNG nạp trong khung.html, không chương nào dùng. Nạp SAU nguoi-kenh.js + kenh.js (+ _nhap-dong-tac.js) — chỉ trang thử nạp.
 (function () {
   const e5 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (6 * x - 15) + 10); };

@@ -1,4 +1,4 @@
-// ===== NHÁP ĐỘNG TÁC MỚI — ĐÃ DUYỆT 2026-12-12, CHỜ GỘP (2026-12-12) =====
+// ===== NHÁP ĐỘNG TÁC MỚI — ĐÃ GỘP VÀO BỘ CHUNG 2026-12-12 — chỉ để đối chiếu, KHÔNG nạp (2026-12-12) =====
 // Tệp nháp: KHÔNG nạp trong khung.html, không chương nào dùng. Nạp SAU nguoi-kenh.js + kenh.js (chỉ trang thử nạp).
 // Không đổi dáng đã chốt nào: chỉ THÊM dáng tay mới vào NV2_TAY và hàm dn… mới.
 // Khi anh duyệt: chép các dáng tay vào NV2_TAY (nguoi-kenh.js), hàm dn… vào kenh.js, ghi DONG-TAC.md.
