@@ -1,21 +1,21 @@
 # ĐĂNG TỰ ĐỘNG QUA API (anh chốt 2026-12-12)
-Máy tự đăng trọn bộ lên 3 nền tảng, **tất cả ở chế độ riêng tư** — anh xem lại rồi tự bấm công khai. Claude **không bao giờ** bấm công khai.
+Máy tự đăng trọn bộ lên 3 nền tảng (YouTube bản đủ + Shorts · Facebook teaser · TikTok teaser), **tất cả ở chế độ riêng tư** — anh xem lại rồi tự bấm công khai. Claude **không bao giờ** bấm công khai.
 | Nền tảng | Máy đăng | Trạng thái sau khi đăng | Anh làm |
 |---|---|---|---|
 | YouTube | video.mp4 · tiêu đề · mô tả + hashtag · tag · **thumbnail ngang** · phụ đề video.srt · danh sách phát | **Riêng tư** | YouTube Studio → Chế độ hiển thị → Công khai / Lên lịch · thêm 3 tiêu đề vào « Thử nghiệm và so sánh » |
-| Facebook | video.mp4 lên Trang · tiêu đề · mô tả · **thumbnail ngang** · phụ đề | **Chưa đăng** | Meta Business Suite → Nội dung → Đăng / Lên lịch |
-| Facebook Reels | các phần TikTok dọc · caption | **Nháp** | Business Suite → Reels → Đăng |
-| TikTok | từng phần dọc · caption · **bìa dọc** (khung bìa) · nhãn AI | **Chỉ mình tôi** | TikTok → bài → Quyền riêng tư → Mọi người (sửa bìa thì sửa ở đây) |
+| YouTube Shorts | các phần dọc dang/shorts/ (dang-shorts.md) · tiêu đề = móc phần đó + « Phần N » · mô tả có link bản đủ + #Shorts | **Riêng tư** | YouTube Studio → Nội dung → Shorts → Chế độ hiển thị (tối đa 4 Short / lần chạy — hạn mức API ngày) |
+| Facebook | **teaser ngang** 1,5–2 phút · tiêu đề · mô tả + máy thêm link bản đủ YouTube · **thumbnail ngang** | **Chưa đăng** | Meta Business Suite → Nội dung → Đăng / Lên lịch · ghim bình luận có link |
+| TikTok | **teaser dọc** · caption (dang-tiktok.md « ## Teaser ») · bìa = khung trước cú hù đầu · nhãn AI | **Chỉ mình tôi** | TikTok → bài → Quyền riêng tư → Mọi người (sửa bìa thì sửa ở đây) |
 
 ## Lệnh
 ```
 python cong-cu/dang_api.py <dự án> --thu          # chạy thử: in đủ những gì sẽ đăng, không tải
-python cong-cu/dang_api.py <dự án>                # đăng cả 3 (riêng tư)
-python cong-cu/dang_api.py <dự án> --youtube      # chỉ 1 nền tảng (--facebook, --tiktok; --khong-reels)
+python cong-cu/dang_api.py <dự án>                # đăng cả 4 (riêng tư): YouTube → Shorts → Facebook teaser → TikTok teaser
+python cong-cu/dang_api.py <dự án> --youtube      # chỉ 1 nền tảng (--shorts, --facebook, --tiktok)
 ```
-- Chạy `goi_dang.py` trước (cắt phần TikTok + `cac-phan.json` giờ khung bìa).
+- Chạy `goi_dang.py` trước (teaser `dang/teaser/` + Shorts `dang/shorts/` + `cac-phan.json` giờ khung bìa). Facebook teaser cần video YouTube đã đăng (để có link).
 - **Cổng:** máy tự chạy `kiem_soat.py --dang` — chưa qua thì không đăng gì.
-- **Không đăng trùng:** đã đăng gì ghi ở `<dự án>/dang/DA-DANG.json`; đứt mạng / TikTok hết lượt trong ngày → chạy lại, máy chỉ đăng phần còn thiếu. `--lai` = đăng lại từ đầu.
+- **Không đăng trùng:** đã đăng gì ghi ở `<dự án>/dang/DA-DANG.json`; đứt mạng / Shorts hết hạn mức / TikTok hết lượt trong ngày → chạy lại, máy chỉ đăng phần còn thiếu. `--lai` = đăng lại từ đầu.
 - Thumbnail YouTube / Facebook lấy theo dòng `Thumbnail: thumb-N.jpg` trong `chon-loi.md` (không có thì thumb-1.jpg).
 - Khoá và mã quyền nằm ở `%USERPROFILE%\.dn-dang\` (ngoài git). **Claude không nhập khoá thay anh, không in khoá ra.**
 

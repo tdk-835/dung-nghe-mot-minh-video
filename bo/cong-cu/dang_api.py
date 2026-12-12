@@ -1,17 +1,18 @@
 # -*- coding: utf-8 -*-
 """ĐĂNG TỰ ĐỘNG 3 NỀN TẢNG qua API chính thức — MỌI THỨ Ở CHẾ ĐỘ RIÊNG TƯ, anh tự bấm công khai (luat/DANG-API.md).
   python cong-cu/dang_api.py cai youtube|facebook|tiktok      cấp quyền lần đầu (mở trình duyệt / dán link)
-  python cong-cu/dang_api.py <dự án> [--youtube] [--facebook] [--tiktok] [--khong-reels] [--thu] [--lai]
-    không ghi nền tảng = cả ba · --thu = chạy thử: in đủ thứ sẽ đăng, KHÔNG tải lên · --lai = đăng lại nền tảng đã đăng
-Đăng gì:
-  YouTube  video.mp4 · tiêu đề / mô tả + hashtag / tag (dang-youtube.md) · thumbnail NGANG (thumb chọn trong chon-loi.md, không có thì thumb-1.jpg)
+  python cong-cu/dang_api.py <dự án> [--youtube] [--shorts] [--facebook] [--tiktok] [--thu] [--lai]
+    không ghi nền tảng = cả bốn · --thu = chạy thử: in đủ thứ sẽ đăng, KHÔNG tải lên · --lai = đăng lại nền tảng đã đăng
+Đăng gì (gói từ goi_dang.py):
+  YouTube  video.mp4 BẢN ĐỦ · tiêu đề / mô tả + hashtag / tag (dang-youtube.md) · thumbnail NGANG (chon-loi.md, không có thì thumb-1.jpg)
            · phụ đề video.srt · RIÊNG TƯ · không dành cho trẻ em · thể loại Giải trí · thêm vào danh sách phát (nếu khai)
-  Facebook video.mp4 lên Trang · tiêu đề / mô tả (dang-facebook.md) · thumbnail NGANG · phụ đề · CHƯA ĐĂNG (anh bấm đăng trong Meta Business Suite)
-           · Reels: các phần TikTok dọc, dạng NHÁP (bỏ: --khong-reels)
-  TikTok   từng phần dang/tiktok/phan-NN.mp4 · caption từng phần (dang-tiktok.md) · bìa DỌC = khung bìa (cac-phan.json) · nhãn nội dung AI
-           · CHỈ MÌNH TÔI (SELF_ONLY)
+  Shorts   từng phần dọc dang/shorts/phan-NN.mp4 · tiêu đề = dòng móc của « ## Phần N » (dang-shorts.md) + « | Phần N »
+           · mô tả = móc + link bản đủ + hashtag + #Shorts · RIÊNG TƯ · tối đa 4 phần / lần chạy (hạn mức API YouTube / ngày → mai chạy tiếp)
+  Facebook TEASER ngang dang/teaser/teaser-ngang.mp4 lên Trang · tiêu đề / mô tả (dang-facebook.md) + máy thêm link bản đủ YouTube
+           · thumbnail NGANG · CHƯA ĐĂNG (anh bấm đăng trong Meta Business Suite)
+  TikTok   TEASER dọc dang/teaser/teaser-doc.mp4 · caption (dang-tiktok.md) · bìa = khung trước cú hù đầu · nhãn nội dung AI · CHỈ MÌNH TÔI
 Chặn: chạy kiem_soat.py --dang trước — chưa qua cổng thì KHÔNG đăng (kể cả khi chạy bằng dòng lệnh).
-Không đăng trùng: ghi id từng thứ đã đăng vào <dự án>/dang/DA-DANG.json; chạy lại chỉ đăng phần còn thiếu (TikTok giới hạn số bài / ngày → chạy lại hôm sau).
+Không đăng trùng: ghi id từng thứ đã đăng vào <dự án>/dang/DA-DANG.json; chạy lại chỉ đăng phần còn thiếu (Shorts hết hạn mức / TikTok hết lượt → chạy lại hôm sau).
 Khoá + mã quyền: %USERPROFILE%/.dn-dang/ (ngoài git, không in ra). Chỉ dùng thư viện chuẩn Python."""
 import base64, glob, hashlib, http.server, json, os, re, secrets, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, webbrowser
 sys.stdout.reconfigure(encoding='utf-8')
@@ -131,6 +132,37 @@ def yt_dang(P, C, D, thu):
         if m == 200: kq['ds_phat'] = dsp; D.luu(); print('  YouTube danh sách phát: xong')
         else: print(f'  YouTube danh sách phát LỖI {m}: {str(b)[:200]}')
 
+def yt_shorts(P, C, D, thu):
+    clip = sorted(glob.glob(os.path.join(P, 'dang', 'shorts', 'phan-[0-9][0-9].mp4'))); cap = cac_phan(P, 'dang-shorts.md')
+    dy = os.path.join(P, 'dang-youtube.md'); ten = re.search(r'^#\s+(.+)$', open(dy, encoding='utf-8').read(), re.M).group(1).strip() if os.path.exists(dy) else ''
+    ten = re.split(r'\s*[|｜]\s*', ten)[0][:60]
+    def chu(n):   # (tiêu đề, mô tả) của Short phần n
+        c = cap.get(n, ''); dong = [x.strip() for x in c.splitlines() if x.strip()]
+        moc = next((x for x in dong if not x.startswith('#')), ten); ht = ' '.join(x for x in dong if x.startswith('#'))
+        tieu = f'{moc} | Phần {n}'
+        if len(tieu) > 100: tieu = moc[:100 - len(f'… | Phần {n}')].rstrip() + f'… | Phần {n}'
+        vid = (D.get('youtube') or {}).get('id')
+        mo = moc + (f'\n\nXem trọn truyện « {ten} »: https://youtu.be/{vid}' if vid else '') + '\n\n' + (ht + ' ' if ht else '') + '#Shorts'
+        return tieu, mo
+    print(f'YouTube Shorts · RIÊNG TƯ · {len(clip)} phần dọc · tối đa 4 phần / lần chạy')
+    for c in clip:
+        n = int(os.path.basename(c)[5:7]); t, _ = chu(n); print(f'  Short {n}: « {t} » · {os.path.getsize(c) / 2**20:.0f} MB')
+    if thu: return
+    kq = D.setdefault('shorts', {}); da = 0
+    for c in clip:
+        n = int(os.path.basename(c)[5:7])
+        if str(n) in kq: continue
+        if da >= 4: print('  Shorts: đủ 4 phần cho hôm nay (hạn mức API YouTube) — mai chạy lại lệnh này để đăng tiếp'); break
+        tieu, mo = chu(n); sz = os.path.getsize(c)
+        meta = {'snippet': {'title': tieu, 'description': mo[:5000], 'categoryId': '24', 'defaultLanguage': 'vi', 'defaultAudioLanguage': 'vi'},
+                'status': {'privacyStatus': 'private', 'selfDeclaredMadeForKids': False}}
+        m, b, h = goi('POST', 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {**yt_ma(C), 'X-Upload-Content-Length': str(sz), 'X-Upload-Content-Type': 'video/mp4'}, json_=meta)
+        if m == 403 and 'quota' in json.dumps(b): print('  Shorts: hết hạn mức API YouTube hôm nay — mai chạy lại'); break
+        if m != 200: loi_ra(f'YouTube Shorts phần {n} mở phiên', m, b)
+        m, b, _ = goi('PUT', h.get('Location') or h.get('location'), {**yt_ma(C), 'Content-Type': 'video/mp4'}, du=open(c, 'rb').read())
+        if m not in (200, 201): loi_ra(f'YouTube Shorts phần {n} tải lên', m, b)
+        kq[str(n)] = b['id']; D.luu(); da += 1; print(f'  Short {n}: https://studio.youtube.com/video/{b["id"]}/edit (riêng tư)')
+
 # ------------------------------------------------------------------ Facebook
 def fb_ma_trang(C):
     """page_token trong cau-hinh.json có thể là mã Trang hoặc mã người dùng dài hạn — mã người dùng thì đổi sang mã Trang (không in ra)."""
@@ -146,14 +178,15 @@ def fb_cai(C):
     d = (d.get('data') or {}) if isinstance(d, dict) else {}
     het = 'không hết hạn' if not d.get('expires_at') else time.strftime('hết hạn %d/%m/%Y', time.localtime(d['expires_at']))
     print(f'Facebook: dùng được cho Trang « {b.get("name")} » · mã khi đăng: {d.get("type", "?")} ({het}) · quyền: {", ".join(d.get("scopes", []))}')
-def fb_dang(P, C, D, thu, reels):
+def fb_dang(P, C, D, thu):
     f = C['facebook']; df = open(os.path.join(P, 'dang-facebook.md'), encoding='utf-8').read()
-    tieu = re.search(r'^#\s+(.+)$', df, re.M).group(1).strip(); mo = muc(df, 'Mô tả'); th = chon_thumb(P); srt = os.path.join(P, 'video.srt'); vid = os.path.join(P, 'video.mp4')
-    print(f'Facebook · CHƯA ĐĂNG · « {tieu} » · mô tả {len(mo)} ký tự · thumbnail {os.path.basename(th) if th else "KHÔNG CÓ"} · phụ đề {"có" if os.path.exists(srt) else "không"}')
-    clip = sorted(glob.glob(os.path.join(P, 'dang', 'tiktok', 'phan-[0-9][0-9].mp4'))) if reels else []
-    if clip: print(f'Facebook Reels · NHÁP · {len(clip)} phần dọc')
+    tieu = re.search(r'^#\s+(.+)$', df, re.M).group(1).strip(); mo = muc(df, 'Mô tả'); th = chon_thumb(P); vid = os.path.join(P, 'dang', 'teaser', 'teaser-ngang.mp4')
+    yid = (D.get('youtube') or {}).get('id')
+    if yid: mo = mo.rstrip() + f'\n\n▶ Xem trọn truyện trên YouTube: https://youtu.be/{yid}'
+    print(f'Facebook · CHƯA ĐĂNG · TEASER « {tieu} » · {os.path.getsize(vid) / 2**20:.0f} MB · mô tả {len(mo)} ký tự · link YouTube {"có" if yid else "CHƯA (đăng YouTube trước)"} · thumbnail {os.path.basename(th) if th else "KHÔNG CÓ"}')
     if thu: return
     if not (f.get('page_id') and f.get('page_token')): sys.exit('Facebook chưa có mã Trang — xem luat/DANG-API.md mục 2')
+    if not yid: sys.exit('Facebook: chưa có video YouTube trong DA-DANG.json — đăng YouTube trước để teaser có link')
     tk = fb_ma_trang(C); kq = D.setdefault('facebook', {}); G = f'https://graph-video.facebook.com/{FB_V}/{f["page_id"]}/videos'
     if not kq.get('id'):
         sz = os.path.getsize(vid); m, b, _ = goi('POST', G, form={'upload_phase': 'start', 'file_size': sz, 'access_token': tk})
@@ -169,33 +202,16 @@ def fb_dang(P, C, D, thu, reels):
         if m != 200 or not b.get('success', True): loi_ra('Facebook kết thúc tải', m, b)
         m, b, _ = goi('GET', f'https://graph.facebook.com/{FB_V}/{f["page_id"]}/videos?fields=id,title&limit=5&access_token={urllib.parse.quote(tk)}')
         vid_id = next((x['id'] for x in (b.get('data') or []) if x.get('title') == tieu), None) if m == 200 else None
-        kq['id'] = vid_id or ss; kq['phien'] = ss; D.luu(); print(f'  Facebook video (chưa đăng): {kq["id"]}')
+        kq['id'] = vid_id or ss; kq['phien'] = ss; D.luu(); print(f'  Facebook teaser (chưa đăng): {kq["id"]}')
     if th and not kq.get('thumb') and kq.get('id') != kq.get('phien'):
         du, kieu = nhieu_phan({'is_preferred': 'true', 'access_token': tk}, {'source': ('thumb.jpg', open(th, 'rb').read(), 'image/jpeg')})
         m, b, _ = goi('POST', f'https://graph.facebook.com/{FB_V}/{kq["id"]}/thumbnails', {'Content-Type': kieu}, du=du)
         if m == 200: kq['thumb'] = os.path.basename(th); D.luu(); print('  Facebook thumbnail: xong')
         else: print(f'  Facebook thumbnail LỖI {m}: {str(b)[:200]} — đặt tay trong Business Suite')
-    if os.path.exists(srt) and not kq.get('phu_de') and kq.get('id') != kq.get('phien'):
-        du, kieu = nhieu_phan({'default_locale': 'vi_VN', 'access_token': tk}, {'captions_file': ('video.vi_VN.srt', open(srt, 'rb').read(), 'application/octet-stream')})
-        m, b, _ = goi('POST', f'https://graph.facebook.com/{FB_V}/{kq["id"]}/captions', {'Content-Type': kieu}, du=du)
-        if m == 200: kq['phu_de'] = True; D.luu(); print('  Facebook phụ đề: xong')
-        else: print(f'  Facebook phụ đề LỖI {m}: {str(b)[:200]}')
-    cap = tiktok_caption(P); rq = kq.setdefault('reels', {})
-    for c in clip:
-        n = int(os.path.basename(c)[5:7])
-        if str(n) in rq: continue
-        m, b, _ = goi('POST', f'https://graph.facebook.com/{FB_V}/{f["page_id"]}/video_reels', form={'upload_phase': 'start', 'access_token': tk})
-        if m != 200: print(f'  Reels phần {n} LỖI mở phiên {m}: {str(b)[:200]}'); break
-        rid = b['video_id']; du = open(c, 'rb').read()
-        m, b, _ = goi('POST', f'https://rupload.facebook.com/video-upload/{FB_V}/{rid}', {'Authorization': 'OAuth ' + tk, 'offset': '0', 'file_size': str(len(du))}, du=du)
-        if m != 200: print(f'  Reels phần {n} LỖI tải {m}: {str(b)[:200]}'); break
-        m, b, _ = goi('POST', f'https://graph.facebook.com/{FB_V}/{f["page_id"]}/video_reels', form={'upload_phase': 'finish', 'video_id': rid, 'video_state': 'DRAFT', 'description': cap.get(n, ''), 'access_token': tk})
-        if m != 200: print(f'  Reels phần {n} LỖI kết thúc {m}: {str(b)[:200]}'); break
-        rq[str(n)] = rid; D.luu(); print(f'  Facebook Reels phần {n}: nháp')
 
 # ------------------------------------------------------------------ TikTok
-def tiktok_caption(P):
-    f = os.path.join(P, 'dang-tiktok.md')
+def cac_phan(P, ten):   # {N: chữ của mục « ## Phần N »}
+    f = os.path.join(P, ten)
     if not os.path.exists(f): return {}
     t = re.split(r'^## Phần\s+(\d+)\s*$', open(f, encoding='utf-8').read(), flags=re.M)[1:]
     return {int(t[i]): t[i + 1].strip() for i in range(0, len(t), 2)}
@@ -219,35 +235,30 @@ def tt_ma(C):
         t.update(b); t['het'] = time.time() + b.get('expires_in', 86400) - 120; tok('tiktok', t)
     return {'Authorization': 'Bearer ' + t['access_token']}
 def tt_dang(P, C, D, thu):
-    tt = os.path.join(P, 'dang', 'tiktok'); clip = sorted(glob.glob(os.path.join(tt, 'phan-[0-9][0-9].mp4'))); cap = tiktok_caption(P)
-    bia = json.load(open(os.path.join(tt, 'cac-phan.json'), encoding='utf-8')) if os.path.exists(os.path.join(tt, 'cac-phan.json')) else []
-    print(f'TikTok · CHỈ MÌNH TÔI · {len(clip)} phần · bìa dọc từ khung bìa · nhãn nội dung AI')
-    for c in clip:
-        n = int(os.path.basename(c)[5:7]); ms = next((x['bia_ms'] for x in bia if x['phan'] == n), 0)
-        print(f'  phần {n}: {os.path.getsize(c) / 2**20:.0f} MB · bìa ở {ms / 1000:.1f}s · caption « {cap.get(n, "").splitlines()[0][:60] if cap.get(n) else "THIẾU"} »')
+    c = os.path.join(P, 'dang', 'teaser', 'teaser-doc.mp4'); tj = os.path.join(P, 'dang', 'teaser', 'teaser.json')
+    ms = json.load(open(tj, encoding='utf-8')).get('bia_ms', 0) if os.path.exists(tj) else 0
+    cap = open(os.path.join(P, 'dang-tiktok.md'), encoding='utf-8').read(); m = re.search(r'^## Teaser\s*$(.*?)(?=^## |\Z)', cap, re.M | re.S)
+    cap = (m.group(1) if m else re.sub(r'^#\s.*$', '', cap, flags=re.M)).strip()
+    print(f'TikTok · CHỈ MÌNH TÔI · TEASER dọc {os.path.getsize(c) / 2**20:.0f} MB · bìa ở {ms / 1000:.1f}s · caption « {cap.splitlines()[0][:60] if cap else "THIẾU"} » · nhãn nội dung AI')
     if thu: return
     H = tt_ma(C); kq = D.setdefault('tiktok', {})
+    if kq.get('teaser'): return
     m, b, _ = goi('POST', 'https://open.tiktokapis.com/v2/post/publish/creator_info/query/', H, json_={})
     if m != 200: loi_ra('TikTok hỏi thông tin tài khoản', m, b)
     quyen = (b.get('data') or {}).get('privacy_level_options') or []
     if 'SELF_ONLY' not in quyen: sys.exit(f'TikTok không cho đăng « Chỉ mình tôi » (cho: {quyen}) — dừng, không đăng công khai')
-    for c in clip:
-        n = int(os.path.basename(c)[5:7])
-        if str(n) in kq: continue
-        sz = os.path.getsize(c); khuc = sz if sz <= 64 * 2**20 else 32 * 2**20; so = max(1, sz // khuc)
-        ms = next((x['bia_ms'] for x in bia if x['phan'] == n), 0)
-        m, b, _ = goi('POST', 'https://open.tiktokapis.com/v2/post/publish/video/init/', tt_ma(C), json_={
-            'post_info': {'title': cap.get(n, '')[:2200], 'privacy_level': 'SELF_ONLY', 'disable_comment': False, 'disable_duet': False, 'disable_stitch': False, 'video_cover_timestamp_ms': int(ms), 'is_aigc': True},
-            'source_info': {'source': 'FILE_UPLOAD', 'video_size': sz, 'chunk_size': khuc, 'total_chunk_count': so}})
-        if m != 200 or (b.get('error') or {}).get('code', 'ok') != 'ok':
-            print(f'  TikTok phần {n} DỪNG {m}: {json.dumps(b.get("error") if isinstance(b, dict) else b, ensure_ascii=False)[:300]} — hết lượt trong ngày thì chạy lại mai'); break
-        pid, up = b['data']['publish_id'], b['data']['upload_url']
-        with open(c, 'rb') as fv:
-            for k in range(so):
-                a = k * khuc; e = sz - 1 if k == so - 1 else a + khuc - 1; fv.seek(a); du = fv.read(e - a + 1)
-                m, b, _ = goi('PUT', up, {'Content-Type': 'video/mp4', 'Content-Length': str(len(du)), 'Content-Range': f'bytes {a}-{e}/{sz}'}, du=du)
-                if m not in (200, 201, 206): loi_ra(f'TikTok tải phần {n}', m, b)
-        kq[str(n)] = pid; D.luu(); print(f'  TikTok phần {n}: đã gửi (chỉ mình tôi) · {pid}')
+    sz = os.path.getsize(c); khuc = sz if sz <= 64 * 2**20 else 32 * 2**20; so = max(1, sz // khuc)
+    m, b, _ = goi('POST', 'https://open.tiktokapis.com/v2/post/publish/video/init/', tt_ma(C), json_={
+        'post_info': {'title': cap[:2200], 'privacy_level': 'SELF_ONLY', 'disable_comment': False, 'disable_duet': False, 'disable_stitch': False, 'video_cover_timestamp_ms': int(ms), 'is_aigc': True},
+        'source_info': {'source': 'FILE_UPLOAD', 'video_size': sz, 'chunk_size': khuc, 'total_chunk_count': so}})
+    if m != 200 or (b.get('error') or {}).get('code', 'ok') != 'ok': loi_ra('TikTok mở phiên teaser (hết lượt trong ngày thì chạy lại mai)', m, b)
+    pid, up = b['data']['publish_id'], b['data']['upload_url']
+    with open(c, 'rb') as fv:
+        for k in range(so):
+            a = k * khuc; e = sz - 1 if k == so - 1 else a + khuc - 1; fv.seek(a); du = fv.read(e - a + 1)
+            m, b, _ = goi('PUT', up, {'Content-Type': 'video/mp4', 'Content-Length': str(len(du)), 'Content-Range': f'bytes {a}-{e}/{sz}'}, du=du)
+            if m not in (200, 201, 206): loi_ra('TikTok tải teaser', m, b)
+    kq['teaser'] = pid; D.luu(); print(f'  TikTok teaser: đã gửi (chỉ mình tôi) · {pid}')
 
 # ------------------------------------------------------------------ chạy
 def chon_thumb(P):
@@ -266,7 +277,7 @@ if __name__ == '__main__':
     if a[0] == 'cai':
         {'youtube': yt_cai, 'facebook': fb_cai, 'tiktok': tt_cai}[a[1]](C); sys.exit(0)
     P = a[0].rstrip('/\\'); thu = '--thu' in sys.argv
-    nen = [x for x in ('youtube', 'facebook', 'tiktok') if f'--{x}' in sys.argv] or ['youtube', 'facebook', 'tiktok']
+    nen = [x for x in ('youtube', 'shorts', 'facebook', 'tiktok') if f'--{x}' in sys.argv] or ['youtube', 'shorts', 'facebook', 'tiktok']
     r = subprocess.run([sys.executable, os.path.join(CC, 'kiem_soat.py'), P, '--dang'], capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, PYTHONIOENCODING='utf-8'))
     if r.returncode != 0:
         print('CỔNG ĐĂNG CHƯA QUA — không đăng:\n' + r.stdout.strip()[-1500:])
@@ -274,13 +285,16 @@ if __name__ == '__main__':
         print('(--thu: vẫn in thử những gì sẽ đăng)\n')
     D = Ghi(os.path.join(P, 'dang', 'DA-DANG.json'))
     if '--lai' in sys.argv and not thu: [D.pop(x, None) for x in nen]
-    thieu = [t for x, t in (('youtube', 'dang-youtube.md'), ('facebook', 'dang-facebook.md'), ('tiktok', 'dang-tiktok.md')) if x in nen and not os.path.exists(os.path.join(P, t))]
+    thieu = [t for x, t in (('youtube', 'dang-youtube.md'), ('facebook', 'dang-facebook.md'), ('tiktok', 'dang-tiktok.md'), ('shorts', 'dang-shorts.md')) if x in nen and not os.path.exists(os.path.join(P, t))]
     thieu += ['video.mp4'] if not os.path.exists(os.path.join(P, 'video.mp4')) else []
+    ts = [x for x in ('dang/teaser/teaser-ngang.mp4', 'dang/teaser/teaser-doc.mp4') if not os.path.exists(os.path.join(P, x))] if {'facebook', 'tiktok'} & set(nen) else []
+    thieu += [x + ' (chạy goi_dang.py)' for x in ts]
     if thieu:
         print('THIẾU: ' + ' · '.join(thieu) + ' (luat/DANG.md)')
         if not thu: sys.exit(1)
-        nen = [x for x in nen if f'dang-{x}.md' not in thieu]
+        nen = [x for x in nen if f'dang-{x}.md' not in thieu and not (ts and x in ('facebook', 'tiktok'))]
     if 'youtube' in nen: yt_dang(P, C, D, thu)
-    if 'facebook' in nen: fb_dang(P, C, D, thu, '--khong-reels' not in sys.argv)
+    if 'shorts' in nen: yt_shorts(P, C, D, thu)
+    if 'facebook' in nen: fb_dang(P, C, D, thu)
     if 'tiktok' in nen: tt_dang(P, C, D, thu)
-    if not thu: print('\nXONG — mọi thứ đang RIÊNG TƯ / CHƯA ĐĂNG / CHỈ MÌNH TÔI. Anh xem lại rồi tự bấm công khai. Danh sách: dang/DA-DANG.json')
+    if not thu: print('\nXONG — mọi thứ đang RIÊNG TƯ (YouTube + Shorts) / CHƯA ĐĂNG / CHỈ MÌNH TÔI. Anh xem lại rồi tự bấm công khai. Danh sách: dang/DA-DANG.json')

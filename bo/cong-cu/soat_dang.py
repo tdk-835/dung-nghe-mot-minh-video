@@ -9,9 +9,12 @@ Kiểm dang-youtube.md + thumbnail + phụ đề, đối chiếu với video.mp4
   · thumb-*.jpg: 1280×720, ≤ 2 MB; làm soat-thumb-nho.jpg (cỡ YouTube trên điện thoại 246×138 và cỡ gợi ý 168×94) để soi chữ có đọc được không;
     độ tương phản chữ–nền đo thô (độ lệch sáng ở cỡ nhỏ) thấp → CẦN XEM
   · chon-loi.md có « Câu móc: » ≤ 90 ký tự (luat/DANG.md mục 1)
-  · Facebook dang-facebook.md: tiêu đề · dòng đầu ≤ 125 ký tự · 3–5 hashtag · không link
-  · TikTok dang-tiktok.md: số mục « ## Phần N » = số phần goi_dang.py cắt · dòng móc ≤ 150 · 3–6 hashtag · không link ·
-    phan-NN.mp4 1080×1920, ≤ 4 phút, có bia-NN.jpg, mới hơn video.mp4
+  · Facebook dang-facebook.md (đăng TEASER): tiêu đề · dòng đầu ≤ 125 ký tự · 3–5 hashtag · không tự dán link (dang_api thêm link bản đủ)
+  · TikTok dang-tiktok.md (đăng TEASER): caption « ## Teaser » · dòng móc ≤ 150 · 3–6 hashtag · không link
+  · teaser: dang/teaser/teaser-ngang.mp4 1920×1080 + teaser-doc.mp4 1080×1920, dài 90–125 s, mới hơn video.mp4;
+    các đoạn không lấy gì từ chương twist trở đi (soat.json "twist")
+  · Shorts dang-shorts.md: số mục « ## Phần N » = số phần goi_dang.py cắt · dòng móc ≤ 90 (thành tiêu đề) · 1–5 hashtag ·
+    phan-NN.mp4 1080×1920, ≤ 180 s (quá 3 phút YouTube không coi là Shorts), có bia-NN.jpg, mới hơn video.mp4
   · phụ đề: tạo video.srt từ moc.json các chương (đúng lời, đúng giờ) nếu chưa có hoặc cũ hơn giọng
 Ra: <dự án>/soat-dang.txt (dòng 2 « QUA » / « LỖI n · CẦN XEM m »). Thoát mã 1 khi có LỖI."""
 import glob, json, os, re, subprocess, sys
@@ -112,31 +115,62 @@ def nen_tang(P, dv, loi, xem, so):
             if len(d1) > 125: xem.append(f'Facebook: dòng đầu mô tả {len(d1)} ký tự > 125 — bị cắt trước « Xem thêm »')
             h = HASH(mo)
             if not 3 <= len(h) <= 5: loi.append(f'Facebook: {len(h)} hashtag (cần 3–5)')
-            if re.search(r'youtu\.?be|https?://', mo, re.I): loi.append('Facebook: mô tả có link — đăng video gốc, không dán link (Facebook hạ tiếp cận)')
-        so.append('Facebook: có dang-facebook.md')
-    # TikTok
-    tf = os.path.join(P, 'dang-tiktok.md'); tt = os.path.join(P, 'dang', 'tiktok')
-    clip = sorted(glob.glob(os.path.join(tt, 'phan-[0-9][0-9].mp4')))
-    if not os.path.exists(tf): loi.append('chưa có dang-tiktok.md (luat/DANG.md mục 4)'); return
-    t = open(tf, encoding='utf-8').read(); muc = re.split(r'^## Phần\s+(\d+)\s*$', t, flags=re.M)[1:]
-    phan = {int(muc[i]): muc[i + 1].strip() for i in range(0, len(muc), 2)}
-    if not clip: loi.append('chưa có dang/tiktok/phan-NN.mp4 — chạy goi_dang.py')
-    elif len(phan) != len(clip) or sorted(phan) != list(range(1, len(clip) + 1)): loi.append(f'dang-tiktok.md có {len(phan)} mục « ## Phần N », máy cắt {len(clip)} phần — phải bằng nhau, đánh số 1…{len(clip)}')
-    for n, c in sorted(phan.items()):
-        dong = [x for x in c.splitlines() if x.strip()]
-        if not dong: loi.append(f'TikTok phần {n}: chưa có caption'); continue
-        if len(dong[0]) > 150: xem.append(f'TikTok phần {n}: dòng móc {len(dong[0])} ký tự > 150 — bị cắt trên màn hình')
-        h = HASH(c)
-        if not 3 <= len(h) <= 6: loi.append(f'TikTok phần {n}: {len(h)} hashtag (cần 3–6)')
-        if re.search(r'youtu\.?be|https?://', c, re.I): loi.append(f'TikTok phần {n}: caption có link (chỉ để link trong tiểu sử)')
+            if re.search(r'youtu\.?be|https?://', mo, re.I): loi.append('Facebook: mô tả có link — để trống, dang_api tự thêm link bản đủ YouTube khi đăng')
+        so.append('Facebook: có dang-facebook.md (teaser)')
     vid = os.path.join(P, 'video.mp4'); mv = os.path.getmtime(vid) if os.path.exists(vid) else 0
+    co = lambda f: subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout.strip()
+    # TikTok — caption teaser
+    tf = os.path.join(P, 'dang-tiktok.md')
+    if not os.path.exists(tf): loi.append('chưa có dang-tiktok.md (luat/DANG.md mục 4)')
+    else:
+        t = open(tf, encoding='utf-8').read(); m = re.search(r'^## Teaser\s*$(.*?)(?=^## |\Z)', t, re.M | re.S); c = m.group(1).strip() if m else ''
+        dong = [x for x in c.splitlines() if x.strip()]
+        if not dong: loi.append('dang-tiktok.md: thiếu mục « ## Teaser » có caption')
+        else:
+            if len(dong[0]) > 150: xem.append(f'TikTok: dòng móc {len(dong[0])} ký tự > 150 — bị cắt trên màn hình')
+            h = HASH(c)
+            if not 3 <= len(h) <= 6: loi.append(f'TikTok: {len(h)} hashtag (cần 3–6)')
+            if re.search(r'youtu\.?be|https?://', c, re.I): loi.append('TikTok: caption có link (TikTok không bấm được link — chỉ ghi « xem trọn trên YouTube »)')
+        so.append('TikTok: có caption teaser' if dong else 'TikTok: thiếu caption')
+    # teaser
+    ts = os.path.join(P, 'dang', 'teaser'); ng, dc = os.path.join(ts, 'teaser-ngang.mp4'), os.path.join(ts, 'teaser-doc.mp4')
+    if not (os.path.exists(ng) and os.path.exists(dc)): loi.append('chưa có dang/teaser/teaser-ngang.mp4 + teaser-doc.mp4 — chạy goi_dang.py')
+    else:
+        if co(ng) != '1920,1080': loi.append(f'teaser-ngang.mp4: cỡ {co(ng)} (phải 1920×1080)')
+        if co(dc) != '1080,1920': loi.append(f'teaser-doc.mp4: cỡ {co(dc)} (phải 1080×1920)')
+        d = dai_tep(ng)
+        if not 90 <= d <= 125: loi.append(f'teaser dài {d:.0f}s — phải 1,5–2 phút (90–125 s): sửa teaser.json rồi chạy lại goi_dang.py --chi-teaser')
+        if min(os.path.getmtime(ng), os.path.getmtime(dc)) < mv: loi.append('teaser cũ hơn video.mp4 — chạy lại goi_dang.py --chi-teaser')
+        tj, sj = os.path.join(P, 'teaser.json'), os.path.join(P, 'soat.json')
+        tw = json.load(open(sj, encoding='utf-8')).get('twist', []) if os.path.exists(sj) else []
+        if os.path.exists(tj) and tw:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from goi_dang import chuong_dau
+            dcu = chuong_dau(P, dai_tep(vid)); cat = min([dcu[c] for c in tw if c in dcu] or [1e9])
+            lo = [x for x in json.load(open(tj, encoding='utf-8')).get('doan', []) if x[1] > cat + 0.5]
+            if lo: loi.append(f'teaser lộ twist: đoạn {lo[0][0]:.0f}–{lo[0][1]:.0f}s nằm sau giây {cat:.0f} (đầu chương twist)')
+        so.append(f'Teaser: {d:.0f}s · ngang + dọc')
+    # Shorts
+    sf = os.path.join(P, 'dang-shorts.md'); sh = os.path.join(P, 'dang', 'shorts')
+    clip = sorted(glob.glob(os.path.join(sh, 'phan-[0-9][0-9].mp4')))
+    if not os.path.exists(sf): loi.append('chưa có dang-shorts.md (luat/DANG.md mục 4b)'); return
+    t = open(sf, encoding='utf-8').read(); muc = re.split(r'^## Phần\s+(\d+)\s*$', t, flags=re.M)[1:]
+    phan = {int(muc[i]): muc[i + 1].strip() for i in range(0, len(muc), 2)}
+    if not clip: loi.append('chưa có dang/shorts/phan-NN.mp4 — chạy goi_dang.py')
+    elif len(phan) != len(clip) or sorted(phan) != list(range(1, len(clip) + 1)): loi.append(f'dang-shorts.md có {len(phan)} mục « ## Phần N », máy cắt {len(clip)} phần — phải bằng nhau, đánh số 1…{len(clip)}')
+    for n, c in sorted(phan.items()):
+        dong = [x for x in c.splitlines() if x.strip() and not x.strip().startswith('#')]
+        if not dong: loi.append(f'Shorts phần {n}: chưa có dòng móc'); continue
+        if len(dong[0]) > 90: xem.append(f'Shorts phần {n}: dòng móc {len(dong[0])} ký tự > 90 — tiêu đề Shorts bị cắt')
+        h = HASH(c)
+        if not 1 <= len(h) <= 5: loi.append(f'Shorts phần {n}: {len(h)} hashtag (cần 1–5, máy tự thêm #Shorts)')
+        if re.search(r'youtu\.?be|https?://', c, re.I): loi.append(f'Shorts phần {n}: có link — máy tự thêm link bản đủ')
     for f in clip:
-        n = os.path.basename(f)[5:7]; r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout.strip()
-        if r != '1080,1920': loi.append(f'TikTok {os.path.basename(f)}: cỡ {r} (phải 1080×1920)')
-        if dai_tep(f) > 240: loi.append(f'TikTok {os.path.basename(f)}: {dai_tep(f):.0f}s > 4 phút')
-        if not os.path.exists(os.path.join(tt, f'bia-{n}.jpg')): loi.append(f'TikTok: thiếu bìa bia-{n}.jpg')
-        if os.path.getmtime(f) < mv: loi.append(f'TikTok {os.path.basename(f)} cũ hơn video.mp4 — chạy lại goi_dang.py'); break
-    so.append(f'TikTok: {len(clip)} phần · {len(phan)} caption')
+        n = os.path.basename(f)[5:7]
+        if co(f) != '1080,1920': loi.append(f'Shorts {os.path.basename(f)}: cỡ {co(f)} (phải 1080×1920)')
+        if dai_tep(f) > 180: loi.append(f'Shorts {os.path.basename(f)}: {dai_tep(f):.0f}s > 3 phút — YouTube không coi là Shorts')
+        if not os.path.exists(os.path.join(sh, f'bia-{n}.jpg')): loi.append(f'Shorts: thiếu bìa bia-{n}.jpg')
+        if os.path.getmtime(f) < mv: loi.append(f'Shorts {os.path.basename(f)} cũ hơn video.mp4 — chạy lại goi_dang.py'); break
+    so.append(f'Shorts: {len(clip)} phần · {len(phan)} mục chữ')
 
 if __name__ == '__main__':
     if len(sys.argv) < 2: sys.exit(__doc__)
