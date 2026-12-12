@@ -109,7 +109,7 @@ Máy chỉ biết **đúng**; **hay** là anh. Trước khi đăng:
 |---|---|---|---|
 | 7.1 | Nhịp cả truyện | [MÁY] `python cong-cu/soat_hay.py <dự án>` → `soat-hay.txt`: 30 giây đầu (lời vào lúc mấy giây · số lần cắt · cú hù đầu) · cảnh > 12 s · cảnh > 6 s gần như đứng hình · lặng > 2,5 s không lời không tiếng · đoạn > 180 s không cú hù · tốc độ kể ngoài 120–185 từ/phút. Máy KHÔNG phán — chỉ chỉ chỗ đáng nghi; ngưỡng tạm, chỉnh theo `thong_ke_soat.py` | BÁO |
 | 7.2 | Xem liền một mạch | [ANH] xem bản điện thoại có tiếng, không tua, không dừng; trả lời 9 câu trong `soat-hay-anh.md` (máy tạo sẵn): 30 giây đầu có giữ không · chỗ lê thê · cú hù ăn / hụt · twist · giọng đều đều · nhạc lạc · chỗ khó hiểu · có muốn xem video khác của kênh. Dòng cuối `Kết luận: ĐĂNG` hoặc `Kết luận: SỬA …`. Claude không xem video chạy được — bước này luôn là anh | CHẶN ĐĂNG |
-| 7.3 | Khâu đăng | [MÁY] `python cong-cu/soat_dang.py <dự án>` → `soat-dang.txt` + `soat-thumb-nho.jpg` + `video.srt`: tiêu đề ≤ 100 ký tự (> 60 báo vì điện thoại cắt) · mốc chương 0:00, ≥ 3, cách ≥ 10 s, **khớp đầu chương thật ±2 s** · mô tả ≤ 5000, tag ≤ 500 · thumbnail 1280×720 ≤ 2 MB, độ tương phản ở cỡ nhỏ · tạo phụ đề `video.srt` từ lời (đúng chữ, đúng giờ — tải lên YouTube cùng video) | CHẶN ĐĂNG |
+| 7.3 | Khâu đăng | [MÁY] `python cong-cu/soat_dang.py <dự án>` → `soat-dang.txt` + `soat-thumb-nho.jpg` + `video.srt`: tiêu đề ≤ 100 ký tự (> 60 báo vì điện thoại cắt) · mốc chương 0:00, ≥ 3, cách ≥ 10 s, **khớp đầu chương thật ±2 s** · mô tả ≤ 5000, tag ≤ 500 · thumbnail 1280×720 ≤ 2 MB, độ tương phản ở cỡ nhỏ · tạo phụ đề `video.srt` từ lời (đúng chữ, đúng giờ — tải lên YouTube cùng video) · `chon-loi.md` có câu móc ≤ 90 · **Facebook** `dang-facebook.md` (dòng đầu ≤ 125, 3–5 hashtag, không link) · **TikTok** `dang-tiktok.md` (số mục `## Phần N` = số phần `goi_dang.py` cắt, móc ≤ 150, 3–6 hashtag, không link; `phan-NN.mp4` 1080×1920 ≤ 4 phút, có bìa, mới hơn `video.mp4`). Quy trình đăng đủ: `luat/DANG.md` | CHẶN ĐĂNG |
 **Cổng đăng**: hook chặn mọi công cụ đăng / tải lên / gửi ra ngoài khi chưa có `soat-hay.txt` + `soat-dang.txt` QUA mới hơn `video.mp4` và `soat-hay-anh.md` anh trả lời đủ, `Kết luận: ĐĂNG`, mới hơn `video.mp4`. Chỉ đăng bản ghép, không đăng chương lẻ.
 
 ## 7 · Lệnh tay để soi lại một chỗ máy báo (chạy trong thư mục chương; bản ghép thì thay tên tệp)
@@ -153,11 +153,12 @@ Máy chỉ biết **đúng**; **hay** là anh. Trước khi đăng:
 | `python cong-cu/doi_chieu.py <dự án> [0N]` | 4.2 | `soat-video/doi-chieu.txt` (KHỚP / CHƯA KHỚP) |
 | `node cong-cu/soat_lien.js <dự án>` | 4.5, 4.6 | `soat-lien.txt` (+ bảng từng vai theo cảnh) |
 | `python cong-cu/soat_ky_thuat.py <dự án> [0N] [--ghep]` | 4.4, 4.7, 5 | `soat-ky-thuat.txt` |
-| `python cong-cu/thu_soat.py` | bộ lỗi mẫu | dựng dự án thử cài sẵn 38 lỗi đã biết (cả rủi ro, mức tập, animatic bắt buộc, 8 ô mẫu, cổng đăng, soát hay, soát đăng, giữ chân), đòi máy bắt đủ → `cong-cu/.thu-soat-qua.txt`. **Sửa máy soát nào thì chạy lại** (cổng đòi). Lỗi mới anh bắt mà máy đo được → thêm một lỗi cài vào bộ này |
+| `python cong-cu/thu_soat.py` | bộ lỗi mẫu | dựng dự án thử cài sẵn 43 lỗi đã biết (cả rủi ro, mức tập, animatic bắt buộc, 8 ô mẫu, cổng đăng, soát hay, soát đăng 3 nền tảng, gói đăng, giữ chân), đòi máy bắt đủ → `cong-cu/.thu-soat-qua.txt`. **Sửa máy soát nào thì chạy lại** (cổng đòi). Lỗi mới anh bắt mà máy đo được → thêm một lỗi cài vào bộ này |
 | `node cong-cu/animatic.js <chương>` | 0 | `animatic-0N.mp4` + `animatic-0N.txt` (bản thô gửi anh duyệt nhịp) |
 | `python cong-cu/soat_hay.py <dự án>` | 7.1 | `soat-hay.txt` + bảng hỏi `soat-hay-anh.md` |
 | `python cong-cu/soat_dang.py <dự án>` | 7.3 | `soat-dang.txt`, `soat-thumb-nho.jpg`, `video.srt` |
 | `python cong-cu/thong_ke_soat.py <dự án>` | 11 | `thong-ke-soat.md` + dòng mới `luat/SO-LIEU-SOAT.tsv` + tự chỉnh ngưỡng máy nghe |
+| `python cong-cu/goi_dang.py <dự án> [--chi-chia]` | DANG.md | gói `dang/` YouTube · Facebook · TikTok (phần dọc + bìa) + `LICH-DANG.md` |
 | `python cong-cu/giu_chan.py <dự án>` | 13 | `giu-chan.txt` + số liệu giữ chân / cú hù + tự chỉnh ngưỡng cảnh dài |
 | `python cong-cu/kiem_soat.py <dự án> [0N]` | cổng | thoát mã 1 = không gửi |
 Máy không thay được mắt và tai: dáng, mặt, tỉ lệ, tay, đúng lời, đọc sai dấu vẫn phải mở / nghe. Máy chỉ chỉ chỗ và chặn chỗ quên.

@@ -14,6 +14,7 @@ Dựng một dự án thử trong thư mục tạm, CÀI SẴN lỗi đã biết
   animatic.js    · ra video dài bằng giọng
   mức tập        · chưa khai twist → chặn · twist chưa có animatic DUYỆT → chặn · chưa xem 8 ô mẫu → chặn · mức nhẹ một người soát → qua
   giu_chan       · tìm đúng cảnh người xem bỏ đi (CSV giả rơi ở cảnh 6)
+  goi_dang       · cắt phần TikTok dọc + bìa + lịch · soat_dang bắt: Facebook có link / thiếu hashtag · số caption TikTok ≠ số phần · thiếu chon-loi.md
 Qua hết → ghi cong-cu/.thu-soat-qua.txt; kiem_soat.py đòi tệp này mới hơn mọi máy soát (sửa máy soát nào thì chạy lại bộ này).
 Lỗi mới anh bắt được mà máy đo được → thêm một lỗi cài vào đây (cảnh mới trong CANH_THU hoặc đoạn mới trong video thử)."""
 import glob, json, os, re, shutil, subprocess, sys, tempfile
@@ -104,6 +105,15 @@ open(os.path.join(P, 'dang-youtube.md'), 'w', encoding='utf-8').write('# ' + 'D�
 r = chay(sys.executable, os.path.join(CC, 'soat_dang.py'), P); sd = doc(os.path.join(P, 'soat-dang.txt'))
 can('tiêu đề > 100 ký tự', 'tiêu đề' in sd and '> 100' in sd, sd[:400]); can('mốc chương đầu không phải 0:00', 'phải là 0:00' in sd, sd[:400]); can('thiếu thumbnail', 'thumb-1.jpg' in sd, sd[:400])
 can('mốc chương lệch đầu chương thật', 'lệch' in sd, sd[:400]); can('tạo video.srt từ lời', 'Câu thử số 1.' in doc(os.path.join(P, 'video.srt')), sd[:300])
+print('goi_dang.py + Facebook / TikTok')
+open(os.path.join(P, 'dang-facebook.md'), 'w', encoding='utf-8').write('# THỬ\n\n## Mô tả\nXem bản đủ ở https://youtu.be/abc\n#truyenma #thu\n')
+open(os.path.join(P, 'dang-tiktok.md'), 'w', encoding='utf-8').write('## Phần 1\nMóc thử.\n#a #b #c\n\n## Phần 2\nMóc thử 2.\n#a #b #c\n')
+r = chay(sys.executable, os.path.join(CC, 'goi_dang.py'), P); tt = os.path.join(P, 'dang', 'tiktok')
+dd = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', os.path.join(tt, 'phan-01.mp4')], capture_output=True, text=True).stdout.strip()
+can('cắt phần TikTok dọc 1080×1920 + bìa + lịch đăng', dd == '1080,1920' and os.path.exists(os.path.join(tt, 'bia-01.jpg')) and os.path.exists(os.path.join(P, 'dang', 'LICH-DANG.md')), r.stdout[-300:] + r.stderr[-300:])
+r = chay(sys.executable, os.path.join(CC, 'soat_dang.py'), P); sd = doc(os.path.join(P, 'soat-dang.txt'))
+can('Facebook: mô tả có link → lỗi', 'Facebook: mô tả có link' in sd, sd[-400:]); can('Facebook: thiếu hashtag → lỗi', 'Facebook: 2 hashtag' in sd, sd[-400:])
+can('TikTok: số caption ≠ số phần cắt → lỗi', 'mục « ## Phần N »' in sd, sd[-400:]); can('thiếu chon-loi.md → lỗi', 'chon-loi.md' in sd, sd[-400:])
 print('animatic.js'); r = chay('node', os.path.join(CC, 'animatic.js'), D); am = os.path.join(D, 'animatic-01.mp4')
 dl = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', am], capture_output=True, text=True).stdout or 0) if os.path.exists(am) else 0
 can('animatic ra video dài bằng giọng (lệch ≤ 0,5 s)', abs(dl - TONG) <= 0.5, r.stdout[-200:] + r.stderr[-200:])

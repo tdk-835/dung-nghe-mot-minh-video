@@ -13,7 +13,7 @@ Trước khi đụng vào một khâu (kể cả sửa lại một phần nhỏ 
 | Cảnh vẽ (vẽ mới, sửa, khớp lại cảnh theo lời) | `luat/CANH.md` + `luat/HINH.md` + `luat/MAY-QUAY.md` + `luat/BANG-MAU.md` + `luat/DONG-TAC.md` + `do-nghe/API.md` + `do-nghe/NHAN-VAT.md` |
 | Tiếng động, nhạc | `luat/TIENG.md` |
 | Soát (mọi khâu) + dựng video | `luat/SOAT.md` + mục 5–6 tệp này |
-| Đăng YouTube | `luat/DANG-YOUTUBE.md` |
+| Đăng YouTube · Facebook · TikTok | `luat/DANG.md` (quy trình) + `luat/DANG-YOUTUBE.md` + `luat/TIEU-DE-THUMB.md` |
 Giao việc cho luồng phụ: bản giao việc phải ghi đúng các tệp phải đọc của khâu đó và đủ các bước soát; luồng phụ báo lại đã đọc gì, soát gì.
 
 ## Luật số 1 — đi cùng, không làm thay
@@ -128,7 +128,7 @@ Lần lượt từng chương 1 → N, mỗi chương xong thì ghi `TIEN-DO.md`
 1. Viết `<dự án>/tieng.json` theo `luat/TIENG.md` (3-5 tiếng / chương, có `chuong`; 1 tiếng hù `"hu": true` ở đỉnh mỗi chương có cú hù) → cảnh sông / chèo có tiếng nước: `node cong-cu/tieng_nuoc.js <dự án>` → `python cong-cu/tieng_dong.py <dự án>`. Muốn nhạc căng hơn: ghi `<dự án>/nhac.json` = `{"bai": "cang"}`.
 2. Dựng hình từng chương chưa có `hinh.mp4`: `node cong-cu/dung/xuat.js --chuong <dự án>/chuong-0N` (máy chạy lâu — báo người dùng cứ để máy chạy).
 3. `node cong-cu/dung/xuat.js --ghep <dự án>` → `<dự án>/video.mp4`. Cắt 5 khung xem nhanh: `ffmpeg -i <dự án>/video.mp4 -vf "fps=1/60,scale=480:-2,tile=5x1" -frames:v 1 <dự án>/xem-video.jpg` → nhìn 1 lần.
-4. Viết `<dự án>/dang-youtube.md` theo `luat/DANG-YOUTUBE.md` (mô tả 2 dòng đầu có từ khoá + móc, tóm không lộ kết, mốc chương lấy giờ từ `moc-chuong.txt`, 3 hashtag, 10-15 tag, bình luận ghim, ghi công nhạc).
+4. Đăng 3 nền tảng theo `luat/DANG.md`: chọn lời (6 tiêu đề chấm điểm → anh chọn, `chon-loi.md`), viết `dang-youtube.md` / `dang-facebook.md` / `dang-tiktok.md`, `python cong-cu/goi_dang.py <dự án>` (phần TikTok dọc + bìa + lịch), `soat_dang.py` QUA; anh bấm đăng. Viết `<dự án>/dang-youtube.md` theo `luat/DANG-YOUTUBE.md` (mô tả 2 dòng đầu có từ khoá + móc, tóm không lộ kết, mốc chương lấy giờ từ `moc-chuong.txt`, 3 hashtag, 10-15 tag, bình luận ghim, ghi công nhạc).
 5. Trước khi báo xong / đăng: `soat_hay.py` + `soat_dang.py` (luat/SOAT.md tầng 7), gửi anh bản điện thoại xem liền một mạch, anh trả lời `soat-hay-anh.md` (`Kết luận: ĐĂNG`) — hook chặn đăng khi chưa có. Báo xong: đường dẫn video + thumbnail + `dang-youtube.md` + `video.srt`; nhắc dùng "Thử nghiệm và so sánh" cho 2 thumbnail + 2-3 tiêu đề. Không in chi phí.
 
 ## H · `học tiêu đề và thumbnail từ kênh <link>`
