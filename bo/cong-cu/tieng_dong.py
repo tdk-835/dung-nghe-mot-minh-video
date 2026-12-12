@@ -55,6 +55,21 @@ def tao(x, out, FF):
                         "[0:a]aformat=channel_layouts=mono,asplit[g][v];[v]lowpass=f=1800,aecho=0.8:0.6:140|290|460:0.35|0.22|0.12[vv];[g][vv]amix=inputs=2:normalize=0[h];[1:a]lowpass=f=90[s];[h][s]amix=inputs=2:normalize=0,afade=t=out:st=2.5:d=0.45,loudnorm=I=-16:TP=-1.5[o]",
                         "-map", "[o]", "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
     ra = min(0.6, dai / 3); mo = f"afade=t=in:d=0.02,afade=t=out:st={dai - ra:.2f}:d={ra:.2f}"
+    # (1) KHO TIẾNG THẬT: có tệp trong tai-nguyen/tieng-that/<loai>/ thì dùng tiếng thật, không tự tạo (luat/TIENG.md "Kho tiếng thật")
+    kho = os.path.join(GOC, "tai-nguyen", "tieng-that", loai)
+    tep = sorted(f for f in os.listdir(kho) if f.lower().endswith((".mp3", ".wav", ".ogg", ".flac"))) if os.path.isdir(kho) else []
+    if tep:
+        h = sum(map(ord, x["ten"]))
+        if loai in LOAI:   # tiếng lẻ: đặt `so` lần cách `cach` giây, mỗi lần một tệp khác trong kho (không lặp y hệt)
+            so, cach = int(x.get("so", LOAI[loai][2])), float(x.get("cach", LOAI[loai][3])); vao, g = [], ""
+            for i in range(so):
+                vao += ["-i", os.path.join(kho, tep[(h + i) % len(tep)])]
+                g += f"[{i}:a]aformat=channel_layouts=mono,aresample={SR},adelay={int(i * cach * 1000)}:all=1[t{i}];"
+            g += "".join(f"[t{i}]" for i in range(so)) + f"amix=inputs={so}:normalize=0,apad,atrim=0:{dai:.2f},{mo},loudnorm=I=-18:TP=-2[o]"
+            subprocess.run([FF, "-v", "error", "-y", *vao, "-filter_complex", g, "-map", "[o]", "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
+        mo2 = f"afade=t=in:d={min(0.6, dai / 3):.2f},afade=t=out:st={dai - ra:.2f}:d={ra:.2f}"   # tiếng liền / nền: lặp tệp thật
+        subprocess.run([FF, "-v", "error", "-y", "-stream_loop", "-1", "-ss", str(h % 20), "-i", os.path.join(kho, tep[h % len(tep)]), "-t", f"{dai:.2f}",
+                        "-af", f"aformat=channel_layouts=mono,{mo2},loudnorm=I=-18:TP=-2", "-ar", str(SR), "-ac", "1", "-b:a", "160k", out], check=True); return
     nen = os.path.join(GOC, "tai-nguyen", "nen", loai + ".mp3")   # NỀN NƠI CHỐN: lấy tệp chung trên git (tao_nen.py), lặp liền, mỗi tiếng bắt đầu một chỗ khác
     if os.path.exists(nen):
         vao = sum(map(ord, x["ten"])) % 50

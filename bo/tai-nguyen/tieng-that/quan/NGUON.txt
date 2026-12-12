@@ -1,0 +1,3 @@
+Nguồn: ElevenLabs Sound Effects v3 (eleven_text_to_sound_v3), tạo 2026-12-12 bằng tài khoản ElevenLabs của anh.
+Mô tả: Quiet empty wooden house interior at night, low room tone, faint distant wind outside, no insects, no voices (30 s, loop, prompt_influence 0.5)
+Anh nghe duyệt: 2026-12-12.
