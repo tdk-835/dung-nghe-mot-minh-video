@@ -22,7 +22,7 @@ class BaoTri(Exception): pass
 
 BASE = "https://api.genmax.io"
 GIONG = {   # vai: (mã giọng thư viện, tốc, tên) — giọng miền Bắc thật (thư viện giọng, GenMax đọc được)
-    "người kể": ("JnYgWPGqZl8gyvnE7Mdm", 0.92, "Dg Nguyễn (trầm)"),   # anh chốt 2026-12-10 (luat/GIONG.md)
+    "người kể": ("JnYgWPGqZl8gyvnE7Mdm", 0.92, "Dg Nguyễn"),   # giọng kể mặc định, nam miền Bắc trầm ≈93Hz, anh chốt 2026-12-14 (luat/GIONG.md)
     "bà": ("LD1UihCXvSlUL4h8DOmk", 0.9, "Nguyễn Nhung"),
     "ông": ("ekOUbc6LmXiQZnLcHOoL", 0.9, "Nguyễn T Mạnh"),
     "nữ": ("558B1EcdabtcSdleer40", 0.92, "Mai Thảo"),

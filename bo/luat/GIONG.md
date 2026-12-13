@@ -9,7 +9,7 @@ Giữ luật kênh: **mỗi người một giọng** (bang-giong.json, thoại l
 - Tốc chuẩn (chữ / giây): giọng kể 2,6–3,1 · thoại 2,6–3,2 · người già, người ốm, ma 2,2–2,9.
 - Tốc người kể 0,90–1,10 (kênh: 0,92). Cảm giác chậm đến từ **ngắt nghỉ**, không phải đọc chậm. **Không bao giờ đọc to để dọa.**
 - Suốt truyện mỗi vai một mã giọng; các chương chỉ lệch tốc / cao độ ≤ ±10 %. Đổi giọng người kể giữa chừng thì phải đọc lại cả truyện.
-- Người kể kênh hiện tại: **Dg Nguyễn (trầm)** `JnYgWPGqZl8gyvnE7Mdm`, tốc 0,92, cao độ gốc ≈ 87–89 Hz. Sau chất "rợn" của `xu_ly_giong` còn khoảng 80 Hz (mục 4b).
+- **Giọng kể mặc định của kênh: Dg Nguyễn** `JnYgWPGqZl8gyvnE7Mdm` — nam miền Bắc trầm, đo mẫu hook ≈ 93 Hz, tốc 0,92, chất "rợn" theo mục 4b. Anh chốt lại 2026-12-14 sau khi nghe mẫu cùng đoạn hook so với Tuan Anh (Deep & Powerful, Storyteller) và Quang Manh, chọn Dg Nguyễn trầm nhất. Truyện mới lấy giọng này làm mặc định, không thu mẫu chọn lại giọng kể trừ khi anh bảo.
 
 ## 2 · Cao độ theo loại đoạn
 Giọng thật mỗi người một cao độ gốc → KHÔNG ép về số Hz tuyệt đối (giọng 87 Hz kéo lên 120 Hz là méo). Áp **độ lệch** so với gốc, lấy từ bảng chuẩn (chuẩn 121 Hz):
