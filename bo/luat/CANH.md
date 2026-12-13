@@ -1,6 +1,11 @@
 # LUẬT CẢNH — vùng miền, quy trình thiết kế cảnh, kỹ thuật vẽ
 
-Áp cho mọi nơi chốn (nhà, phòng, bếp, sân, chợ, bến, đường, đình chùa, nghĩa địa). Anh chốt toàn bộ 2026-12-12. Mẫu chuẩn: gian thờ bản 10 (`TC.gianThoBac` trong `do-nghe/tu-canh.js`).
+Áp cho mọi nơi chốn (nhà, phòng, bếp, sân, chợ, bến, đường, đình chùa, nghĩa địa). Anh chốt toàn bộ 2026-12-12.
+
+## 0. Mỗi truyện một cảnh khác (anh chốt 2026-12-13)
+- **Mỗi truyện vẽ cảnh mới riêng** theo đúng quy trình + 10 kỹ thuật ở mục 3 dưới đây. Không dùng lại cảnh mẫu, tủ cảnh hay hàm cảnh của truyện trước; bộ skill không còn chứa code cảnh mẫu nào.
+- Cùng một truyện: một nơi viết một hàm trong `bo-canh.js` của dự án đó, các chương gọi lại đổi góc / đèn / giờ, không lặp đúng một hình.
+- Cảnh vẽ xong chỉ ở trong dự án của truyện đó, không đưa ngược vào bộ skill làm cảnh mẫu cho truyện sau.
 
 Anh: "cảnh thiếu rất nhiều đồ… chỉ là tranh, tạo cảm giác rất xấu"; "e phải tìm hiểu nhà có gì các thứ chứ".
 Đích: người xem nhìn một giây là biết **ở đâu, năm nào, nhà ai, giàu hay nghèo**. Cảnh phải có người sống ở đó thì ma xuất hiện mới rợn.
@@ -8,11 +13,11 @@ Anh: "cảnh thiếu rất nhiều đồ… chỉ là tranh, tạo cảm giác r
 ## 1. Vùng miền — bắt buộc trước khi vẽ (anh dặn 2026-12-12)
 Anh: "vẽ cảnh tuỳ vào truyện theo vùng miền — cảnh nhà, cảnh phòng, cảnh chợ các thứ phải theo vùng miền".
 1. Trước khi vẽ: đọc truyện, chốt **vùng** (bảng dưới) + **thời** (trước 1975 / bao cấp 1975–1990 / 1990–2010 / nay) + **giàu nghèo**. Ghi một dòng đầu tờ thiết kế, ví dụ: `Bắc bộ đồng bằng · bao cấp · nghèo`.
-2. Mọi nơi chốn (nhà, phòng, bếp, sân, chợ, bến, đường, đình chùa, nghĩa địa) **chỉ lấy đồ trong tủ cảnh của đúng vùng đó**. Không lẫn vùng: không bàn thờ Ông Địa – Thần Tài hay xuồng ba lá trong nhà quê Bắc; không nhà sàn ở đồng bằng; không mái lá dừa nước ở Bắc; không áo bông khăn len ở miền Tây.
+2. Mọi nơi chốn (nhà, phòng, bếp, sân, chợ, bến, đường, đình chùa, nghĩa địa) **chỉ lấy đồ đúng vùng đó** (bảng "Đồ theo vùng" cuối tệp này). Không lẫn vùng: không bàn thờ Ông Địa – Thần Tài hay xuồng ba lá trong nhà quê Bắc; không nhà sàn ở đồng bằng; không mái lá dừa nước ở Bắc; không áo bông khăn len ở miền Tây.
 3. Vùng chỉ là kiểu chung (Bắc / Trung / Nam, quê / phố, núi / biển). Không gắn tên làng, xã, địa danh có thật (luật sàn).
 4. Truyện không nói rõ vùng → hỏi anh, không tự chọn.
 Người trong cảnh cũng mặc theo miền / dân tộc: `TU_DO` nhóm `mien`, `dantoc` (`do-nghe/NHAN-VAT.md` mục "Tủ đồ").
-5. Soát trước khi gửi có thêm ô **"đúng vùng"**: mỗi món trong cảnh có trong tủ cảnh vùng đó.
+5. Soát trước khi gửi có thêm ô **"đúng vùng"**: mỗi món trong cảnh có trong bảng đồ của vùng đó.
 
 ## 2. Lỗi cảnh anh đã bắt (2026-12-12) — soát trước khi gửi
 - **Đèn dầu** phải ra cây đèn thật cỡ ~30 cm (cao ≈ 1/5 người đứng): bầu dầu, cổ đồng, bóng thông phong, ngọn lửa cam nhỏ. Không dùng đèn mẫu của `'denDau'` (thành cục loá, "đèn quá to"); trong nhà dùng `kdSang('dem', …, { den })` rồi tự vẽ đèn SAU `kdSang`, `window.DN_DIEM_AM = false`. Soát ảnh SAU khâu màu.
@@ -28,7 +33,7 @@ Với mỗi nơi chốn trong truyện, ghi một dòng:
 - chuyện gì xảy ra ở đây: ai đứng đâu, **ma nấp chỗ nào**, vật manh mối nào phải thấy rõ
 
 ### Bước 2 — Tìm hiểu nơi thật có gì
-Lập danh sách đồ thật của đúng loại nhà / nơi đó (xem mục "Tủ cảnh theo vùng" dưới). Thêm **đồ của nghề** chủ nhà (lái đò: mái chèo, lưới, đèn bão, áo tơi) và **dấu thời gian** (lịch tờ, đồng hồ quả lắc, ám khói, vôi bong, mạng nhện). Ít nhất 12 món cho một phòng.
+Lập danh sách đồ thật của đúng loại nhà / nơi đó (xem mục "Đồ theo vùng" dưới). Thêm **đồ của nghề** chủ nhà (lái đò: mái chèo, lưới, đèn bão, áo tơi) và **dấu thời gian** (lịch tờ, đồng hồ quả lắc, ám khói, vôi bong, mạng nhện). Ít nhất 12 món cho một phòng.
 
 ### Bước 3 — Viết tờ thiết kế BA TẦNG (gửi anh kèm ảnh)
 | Tầng | Là gì | Ví dụ gian thờ |
@@ -46,8 +51,8 @@ Lập danh sách đồ thật của đúng loại nhà / nơi đó (xem mục "T
 - Mọi đồ phải **chạm sàn / treo đinh / đặt trên mặt bàn** có bóng đổ — không lơ lửng (bảng "Lỗi anh từng bắt", HINH.md).
 - Đồ không che mặt người, không đè lên vật manh mối.
 
-### Bước 5 — Vẽ vào tủ cảnh, mỗi nơi 2–3 góc máy
-Mỗi nơi là một hàm có tham số (góc toàn / góc giường / góc cửa, đèn bật / tắt, ngày / đêm). Chương sau gọi lại, đổi góc; không lặp đúng một hình.
+### Bước 5 — Vẽ cảnh riêng cho truyện này, mỗi nơi 2–3 góc máy
+Mỗi nơi là một hàm có tham số (góc toàn / góc giường / góc cửa, đèn bật / tắt, ngày / đêm) viết trong `bo-canh.js` của dự án. Chương sau gọi lại, đổi góc; không lặp đúng một hình. Không chép hàm cảnh từ truyện trước (mục 0).
 
 ### Bước 6 — Soát trước khi gửi
 1. Mở ảnh 1920×1080 bằng mắt, phóng to chỗ đèn, chỗ đồ chạm sàn, chỗ chồng lớp.
@@ -58,7 +63,7 @@ Mỗi nơi là một hàm có tham số (góc toàn / góc giường / góc cử
 6. **Đúng vùng** (mục 1): không món nào lạc vùng / lạc thời.
 7. Đồ nhỏ phải ra đúng hình thật khi phóng to (dép từng bị vẽ thành "hai con sên"); đồ sát vách bên phải tính chân theo phối cảnh (chậu cây từng lơ lửng 45 px).
 
-### Bước 6b — KỸ THUẬT VẼ để ra cảnh như gian thờ bản 10 (lỗi anh bắt → cách làm)
+### Bước 6b — KỸ THUẬT VẼ cảnh trong nhà (lỗi anh bắt → cách làm)
 | # | Việc | Cách làm | Lỗi nếu bỏ |
 |---|---|---|---|
 | 1 | Phòng có chiều sâu | Một điểm tụ `V`; vách hậu `BX0..BX1, BY0..BY1`; mọi đồ đặt bằng `P(x, y, k)`; chân đồ sát vách bên lấy y sàn theo phối cảnh (`c6NenY`) | đồ lơ lửng, "chỉ là tranh" |
@@ -72,17 +77,14 @@ Mỗi nơi là một hàm có tham số (góc toàn / góc giường / góc cử
 | 9 | Chỗ ma | Để sẵn một khoảng tối có khung (cửa buồng, rèm), không đặt đồ che | twist không có chỗ |
 | 10 | Độ sáng sau khâu màu | Đo ảnh ra: V trung bình ≥ 0,15 (đáy `soat_loi`), trắng > 245 = 0 %. Thiếu sáng thì nới quầng đèn / bớt lớp làm tối, KHÔNG tăng sáng cả khung | cảnh đen kịt hoặc bạc |
 
-**Tủ hàm vẽ: `do-nghe/tu-canh.js`** (nạp sẵn trong khung dựng, chỉ lộ `window.TC`, không đè hàm nào của bộ):
-- Cảnh mẫu: `TC.gianThoBac(t, { nguoi: [{ vai, x, y, s, ngoi }], truocNguoi, sauNguoi, hoanhPhi })`: gian thờ Bắc bộ đêm, đèn dầu trên bàn trà, chừa cửa buồng tối cho ma. Chỗ người đã thử: ngồi ghế x 605 y 985 s 2,2; đứng x 1300 y 1010 s 2,25.
-- Hàm lẻ: `TC.khoi` (khối phối cảnh), `tuTho`, `banTra`, `sanGach`, `vachHau`, `vachBen`, `cot`, `cuaBuong`, `dep`, `chau`, `phich`, `chong`, `nonTreo`, `chum`, `tranhGa`, `hoanhPhi`, `denDau`, `nguoiKhop`, `bongSan`, `bongNguoiVach`.
-- Video sau: cùng vùng thì gọi cảnh mẫu / ghép hàm lẻ; khác vùng thì vẽ cảnh mới theo kỹ thuật 1–10, thêm vào `tu-canh.js` thành cảnh mẫu mới (vd `TC.nhaMienTay`), gửi anh duyệt.
+Áp 10 kỹ thuật trên khi viết hàm cảnh mới cho từng truyện (mục 0); không có tủ hàm cảnh dùng chung trong bộ.
 
 ### Bước 7 — Gửi anh
-Ảnh trước / sau (cảnh thật trong video ↔ bản mới) + tờ ba tầng. Anh duyệt mới đưa vào bộ cảnh.
+Ảnh trước / sau (cảnh thật trong video ↔ bản mới) + tờ ba tầng. Anh duyệt mới dùng cho truyện đó.
 
-## TỦ CẢNH THEO VÙNG
+## ĐỒ THEO VÙNG
 
-### Bắc bộ đồng bằng — nhà quê ven sông (nghèo, cũ) — đã vẽ thử: gian thờ
+### Bắc bộ đồng bằng — nhà quê ven sông (nghèo, cũ) 
 | Phòng | Đồ phải có | Đồ thêm cho thật |
 |---|---|---|
 | **Gian thờ (gian giữa)** | tủ thờ / sập thờ giữa gian, hoành phi, câu đối, bát hương, ảnh thờ, đèn thờ, lọ hoa, đĩa quả, chén nước, ống hương; bàn ghế tiếp khách, ấm chén | lịch tờ, đồng hồ quả lắc, chum lu góc, đồ nghề chủ nhà, cửa buồng rèm vải |

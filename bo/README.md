@@ -12,7 +12,7 @@ Claude Code đi cùng bạn từng khâu để làm một video kinh dị dân g
 | `do-nghe/` | Bộ vẽ nhân vật, ánh sáng, ma, nơi chốn |
 | `cong-cu/` | Công cụ Claude gọi ở từng bước |
 | `nhac/`, `tai-nguyen/` | Nhạc nền (cần ghi công, xem `nhac/GHI-CONG.txt`), tiếng đêm |
-| `vi-du/` | Bộ cảnh, cảnh một chương, thumbnail mẫu để Claude học cách dùng bộ vẽ |
+| `vi-du/` | Thumbnail mẫu để Claude học cách dùng bộ vẽ (không có cảnh mẫu: mỗi truyện vẽ cảnh mới riêng theo `luat/CANH.md`) |
 | `cau-hinh/` | API key của bạn (chỉ nằm trên máy bạn) |
 
 Mỗi video là một thư mục trong `ket-qua/` (Claude tự tạo). API key GenMax là của bạn — chỉ dán vào `cau-hinh/API-KEY.txt`.

@@ -1,12 +1,12 @@
 # BỘ VẼ — cách gọi (đọc tờ này, KHÔNG đọc mã các tệp .js trong thư mục này)
 
-Khung 1920 × 1080. Biến vẽ chung là `ctx`. Mỗi cảnh tự vẽ đủ nền → người → ma → không khí. Ví dụ đủ một chuyện: `vi-du/canh-mau.js`.
+Khung 1920 × 1080. Biến vẽ chung là `ctx`. Mỗi cảnh tự vẽ đủ nền → người → ma → không khí.
 
 ## Tệp của một dự án `ket-qua/<tên>/`
 | Tệp | Là gì |
 |---|---|
-| `bo-canh.js` | **Bộ cảnh dùng chung**: nhân vật (khai 1 lần) + nơi chốn có tham số (góc, đèn, giờ, `them()` vẽ thêm). Nạp TRƯỚC mọi tệp cảnh. Mẫu: `vi-du/bo-canh-mau.js` |
-| `chuong-0N/canh.js` | Cảnh của chương N: `window.CANH = [ { ve(t, u) { … } }, … ]` — số cảnh = số câu trong `chuong-0N/loi.md`. Gọi lại tên trong `bo-canh.js`, **không khai lại** (trùng tên `const` là lỗi). Mẫu: `vi-du/canh-mau.js` |
+| `bo-canh.js` | **Bộ cảnh dùng chung**: nhân vật (khai 1 lần) + nơi chốn có tham số (góc, đèn, giờ, `them()` vẽ thêm). Nạp TRƯỚC mọi tệp cảnh. |
+| `chuong-0N/canh.js` | Cảnh của chương N: `window.CANH = [ { ve(t, u) { … } }, … ]` — số cảnh = số câu trong `chuong-0N/loi.md`. Gọi lại tên trong `bo-canh.js`, **không khai lại** (trùng tên `const` là lỗi). |
 | `thumb.js` | `window.THUMB = [ { ve() { … }, chu: ['DÒNG 1', 'DÒNG 2'] }, { … } ]` — 2 bản; chữ tự đặt trái trên → chừa trống góc đó. Mẫu: `vi-du/thumb-mau.js` |
 
 Trong `ve(t, u)`: `t` = giây từ đầu cảnh · `u` = 0..1 tiến độ cảnh · `this._m.loiTu` = giây câu bắt đầu đọc · `this._m.dai` = độ dài cảnh · `this._m.lang` = giây im trước câu (cảnh đã hiện trong lúc im — đặt cái đáng sợ nhất vào đây).
