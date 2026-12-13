@@ -136,7 +136,14 @@ const NV2_NET = [[0, 0, 0, 0, 0, 0], [1.5, 1, 0.4, -0.3, 0.8, 1], [-1, -1, -0.3,
 // ---- CỬ ĐỘNG SỐNG (mặc định bật cho mọi nhân vật; o.song: false để tắt — vd ma đứng im) ----
 // thở + đung đưa nhẹ (đứng / ngồi) · chớp mắt 3–5,5 giây một lần · nhép miệng khi câu THOẠI của đúng vai đang phát (bộ dựng nạp DN_THOAI)
 function _khopVaiNV2(o, ai) { const nu = o.gioi === 'nu', lon = o.tuoi === 'gia' || o.tuoi === 'trung';
-  return ai === 'ông' ? !nu && lon : ai === 'bà' ? nu && lon : ai === 'nữ' ? nu && !lon && o.tuoi !== 'be' : ai === 'nam' ? !nu && !lon && o.tuoi !== 'be' : ai === 'trẻ con' ? o.tuoi === 'be' : false; }
+  if (!ai) return false;
+  if (o.tenNhanVat) return String(ai).trim().toLowerCase() === String(o.tenNhanVat).trim().toLowerCase();   // đúng người nói theo tên trong [thoại: Tên] (moc.json ai = tên nhân vật, không phải ông/bà/nam/nữ)
+  const a = String(ai).trim().toLowerCase();
+  if (/^(ông|cụ|bố|cha|ba)(\s|$)/.test(a)) return !nu && lon;
+  if (/^(bà|cụ bà|mẹ|má)(\s|$)/.test(a)) return nu && lon;
+  if (/^(cậu|chú|anh|em trai)(\s|$)/.test(a)) return !nu && !lon && o.tuoi !== 'be';
+  if (/^(cô|chị|dì|thím|mợ)(\s|$)/.test(a)) return nu && !lon && o.tuoi !== 'be';
+  return a === 'ông' ? !nu && lon : a === 'bà' ? nu && lon : a === 'nữ' ? nu && !lon && o.tuoi !== 'be' : a === 'nam' ? !nu && !lon && o.tuoi !== 'be' : a === 'trẻ con' ? o.tuoi === 'be' : false; }
 // HÌNH MIỆNG THEO CHỮ (anh duyệt 2026-12-12): câu thoại chia đều theo tiếng; mỗi tiếng lấy nguyên âm chính → [độ rộng, độ cao]
 //   tròn (o ô ơ u ư) · rộng (a ă â, oa ua) · bè (i y e ê) · khép (đầu tiếng m / b / p, 1/5 đầu tiếng). Chuyển êm giữa hai tiếng.
 const _HINH_M = { tron: [0.46, 1.05], rong: [0.68, 1.05], be: [0.74, 0.5], khep: [0.7, 0] };
@@ -152,7 +159,9 @@ function _hinhMieng(th) {
   const a = hinh(k), b = k > 0 ? hinh(k - 1) : a, e = Math.min(1, f / 0.25), ee = e * e * (3 - 2 * e);
   return [b[0] + (a[0] - b[0]) * ee, b[1] + (a[1] - b[1]) * ee]; }
 function _songNV2(t, x, o) {
-  if (o.song === false || window.DN_SONG === false) return o;
+  if (o.song === false || window.DN_SONG === false) { const th0 = window.DN_THOAI;   // ma đứng im không thở/chớp nhưng thoại của đúng vai thì miệng vẫn nhép
+    if (th0 && th0.dang && _khopVaiNV2(o, th0.ai) && o.noi === undefined && typeof dnMieng === 'function') { const r0 = Object.assign({}, o); r0.noi = Math.min(dnMieng(t), typeof dnMiengNhanh === 'function' ? dnMiengNhanh(t) * 1.1 : 9) * 0.85; r0._dangNoi = true; r0._hinh = _hinhMieng(th0); if (r0._hinh && r0._hinh[1] === 0) r0.noi = 0; return r0; }
+    return o; }
   const r = Object.assign({}, o), dg = o.dang || 'dung', hat = (((x || 0) * 0.0137 + String(o.aoMau || '').length * 0.71 + String(o.tuoi || '').length * 1.3) % 1 + 1) % 1, w = 2 * Math.PI * t;
   if (!['nam', 'namCo', 'chay', 'di', 'quyLay'].includes(dg)) r._tho = [0.009 * Math.sin(w / 3.4 + hat * 6.28), (dg === 'dung' ? 0.007 : 0.003) * Math.sin(w / 5.3 + hat * 9)];
   const chu = 3 + hat * 2.5; if ((t + hat * 7) % chu < 0.13 && dg !== 'nam' && [undefined, 'binh', 'so', 'buon', 'nghi', 'gian'].includes(o.mat)) r.mat = 'nham';

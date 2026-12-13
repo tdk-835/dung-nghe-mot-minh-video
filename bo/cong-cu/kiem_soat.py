@@ -53,6 +53,9 @@ for c in chuong:
     d = os.path.join(P, f'chuong-{c}'); v = os.path.join(d, f'xem-chuong-{c}.mp4'); sv = os.path.join(d, 'soat-video')
     if not os.path.exists(v): loi.append(f'chương {c}: chưa có video xem-chuong-{c}.mp4'); continue
     loi += KQ.get(c, [])
+    sm = os.path.join(d, 'soat-mieng.txt')
+    if mt(sm) < mt(v): loi.append(f'chương {c}: chưa chạy soat_mieng.py sau lần dựng cuối (miệng thoại tầng 4.9)')
+    elif not qua(sm): loi.append(f'chương {c}: soat-mieng.txt còn lỗi miệng thoại — sửa, dựng lại')
     kt = os.path.join(d, 'soat-ky-thuat.txt')
     if mt(kt) < mt(v): loi.append(f'chương {c}: chưa chạy soat_ky_thuat.py sau lần dựng cuối')
     elif not qua(kt): loi.append(f'chương {c}: soat-ky-thuat.txt còn lỗi kỹ thuật — sửa, dựng lại')
